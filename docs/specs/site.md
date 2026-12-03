@@ -14,13 +14,10 @@ criteria:
     text: "Each of the eight concept pages answers 200 at its address in the Approach, with its title from the Approach as its `<h1>`; each one except `/concepts/evals/` links to at least one `/timeline/#<id>` whose `<id>` is an event id in `data/events.jsonl`, and to at least one pull request address that appears in `data/events.jsonl`."
   - id: AC4
     kind: new
-    text: "`/timeline/` answers 200 and has five sections, one per delivery, in this order and headed by these names: `flight-ask`, `flight-retro`, `flight-propose`, `front-door`, `curated-export`; each section links to its delivery's pull request, `https://github.com/richardkdrew/flight-recorder/pull/` followed by 2, 8, 14, 17 and 20 respectively."
+    text: "`/timeline/` answers 200; holds the sentences `cost_usd is the harness's estimate of each run at API prices, not money spent: the factory runs on subscriptions. Codex runs record no estimate, so their cost_usd is null.`; and has five sections, one per delivery, in this order and headed by these names: `flight-ask`, `flight-retro`, `flight-propose`, `front-door`, `curated-export`; each section links to its delivery's pull request, `https://github.com/richardkdrew/flight-recorder/pull/` followed by 2, 8, 14, 17 and 20 respectively."
   - id: AC5
     kind: new
     text: "Each of the 237 events in `data/events.jsonl` appears exactly once on `/timeline/`, in an element whose `id` is the event's `id`, inside the section whose pull request equals the event's `pull_request`, in the file's order; the element shows the event's `time` and `type` as the file holds them, and each key of its `data` with its value (a string as it is, any other value as its JSON text, so a missing estimate shows `null`), so every friction note's text, once HTML entities are decoded, appears on the page as written."
-  - id: AC6
-    kind: new
-    text: "`/timeline/` holds the sentences `cost_usd is the harness's estimate of each run at API prices, not money spent: the factory runs on subscriptions. Codex runs record no estimate, so their cost_usd is null.`"
   - id: AC7
     kind: new
     text: "Every link to `/timeline/#<id>` on any page of the site lands on an element of `/timeline/` whose `id` is `<id>`."
@@ -39,6 +36,9 @@ criteria:
   - id: AC12
     kind: new
     text: "`/concepts/evals/` holds the sentence `The published data holds no eval runs yet.`; a section headed `What the evals cannot measure` that holds, ignoring case, each of `small samples`, `favour their own vendor`, `tuned to their cases`, `under the same name` and `one run proves little`; and a section headed `What the factory does instead` that holds `step evals` and `replay merged changes` and an ordered list whose four items start, in order, with `Test`, `Spec review`, `Design` and `Engineering`."
+  - id: AC13
+    kind: new
+    text: "In a copy of the repository's tracked files with no `node_modules/` folder, `make build` run on its own, with no `make setup` before it, exits 0, leaves `node_modules/.package-lock.json` in place (the packages `package-lock.json` locks, installed), and writes `dist/index.html`, `dist/404.html` and `dist/timeline/index.html`."
 questions:
   - id: Q1
     question: "Which stories should the first version tell, and for each, which fix (and ADR, if any) does it end in? The published data shows the friction notes and Flight Recorder's pull requests, but not the factory changes that answered them, and I could not tell those from the factory's ADR dates."
@@ -130,7 +130,7 @@ What each story tells:
 **Front page.**
 `src/content/docs/index.mdx` uses Starlight's `splash` template: a hero with the title and the pitch ("the factory built the thing that critiques the factory"), actions to the first concept page and the timeline, and a `CardGrid` of `LinkCard`s to every concept page and story (AC2).
 
-**The timeline** (AC4 to AC7).
+**The timeline** (AC4, AC5, AC7).
 `src/pages/timeline.astro` renders inside Starlight's own `StarlightPage`, so it has Starlight's header, sidebar, search and styles, with no CSS of its own.
 It reads the `events` collection at build time; the grouping is one small pure function in `src/timeline.ts`:
 
@@ -138,30 +138,33 @@ It reads the `events` collection at build time; the grouping is one small pure f
 - an event with no delivery goes in the section of the delivery that has the same `pull_request`, and one that matches none goes in a last section, `Not linked to a delivery` (the approved export has none of either);
 - within a section, a plain HTML table in the file's order, one row per event with the event's `id` as the row's `id`: its time, its type, and its `data` as key and value pairs, every value rendered through Astro's escaping expressions, never `set:html`, since friction notes are untrusted text.
 
-The sentences of AC6 sit at the top of the page in a Starlight `Aside`, because ADR 0008 in Flight Recorder requires anything that shows `cost_usd` to say what it is; Codex runs in the data hold `cost_usd: null`, which the second sentence explains.
+The cost sentences of AC4 sit at the top of the page in a Starlight `Aside`, because ADR 0008 in Flight Recorder requires anything that shows `cost_usd` to say what it is; Codex runs in the data hold `cost_usd: null`, which the second sentence explains.
 The Aside is written in the `.astro` file, not Markdown, so its apostrophes stay straight.
 The timeline needs no JavaScript; links to an event are plain anchors, `/timeline/#<event id>`, which is also what the live part's answers will link to.
 
-**Checks** (AC10).
+**Packages and the Makefile** (AC10, AC13).
 `package.json` names exact versions, the newest stable `astro` and `@astrojs/starlight` when the build starts, and `"license": "MIT"`; `package-lock.json` is committed.
-`make setup` runs `npm ci --ignore-scripts --no-audit --no-fund`: `npm ci` installs exactly what the lock file holds, and skipping install scripts stops any package running its own code on the machine at install time; a package that turns out to need its install script is rebuilt by name in `make setup` with a comment saying why.
+The installed packages are a Make target, as in Flight Recorder's Makefile: `PACKAGES := node_modules/.package-lock.json`, built from `package-lock.json` by `npm ci --ignore-scripts --no-audit --no-fund`.
+`npm ci` installs exactly what the lock file holds, and skipping install scripts stops any package running its own code on the machine at install time; a package that turns out to need its install script is rebuilt by name in that recipe with a comment saying why.
+`make setup` runs the same install; every target that runs a package's tool depends on `$(PACKAGES)` and calls the tool with `npx --no-install`, so a fresh clone installs the locked packages first and never fetches a lone copy of a tool.
+This matters because `main`'s `deploy.yml` builds each preview with `make build` alone, never `make setup`: `make build` depends on `$(PACKAGES)`, then runs `astro build`, which writes `dist/` (Starlight's `404.html` included), so `wrangler.json` does not change (AC13).
+`make dev` still builds and serves `dist/` with Wrangler on port 8787.
 I do not add an `.npmrc` for `save-exact` and `ignore-scripts`: the factory's harness has refused to write that file before (the second story), and the flags in the Makefile plus `scripts/check_packages.py` give the same guarantees.
-`make check` runs, in order: `make setup`, `check-packages` (`scripts/check_packages.py package.json`), `check-audit` (`npm audit --omit=dev --audit-level=high`), `make build`, and `check-pages` (`scripts/check_site.py`, now over `dist/`: each page's language, title and links to the site's own files, and that `index.html` and `404.html` exist).
+`make check` runs, in order: `check-packages` (`scripts/check_packages.py package.json`, which needs no packages), `check-audit` (`npm audit --omit=dev --audit-level=high`, depending on `$(PACKAGES)`), `make build`, and `check-pages` (`scripts/check_site.py`, now over `dist/`: each page's language, title and links to the site's own files, and that `index.html` and `404.html` exist).
 The audit leaves out dev dependencies because what ships is the pages that `astro`, Starlight and their dependencies produce; `wrangler` only serves and deploys them and runs on no visitor's machine.
 The build and every check set `ASTRO_TELEMETRY_DISABLED=1`, so Astro reports nothing.
-`make build` runs `astro build`, which writes `dist/` (Starlight's `404.html` included), so `wrangler.json` does not change; `make dev` still builds and serves `dist/` with Wrangler on port 8787.
 
 **Deploy.**
 As the profile set up and Flight Recorder's ARCHITECTURE.md says: orc deploys a preview for each change and production on a release, through `.github/workflows/deploy.yml`, with the Cloudflare secrets you store with `scripts/bootstrap-cloudflare` once the repository exists.
 There is no separate staging deploy on every merge; each change's preview takes its place, as the profile sets up.
 Nothing runs on Cloudflare but static assets, so `wrangler.json` gains nothing.
+This change does not edit `.github/workflows/deploy.yml`: you are adding its `actions/setup-node` step to `main` by hand in pull request #2 on this repository, since orc always runs `main`'s copy.
 
 **Files this change touches beyond the site's own** (each named, as AGENTS.md and orc require):
 
 - `package.json` and `package-lock.json`: `astro` and `@astrojs/starlight` added at exact versions, and `"license": "MIT"`; `wrangler` unchanged.
 - New `LICENSE`: the MIT licence, with the same copyright holder as Flight Recorder's and the year 2026 (Q2).
 - `.github/workflows/ci.yml`: `actions/setup-node`, at the same pinned commit and Node 24 as the other jobs, added to the `make check` and `make build` jobs, which now need Node; no job is renamed.
-- `.github/workflows/deploy.yml`: the same `actions/setup-node` step added to the `build` job before `make build`; nothing else changes.
 - `Makefile`, `scripts/check_site.py`, new `scripts/check_packages.py`, `.gitignore` (adds `.astro/`), new `astro.config.mjs`, `tsconfig.json` (extends `astro/tsconfigs/strict`), and `AGENTS.md`, which says what the site is for and replaces the "no build step" rule with the Starlight rules.
 - `site/` is removed: Starlight's sources in `src/` replace it.
 
@@ -175,6 +178,7 @@ The test agent may replace `acceptance/starter.test.mjs` with the tests for AC2 
 - `data/events.jsonl` read from disk (AC1, and as the expected values for AC3 to AC8).
 - `python3 scripts/check_packages.py <file>` on fixture `package.json` files the test writes to a temporary folder, and the Makefile's `check` recipe read as text, or `make -n check`, for the commands it runs (AC10).
 - AC9 covers every HTML file in `dist/` after `make build`, not only the pages above.
+- `make build` run in a temporary folder holding a copy of the files `git ls-files` lists, with no `node_modules/`, then that folder's `node_modules/.package-lock.json` and `dist/` read from disk (AC13); it needs the npm registry, as CI has.
 
 ## Out of scope
 
@@ -185,13 +189,15 @@ The test agent may replace `acceptance/starter.test.mjs` with the tests for AC2 
 - Installable as a PWA (manifest, service worker, offline), HTML and CSS validation, an automated accessibility audit, a Lighthouse score of 95 and a content security policy: left out for now (Q3).
 - Changing the export or `data/events.jsonl` in any way, or any other project's data.
 - Any link to the factory's repository.
+- Editing `.github/workflows/deploy.yml`: you add its `setup-node` step by hand in pull request #2.
 - Editing Flight Recorder's own `docs/ARCHITECTURE.md`, which still says `apps/web`: that fix goes in Flight Recorder's next change, not this repository.
 
 ## Assumptions
 
 - Criteria start at AC1, since this repository has no earlier spec.
+- To stay within 12 criteria with AC13 added, the cost sentences that were AC6 are now part of AC4, unchanged; AC6 is retired rather than reused, so no id changes meaning.
 - The theme keeps Starlight's default accent colour and fonts and has no logo image: you judge by content, and each is a one-line setting to change later.
-- `cost_usd` and every other value is shown as the file holds it, unrounded, and a Codex run's missing estimate as `null`, so the timeline is exactly the approved export; the sentences of AC6 explain both.
+- `cost_usd` and every other value is shown as the file holds it, unrounded, and a Codex run's missing estimate as `null`, so the timeline is exactly the approved export; the cost sentences of AC4 explain both.
 - The timeline is one page with all 237 events, so every event has one stable address, `/timeline/#<id>`, for concept pages, stories and the live part's answers.
 - The story slugs, titles, status sentences and the evals page's checked phrases are my wording of your answers; each is a one-line correction.
 - The second story keeps the slug `the-file-the-harness-would-not-write` from my recommendation, which you called `.npmrc`.
@@ -201,7 +207,8 @@ The test agent may replace `acceptance/starter.test.mjs` with the tests for AC2 
 - The acceptance tests read served HTML with `fetch`, as the profile's tests do, rather than driving a browser: this change has no client-side behaviour to drive, a browser driver would be a new dependency, and Starlight's own search, theme toggle and mobile menu are its own and not retested.
 - No TypeScript checker, linter, formatter or unit-test runner is added (each would be a package you have not agreed); the content schema fails the build on bad data, and the timeline's grouping is checked through AC4 and AC5.
 - Node stays at 24 in CI, as the profile pins it, rather than a newer Node, since the newest Astro's supported range is what decides and I could not check it here.
-- This change's own preview is built by `main`'s `deploy.yml`, which has no `setup-node` step yet, so it uses the runner's preinstalled Node; if that is older than the pinned Astro supports, the preview build fails, and the fix is to merge the workflow change first or allow it past; I could not check the runner's Node version.
+- This change's own preview is built by `main`'s `deploy.yml`, so it gets Node 24 only once your pull request #2 is merged; before that it uses the runner's preinstalled Node, and if that is older than the pinned Astro supports, the preview build fails; I could not check the runner's Node version, so merging #2 before this change's preview is the safe order.
+- The Makefile keeps Flight Recorder's install target and `npx --no-install`, but not its `fnm` and `.node-version` wrapper: CI pins Node 24 itself, and you did not ask for it here.
 - Astro's `site` setting is left unset until there is a known address, so Starlight writes no sitemap.
 - I could not check the current versions of Astro and Starlight, or that they install with `--ignore-scripts`; the engineer pins the newest stable ones and rebuilds any package that needs its install script, as the Approach says.
 - That Starlight's not-found page holds `Page not found` is from Starlight's English strings as I know them; if it reads differently, AC11 needs your correction rather than a custom 404 page.

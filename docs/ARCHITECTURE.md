@@ -23,7 +23,7 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 
 ## Build, test, deploy
 
-- `make setup` installs with `npm ci`; `make build` runs `astro build` into `dist/`; `make dev` serves `dist/` with Wrangler on http://localhost:8787, as Cloudflare will.
+- `make setup` installs with `npm ci`; `make build` installs the locked packages itself when they are missing, since the deploy runs it alone, then runs `astro build` into `dist/`; `make dev` serves `dist/` with Wrangler on http://localhost:8787, as Cloudflare will.
 - `make check` checks the packages, audits them, builds, and checks each built page's language, title and links.
 - `acceptance/run` runs the acceptance tests against the site served locally; `acceptance/smoke` starts it with `make dev`.
 - CI runs those four as jobs whose names orc reads (`.github/workflows/ci.yml`).
