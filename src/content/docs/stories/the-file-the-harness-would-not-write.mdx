@@ -1,0 +1,31 @@
+---
+title: The file the harness would not write
+description: A spec required a file the engineering agent's harness refused to write, and the review blocked on it.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## The note
+
+Flight-ask's approved spec ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)) required an `.npmrc` file, to make npm save exact versions and skip install scripts.
+The engineering agent's harness treats `.npmrc` as a sensitive file and refused to write it, so the code review blocked on the missing file for three rounds that no build attempt could fix.
+The owner allowed the change past review, and wrote a [friction note](/timeline/#363e4286772a4247b703e03fa98b0f84):
+
+> The approved flight-ask spec required `.npmrc`, but the engineering agent's harness refused to write it as a sensitive file, so the review blocked on it for 3 rounds that no build attempt could fix.
+
+## The fix, by hand
+
+The file was added by hand in [pull request #19](https://github.com/richardkdrew/flight-recorder/pull/19), with CI green.
+That fixed Flight Recorder, but it made a second problem: the factory builds a release only from commits it merged itself, so the hand-merged commit then blocked every release, as the owner's [note during front-door](/timeline/#8c461ce65c9347feadd08f25c40da53a) records:
+
+> A one-file fix merged by hand (.npmrc, PR #19, CI green) blocks every release: release-show says "main's latest commit c792f41 was not merged by orc, so there is no build to release", and orc has no command to build a hand-merged commit, though its release skill says a release may hold one.
+
+## Still open
+
+The root of it is still in the factory: a spec can require a file that no agent may write, and nothing tells the design agent which files those are.
+The factory needs a list of the files agents may not write, so a spec never asks for one.
+This site's own spec chose not to add an `.npmrc` for the same reason.
+
+<Aside type="caution" title="Status">
+  Fixed in Flight Recorder by pull request #19; still open in the factory: its list of files agents may not write.
+</Aside>

@@ -1,0 +1,28 @@
+---
+title: The event log
+description: What the factory writes down at every step, and what Flight Recorder reads.
+---
+
+The factory writes an event for every step it takes: each agent's run, each command, each set of checks, each review, each escalation and each decision the owner makes.
+The owner adds friction notes, short records of what went wrong or got in the way.
+Flight Recorder reads this log back, so the factory can be asked what happened and why, with every answer citing the events it rests on.
+
+Every event has the same keys: an `id`, its `time`, its `type`, the `change` and `delivery` it belongs to, the `source` (the factory version that wrote it), its `pull_request`, and a `data` object whose keys depend on its type.
+
+| Type | What it records |
+|---|---|
+| `orc.agent.finished.v1` | an agent's run: which agent, its harness and model, its outcome, its time and tokens, and its estimated cost |
+| `orc.command.finished.v1` | a factory command the owner ran, and its outcome |
+| `orc.checks.recorded.v1` | the checks on a commit: which failed, and where they ran |
+| `orc.review.recorded.v1` | a review's verdict and its findings |
+| `orc.run.escalated.v1` | a run that stopped for the owner |
+| `orc.owner.decided.v1` | an owner's decision: answered, approved, sent back, accepted, released |
+| `orc.owner.judged.v1` | the owner's verdict on a preview they tried |
+| `orc.friction.noted.v1` | a friction note |
+
+## The published data
+
+The live log stays private: it names folders on the owner's Mac and holds free-text notes.
+What this site shows is an export of Flight Recorder's own events only, with private detail in friction notes replaced by markers such as `[path]` (as in this [note](/timeline/#5d0862927762448a800522673ef93a3c)), which the owner read and approved before it was published.
+
+It runs from the [first event](/timeline/#ef7a12f9d729459a9ac3319ac25779b0) of flight-ask ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)) to the [release of v0.4.0](/timeline/#5261dc96d90a484d86caeca1959c7a97) after curated-export ([pull request #20](https://github.com/richardkdrew/flight-recorder/pull/20)), and the [timeline](/timeline/) shows all of it.

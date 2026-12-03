@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Check every page in site/: it says its language, has a title, and every link to the site's own files resolves."""
+"""Check every page `make build` wrote to dist/: it says its language, has a title, and every link to the site's own files
+resolves; and the front page and the not-found page exist."""
 
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+SITE = Path(__file__).resolve().parent.parent / "dist"
 
 
 class Page(HTMLParser):
@@ -59,12 +60,15 @@ def problems(page: Path) -> list[str]:
 
 
 def main() -> int:
+    if not SITE.is_dir():
+        print("FAIL dist/ does not exist: run make build first", file=sys.stderr)
+        return 1
     pages = sorted(SITE.rglob("*.html"))
     found = [problem for page in pages for problem in problems(page)]
     if not (SITE / "index.html").is_file():
-        found.append("site/index.html is missing, so the site has no front page")
+        found.append("dist/index.html is missing, so the site has no front page")
     if not (SITE / "404.html").is_file():
-        found.append("site/404.html is missing, so an unknown address has no page to show")
+        found.append("dist/404.html is missing, so an unknown address has no page to show")
     for problem in found:
         print(f"FAIL {problem}", file=sys.stderr)
     if not found:

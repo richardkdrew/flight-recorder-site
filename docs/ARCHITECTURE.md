@@ -11,6 +11,7 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 - **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's own components: the front page, the concept pages and the stories.
 - **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>`.
 - **`src/content.config.ts`:** Starlight's pages and the events, read through a schema, so data that does not fit fails the build.
+- **`tests/`:** unit tests of the timeline's logic (Node's own test runner) and of the check scripts (Python's `unittest`), with no test package.
 - **`dist/`:** what `make build` writes and Cloudflare serves as static assets (`wrangler.json`).
 
 ## What must always hold
@@ -24,7 +25,7 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 ## Build, test, deploy
 
 - `make setup` installs with `npm ci`; `make build` installs the locked packages itself when they are missing, since the deploy runs it alone, then runs `astro build` into `dist/`; `make dev` serves `dist/` with Wrangler on http://localhost:8787, as Cloudflare will.
-- `make check` checks the packages, audits them, builds, and checks each built page's language, title and links.
+- `make check` checks the packages, audits them, runs the unit tests, builds, and checks each built page's language, title and links.
 - `acceptance/run` runs the acceptance tests against the site served locally; `acceptance/smoke` starts it with `make dev`.
 - CI runs those four as jobs whose names orc reads (`.github/workflows/ci.yml`).
 - orc deploys a preview for each change and production on a release (`.github/workflows/deploy.yml`), with the Cloudflare token the owner stores once with `scripts/bootstrap-cloudflare`.

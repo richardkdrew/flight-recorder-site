@@ -1,0 +1,25 @@
+---
+title: The pull request as the record
+description: Each change is one pull request, which holds its spec, its tests, its code and its review.
+---
+
+Each change the factory delivers is one pull request.
+The spec, the frozen acceptance tests, the code and the docs all land in it, as commits the factory makes at each stage, and the checks run on its latest commit.
+When the owner accepts the change, the factory merges the pull request; nothing reaches `main` any other way.
+
+So a pull request is the record of why a change exists, what "done" meant, and what was built.
+Flight Recorder's export links every event to the pull request of its delivery, which is how the [timeline](/timeline/) groups them.
+
+## In the record
+
+Flight Recorder's five deliveries so far, each with its first event on the timeline:
+
+| Delivery | Pull request | First event |
+|---|---|---|
+| flight-ask | [#2](https://github.com/richardkdrew/flight-recorder/pull/2) | [design agent](/timeline/#ef7a12f9d729459a9ac3319ac25779b0) |
+| flight-retro | [#8](https://github.com/richardkdrew/flight-recorder/pull/8) | [design agent](/timeline/#abc92f1269e94cf19832d7c4b495e43c) |
+| flight-propose | [#14](https://github.com/richardkdrew/flight-recorder/pull/14) | [design agent](/timeline/#33c24315ab574f539f0e6df96da44212) |
+| front-door | [#17](https://github.com/richardkdrew/flight-recorder/pull/17) | [design agent](/timeline/#53e1958818f34c6488293719fc42458f) |
+| curated-export | [#20](https://github.com/richardkdrew/flight-recorder/pull/20) | [design agent](/timeline/#9c6c8c6638fc4abf87ce39674fa9ccb5) |
+
+The one change that did not go this way shows why it matters: a one-file fix merged by hand, [pull request #19](https://github.com/richardkdrew/flight-recorder/pull/19), left `main` with a commit the factory had not merged, and the owner's [note](/timeline/#8c461ce65c9347feadd08f25c40da53a) records that it then blocked every release.

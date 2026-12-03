@@ -1,0 +1,21 @@
+---
+title: Builders and reviewers from different vendors
+description: The agents that write the work and the agents that review it run on models from different vendors.
+---
+
+The agents that write a change and the agents that judge it run on models from different vendors, through different harnesses.
+A model reviewing its own vendor's work tends to share its blind spots and to like what it sees; a reviewer trained elsewhere is more likely to notice what the builder missed.
+
+- **Builders:** the design agent writes the spec, the test agent the acceptance tests, and the engineering agent the code.
+  In the published data they all run on the `claude` harness.
+- **Reviewers:** the spec-review agent reviews the spec once, and the code-review agent reviews the build in rounds.
+  In the published data they run on the `codex` harness.
+
+Each agent's run is an `orc.agent.finished.v1` event whose `data` names its `agent`, its `harness` and its `model`.
+
+## In the record
+
+In flight-ask ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)), the [design agent](/timeline/#ef7a12f9d729459a9ac3319ac25779b0) and the [engineering agent](/timeline/#4f6e7b015b33468188f1f53abae9ebb5) ran on `claude`, and the [spec-review agent](/timeline/#a8cebd0bffdb4f209fdbef1a025eaa0e) and the [code-review agent](/timeline/#1844785ea97f4f34bbc4dbf02a063a7b) on `codex`.
+The same split holds in every delivery since, such as curated-export ([pull request #20](https://github.com/richardkdrew/flight-recorder/pull/20)), where the [engineering agent](/timeline/#b42db233d08a4fd5851a68f6546d94a2) and the [code-review agent](/timeline/#2ba751651c5942e990750098ac0997e3) again ran on different harnesses.
+
+The reviewers' runs show `cost_usd` as `null`: Codex runs record no estimate, as the [timeline](/timeline/) explains.

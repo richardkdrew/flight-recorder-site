@@ -1,0 +1,28 @@
+---
+title: Guessed event values
+description: A draft spec took the factory's event values from a synthetic log, which did not match the real ones.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## The note
+
+Flight Recorder reads the factory's events by their values: a decision of `accepted`, an escalation of kind `build attempts`, an outcome of `succeeded`.
+When the design agent drafted the spec for flight-retro ([pull request #8](https://github.com/richardkdrew/flight-recorder/pull/8)), it took those values from the synthetic log that flight-ask's tests used, whose values did not match the real ones.
+The owner caught it and wrote a [friction note](/timeline/#1f37e9893fa64548ade71e7af37f1b5e):
+
+> flight-retro's draft spec took orc's event values (decision `accept`, escalation kind `attempts`, outcome `timeout`/`ok`) from flight-ask's synthetic log, which doesn't match orc's real values (`accepted`, `build attempts`, `timed out`/`succeeded`); the project has no authoritative list of orc's event values to check against.
+
+A retro built on those values could have counted nothing in the real log, with tests that passed against the same synthetic data.
+
+## The fix
+
+Flight Recorder now keeps a table of the factory's real event values in its [ARCHITECTURE.md](https://github.com/richardkdrew/flight-recorder/blob/main/docs/ARCHITECTURE.md), so a spec has something authoritative to check against.
+
+## Still open
+
+The factory itself still publishes no list of its event values, so any other project reading its log has the same gap.
+
+<Aside type="caution" title="Status">
+  Fixed in Flight Recorder by the table of orc's real event values in its ARCHITECTURE.md; still open in the factory.
+</Aside>
