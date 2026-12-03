@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Run once, by the owner, in this project's folder: stores what the deploy workflow needs to reach Cloudflare
+# as secrets in this project's GitHub repository. Nothing is printed back, and nothing is kept on this Mac.
+#
+# Before running it, in the Cloudflare dashboard:
+#   1. Workers & Pages: open it once, so the account has its workers.dev address.
+#   2. Copy the Account ID (Workers & Pages, in the right-hand column).
+#   3. My Profile > API Tokens > Create Token > the "Edit Cloudflare Workers" template,
+#      limited to this account. Copy the token; Cloudflare shows it once.
+# Cloudflare's free plan charges nothing, so there is no spending alert to set.
+set -euo pipefail
+
+# gh shows its output in a pager when it can, which would hide the questions below.
+export GH_PAGER=cat
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+gh repo view --json nameWithOwner --jq '"Storing secrets for " + .nameWithOwner'
+
+read -r -p "Cloudflare Account ID: " account
+[ -n "$account" ] || { echo "No Account ID given; nothing was stored." >&2; exit 1; }
+read -r -s -p "Cloudflare API token (it will not show as you paste): " token
+echo
+[ -n "$token" ] || { echo "No token given; nothing was stored." >&2; exit 1; }
+
+printf '%s' "$account" | gh secret set CLOUDFLARE_ACCOUNT_ID
+printf '%s' "$token" | gh secret set CLOUDFLARE_API_TOKEN
+echo "Stored. The deploy workflow can now deploy this project to Cloudflare."

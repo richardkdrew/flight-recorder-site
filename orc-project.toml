@@ -1,0 +1,5 @@
+# How this project is checked and where it deploys; orc reads it.
+profile = "cloudflare-static"
+checks = "ci"
+# Each change is previewed at its own address, and a release goes to production.
+environments = ["preview", "production"]

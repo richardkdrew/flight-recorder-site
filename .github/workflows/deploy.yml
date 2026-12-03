@@ -1,0 +1,117 @@
+name: deploy
+
+# orc starts this workflow, always from main's copy, and says which commit to deploy and where.
+# A change's branch never runs it, so a change cannot decide how the Cloudflare token is used.
+# The result is a GitHub deployment on the commit, with the address it is served at; orc reads that.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to deploy
+        required: true
+        type: string
+      environment:
+        description: Where to deploy it
+        required: true
+        type: choice
+        options: [preview, production]
+      preview:
+        description: The preview's name, for the preview environment
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}-${{ inputs.preview }}
+  cancel-in-progress: false
+
+env:
+  # The Wrangler that deploys is named here, on main, and not taken from the commit being deployed.
+  WRANGLER: wrangler@4.162.0
+  # Wrangler does not report how it is used.
+  WRANGLER_SEND_METRICS: false
+
+jobs:
+  build:
+    # Builds the commit with no secret in reach.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+      - run: make build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: |
+            dist/
+            wrangler.json
+          if-no-files-found: error
+
+  deploy:
+    # Uploads what was built; it runs none of the commit's own code.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORKER: ${{ github.event.repository.name }}
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Name the Worker after the repository
+        run: |
+          jq --arg name "$WORKER" '.name = $name' wrangler.json > named.json
+          mv named.json wrangler.json
+      - name: Record that a deployment has started
+        id: started
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/deployments" \
+            -f ref="${{ inputs.commit }}" -f environment="${{ inputs.environment }}" \
+            -F auto_merge=false -f "required_contexts[]" -F transient_environment=${{ inputs.environment == 'preview' }} \
+            -f description="Deployed by orc" --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Deploy the preview
+        if: inputs.environment == 'preview'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Cloudflare gives a preview two addresses: one that follows the change, and one for this deployment alone.
+        # The second never changes, so it is what the owner tried, and it is the one recorded.
+        run: |
+          npx --yes "$WRANGLER" preview --name "${{ inputs.preview }}" --json | tee deployed.txt
+          sed -n '/^{/,$p' deployed.txt | jq -r '.deployment.urls[0]' > address.txt
+      - name: Deploy to production
+        if: inputs.environment == 'production'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes "$WRANGLER" deploy --message "Deployed by orc from ${{ inputs.commit }}" | tee deployed.txt
+          grep -Eo 'https://[A-Za-z0-9.-]+\.workers\.dev' deployed.txt | tail -1 > address.txt
+      - name: Record where it is served
+        if: always()
+        run: |
+          address=$(cat address.txt 2> /dev/null || true)
+          if [ "${{ job.status }}" = "success" ] && [[ "$address" == https://* ]]; then
+            gh api "repos/${{ github.repository }}/deployments/${{ steps.started.outputs.id }}/statuses" \
+              -f state=success -f environment_url="$address" -f description="Served at $address" > /dev/null
+            echo "Deployed to $address" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh api "repos/${{ github.repository }}/deployments/${{ steps.started.outputs.id }}/statuses" \
+              -f state=failure -f description="The deploy failed; see the workflow run" > /dev/null
+            exit 1
+          fi

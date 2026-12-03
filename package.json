@@ -1,0 +1,11 @@
+{
+  "name": "site",
+  "private": true,
+  "description": "A static website on Cloudflare. Wrangler serves it locally and deploys it.",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "4.162.0"
+  }
+}

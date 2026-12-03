@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs the acceptance tests against the site, served locally as Cloudflare will serve it.
+# Prints each test's name and whether it passed.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+make --silent build node_modules > /dev/null
+# One test file at a time: each starts its own copy of the site, and two starting at once clash.
+exec node --test --test-concurrency=1 --test-reporter=spec "$root"/acceptance/*.test.mjs

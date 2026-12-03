@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Starts the site with `make dev`, exactly as the owner would (no arguments, nothing set beforehand), waits for the
+# front page on http://localhost:8787, then stops it.
+# Given an address, it checks the front page at that address instead and starts nothing.
+# Prints what it checked, and why it failed if it did.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+address="${1:-http://localhost:8787}"
+limit=120
+
+opens() {
+  curl --fail --silent --max-time 10 "$address/" | grep -q "<h1>"
+}
+
+if [ $# -gt 0 ]; then
+  for _ in $(seq 30); do
+    if opens; then
+      echo "PASS the front page at $address opens"
+      exit 0
+    fi
+    sleep 2
+  done
+  echo "FAIL the front page at $address did not open within a minute" >&2
+  exit 1
+fi
+
+if curl --silent --max-time 2 "$address/" > /dev/null 2>&1; then
+  echo "FAIL $address already answers: the owner's own copy of the site may be running; stop it and run again." >&2
+  exit 1
+fi
+
+log="$(mktemp)"
+set -m
+make -C "$root" dev > "$log" 2>&1 &
+app=$!
+set +m
+stop() {
+  kill -TERM -- "-$app" 2> /dev/null || true
+  wait "$app" 2> /dev/null || true
+  rm -f "$log"
+}
+trap stop EXIT
+
+for _ in $(seq "$limit"); do
+  if opens; then
+    echo "PASS make dev started the site, and the front page at $address opens"
+    exit 0
+  fi
+  if ! kill -0 "$app" 2> /dev/null; then
+    echo "FAIL make dev exited before the site answered:" >&2
+    tail -40 "$log" >&2
+    exit 1
+  fi
+  sleep 1
+done
+echo "FAIL the site did not answer on $address within $limit seconds:" >&2
+tail -40 "$log" >&2
+exit 1
