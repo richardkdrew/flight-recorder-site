@@ -5,7 +5,7 @@ size: full
 criteria:
   - id: AC1
     kind: new
-    text: "`data/events.jsonl` is the approved export byte for byte: 237 lines, 114,700 bytes, each line ending in a newline, the first line's `id` `ef7a12f9d729459a9ac3319ac25779b0` and the last line's `id` `5261dc96d90a484d86caeca1959c7a97`."
+    text: "`data/events.jsonl` is the approved export byte for byte: 237 lines, 114,700 bytes, each line ending in a newline, the first line's `id` `ef7a12f9d729459a9ac3319ac25779b0` and the last line's `id` `5261dc96d90a484d86caeca1959c7a97`, and its SHA-256 digest `8393462aedd42d9de7a7d1b10742476df58c58725a92278940b9294eca6f650b`, the digest of the approved export."
   - id: AC2
     kind: new
     text: "The front page `/` answers 200 with `Flight Recorder` as its `<h1>` and links to every concept page, every story and `/timeline/`; every concept page, every story and the timeline has a sidebar that links to all of them: the eight concept pages first, then the four stories, each in the order the spec's Approach lists them, then the timeline."
@@ -78,6 +78,7 @@ A framework is heavier than plain HTML pages, which a static site would otherwis
 
 **The data** (AC1; ADR 0002).
 The approved export is copied in unchanged as `data/events.jsonl`; no code ever writes it, and a new export is a change of its own that you approve.
+Its SHA-256 digest, `8393462aedd42d9de7a7d1b10742476df58c58725a92278940b9294eca6f650b`, is the approved export's, as you gave it; AC1 checks it, so any change to a single byte fails.
 `src/content.config.ts` defines Starlight's `docs` collection and an `events` collection, read with Astro's `file()` loader and a parser that splits lines, checked against a schema from `astro/zod` (the zod Astro ships, so no new package): every key of the published format (`change`, `data`, `delivery`, `id`, `project`, `pull_request`, `source`, `time`, `type`), `project` exactly `flight-recorder`, and `pull_request` either null or an address on `https://github.com/richardkdrew/flight-recorder/pull/`.
 A line that fails the schema fails the build, so a bad export never deploys.
 
@@ -175,7 +176,7 @@ The test agent may replace `acceptance/starter.test.mjs` with the tests for AC2 
 **Test seams.**
 
 - The site served by `startSite()` from `acceptance/site.mjs`, fetched as a visitor would: `/`, the eight `/concepts/<slug>/`, the four `/stories/<slug>/`, `/timeline/` and `/no-such-page`, parsed as HTML text (AC2 to AC9, AC11, AC12).
-- `data/events.jsonl` read from disk (AC1, and as the expected values for AC3 to AC8).
+- `data/events.jsonl` read from disk, and its SHA-256 digest computed with Node's built-in `node:crypto` (AC1, and as the expected values for AC3 to AC8).
 - `python3 scripts/check_packages.py <file>` on fixture `package.json` files the test writes to a temporary folder, and the Makefile's `check` recipe read as text, or `make -n check`, for the commands it runs (AC10).
 - AC9 covers every HTML file in `dist/` after `make build`, not only the pages above.
 - `make build` run in a temporary folder holding a copy of the files `git ls-files` lists, with no `node_modules/`, then that folder's `node_modules/.package-lock.json` and `dist/` read from disk (AC13); it needs the npm registry, as CI has.
@@ -195,6 +196,7 @@ The test agent may replace `acceptance/starter.test.mjs` with the tests for AC2 
 ## Assumptions
 
 - Criteria start at AC1, since this repository has no earlier spec.
+- AC1's SHA-256 digest is the figure you gave for the approved export; I did not compute it myself, since I run no programs.
 - To stay within 12 criteria with AC13 added, the cost sentences that were AC6 are now part of AC4, unchanged; AC6 is retired rather than reused, so no id changes meaning.
 - The theme keeps Starlight's default accent colour and fonts and has no logo image: you judge by content, and each is a one-line setting to change later.
 - `cost_usd` and every other value is shown as the file holds it, unrounded, and a Codex run's missing estimate as `null`, so the timeline is exactly the approved export; the cost sentences of AC4 explain both.
