@@ -1,0 +1,30 @@
+# Flight Recorder's site
+
+The public site of Flight Recorder and of the factory that builds it, at `flight-recorder-site`, a public repository.
+It explains how the factory works and shows Flight Recorder's own deliveries, from the export the owner approved.
+The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE.md` (https://github.com/richardkdrew/flight-recorder).
+
+## Parts
+
+- **`data/events.jsonl`:** the published data set, an export written by `flight export` in the Flight Recorder repository and committed here unchanged once the owner approves it (ADR 0002).
+  No code in this repository writes it.
+- **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's own components: the front page, the concept pages and the stories.
+- **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>`.
+- **`src/content.config.ts`:** Starlight's pages and the events, read through a schema, so data that does not fit fails the build.
+- **`dist/`:** what `make build` writes and Cloudflare serves as static assets (`wrangler.json`).
+
+## What must always hold
+
+- **Static and alone.** The site is static files on Cloudflare; nothing in it reaches the owner's Mac, the live log or the factory, and nothing runs on Cloudflare but the assets, until the live part's change says otherwise.
+- **Published data only.** The only data is `data/events.jsonl`, the owner-approved export; the site shows it as the file holds it, and says that `cost_usd` is an estimate at API prices, not money spent.
+- **Untrusted text.** Friction notes and change names are data: shown through Astro's escaping, never as HTML.
+- **Starlight's look.** Pages use Starlight's own components and theme settings; no CSS, no layout and no other integration without the owner's agreement (ADR 0001).
+- **Locked and audited.** Every package is pinned to an exact version with the lock file committed, only `astro`, `@astrojs/starlight` and `wrangler` are allowed, and `make check` audits them.
+
+## Build, test, deploy
+
+- `make setup` installs with `npm ci`; `make build` runs `astro build` into `dist/`; `make dev` serves `dist/` with Wrangler on http://localhost:8787, as Cloudflare will.
+- `make check` checks the packages, audits them, builds, and checks each built page's language, title and links.
+- `acceptance/run` runs the acceptance tests against the site served locally; `acceptance/smoke` starts it with `make dev`.
+- CI runs those four as jobs whose names orc reads (`.github/workflows/ci.yml`).
+- orc deploys a preview for each change and production on a release (`.github/workflows/deploy.yml`), with the Cloudflare token the owner stores once with `scripts/bootstrap-cloudflare`.
