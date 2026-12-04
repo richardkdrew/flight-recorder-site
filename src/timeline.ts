@@ -27,19 +27,23 @@ export interface Section {
 
 export const UNLINKED = "Not linked to a delivery";
 
-/** The export's lines, each parsed as JSON, for Astro's `file()` loader; blank lines are skipped. */
+/**
+ * The export's lines, each parsed as JSON, for Astro's `file()` loader.
+ * Only the empty text after the final newline is dropped; any other blank line fails, like any line that is not an
+ * event, so a malformed export never builds (ADR 0002).
+ */
 export function parseLines(text: string): Record<string, unknown>[] {
-  return text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line, index) => {
-      const value: unknown = JSON.parse(line);
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        throw new Error(`data/events.jsonl line ${index + 1} is not a JSON object`);
-      }
-      // A JSON object parses to a plain record; the schema in src/content.config.ts checks its keys.
-      return value as Record<string, unknown>;
-    });
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  return lines.map((line, index) => {
+    if (line.trim() === "") throw new Error(`data/events.jsonl line ${index + 1} is blank`);
+    const value: unknown = JSON.parse(line);
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new Error(`data/events.jsonl line ${index + 1} is not a JSON object`);
+    }
+    // A JSON object parses to a plain record; the schema in src/content.config.ts checks its keys.
+    return value as Record<string, unknown>;
+  });
 }
 
 /**

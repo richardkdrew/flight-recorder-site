@@ -21,8 +21,16 @@ function event(id: string, delivery: string | null, change: string | null, pullR
 
 const ids = (events: PublishedEvent[]) => events.map((e) => e.id);
 
-test("parseLines reads one JSON object per line and skips blank lines", () => {
-  assert.deepEqual(parseLines('{"id":"a"}\n\n{"id":"b"}\n'), [{ id: "a" }, { id: "b" }]);
+test("parseLines reads one JSON object per line, with or without a final newline", () => {
+  assert.deepEqual(parseLines('{"id":"a"}\n{"id":"b"}\n'), [{ id: "a" }, { id: "b" }]);
+  assert.deepEqual(parseLines('{"id":"a"}\n{"id":"b"}'), [{ id: "a" }, { id: "b" }]);
+});
+
+test("parseLines fails on a blank line anywhere but after the final newline", () => {
+  assert.throws(() => parseLines('{"id":"a"}\n\n{"id":"b"}\n'), /line 2 is blank/);
+  assert.throws(() => parseLines('{"id":"a"}\n   \n{"id":"b"}\n'), /line 2 is blank/);
+  assert.throws(() => parseLines('\n{"id":"a"}\n'), /line 1 is blank/);
+  assert.throws(() => parseLines('{"id":"a"}\n\n'), /line 2 is blank/);
 });
 
 test("parseLines fails on a line that is not a JSON object", () => {
