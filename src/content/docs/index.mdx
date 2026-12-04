@@ -1,0 +1,50 @@
+---
+title: Flight Recorder
+description: The factory built the thing that critiques the factory. How an AI software factory works, shown through its own record.
+template: splash
+hero:
+  tagline: The factory built the thing that critiques the factory. Flight Recorder reads the software factory's own event log, and the factory built Flight Recorder; this site shows how the factory works, through the record of those deliveries.
+  actions:
+    - text: How the factory works
+      link: /concepts/stages-and-gates/
+      icon: right-arrow
+    - text: The timeline
+      link: /timeline/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+The factory is a set of AI agents that turn an approved spec into a merged pull request, with the owner deciding at each gate.
+Every step it takes is an event in its log, and Flight Recorder is the tool that reads that log back.
+Everything on this site comes from one published export of Flight Recorder's own deliveries, shown as the export holds it.
+
+## How the factory works
+
+<CardGrid>
+  <LinkCard title="Stages and gates" href="/concepts/stages-and-gates/" description="From spec to release, and where the owner decides." />
+  <LinkCard title="Builders and reviewers from different vendors" href="/concepts/different-vendors/" description="One vendor's model builds; another's reviews." />
+  <LinkCard title="Acceptance tests frozen before the build" href="/concepts/frozen-tests/" description="The tests say what done means before any code exists." />
+  <LinkCard title="Reviews that break the code on purpose" href="/concepts/breaking-reviews/" description="A reviewer that tries to make the change fail." />
+  <LinkCard title="Escalations" href="/concepts/escalations/" description="When a run stops and the owner decides." />
+  <LinkCard title="The pull request as the record" href="/concepts/pull-request-record/" description="One change, one pull request, everything in it." />
+  <LinkCard title="The event log" href="/concepts/event-log/" description="What the factory writes down at every step." />
+  <LinkCard title="The evals" href="/concepts/evals/" description="What evals can and cannot tell you, and what the factory does instead." />
+</CardGrid>
+
+## Stories
+
+The factory finding its own problems, from the notes in its log to where they were answered.
+
+<CardGrid>
+  <LinkCard title="The proposal that was built" href="/stories/the-proposal-that-was-built/" description="A note became a proposal, and the proposal became a fix." />
+  <LinkCard title="The file the harness would not write" href="/stories/the-file-the-harness-would-not-write/" description="A spec asked for a file no agent was allowed to write." />
+  <LinkCard title="Guessed event values" href="/stories/guessed-event-values/" description="A spec built on values from a synthetic log." />
+  <LinkCard title="ADRs that piled up" href="/stories/adrs-that-piled-up/" description="Three decision records for one decision." />
+</CardGrid>
+
+## The record
+
+<CardGrid>
+  <LinkCard title="The timeline" href="/timeline/" description="Every published event, grouped by delivery and linked to its pull request." />
+</CardGrid>

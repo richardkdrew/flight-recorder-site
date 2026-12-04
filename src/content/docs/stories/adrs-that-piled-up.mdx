@@ -1,0 +1,29 @@
+---
+title: ADRs that piled up
+description: Revisions within one change left three decision records for one decision.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## The notes
+
+The factory records each design decision as an ADR, a short numbered file in the project's `docs/adr/`.
+During flight-propose ([pull request #14](https://github.com/richardkdrew/flight-recorder/pull/14)), the owner revised the spec several times before it was approved, and one decision changed along the way.
+
+The design agent's brief requires a new ADR for every changed decision, and the agent cannot delete files.
+Asked to remove an ADR it had written and superseded within the same unmerged change, it edited the earlier one and every reference, but left the file in place, as the owner's [first note](/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c) records:
+
+> flight-propose: asked to remove ADR 0006 (written and superseded in the same unmerged change), the design agent edited ADR 0005 and all references but left the 0006 file in place, writing in the spec that it "is to be removed"; the design agent seems unable to delete files.
+
+By the time the spec was approved there were three, as the [second note](/timeline/#cecd157a8dd54ae3b5b94e7ba2d4d4e1) records:
+
+> flight-propose: the design agent's brief requires a new ADR for every changed decision and it cannot delete files, so revisions within one unmerged change left ADRs 0005, 0006 and 0007 for one decision, two of them superseded before they were ever merged, against the owner's request to edit 0005 in place.
+
+## Why it matters
+
+A rule meant to keep history honest after a decision is merged was applied before anything was merged, so it recorded drafts as if they were decisions.
+The owner's request, to edit ADR 0005 in place, is what the rule could allow for a decision that has not yet been merged.
+
+<Aside type="note" title="Status">
+  Found, not yet fixed.
+</Aside>

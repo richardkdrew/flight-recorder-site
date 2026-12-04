@@ -10,7 +10,7 @@ address="${1:-http://localhost:8787}"
 limit=120
 
 opens() {
-  curl --fail --silent --max-time 10 "$address/" | grep -q "<h1>"
+  curl --fail --silent --max-time 10 "$address/" | grep -q -E "<h1[ >]"
 }
 
 if [ $# -gt 0 ]; then

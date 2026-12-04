@@ -1,0 +1,68 @@
+---
+// The timeline: every event of data/events.jsonl, grouped by delivery, each at /timeline/#<event id>.
+// Every value goes through Astro's escaping expressions, never set:html: friction notes are untrusted text.
+import { Aside } from "@astrojs/starlight/components";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { getCollection } from "astro:content";
+import exported from "../../data/events.jsonl?raw";
+import { groupByDelivery, inFileOrder, parseLines, shown } from "../timeline";
+
+// The collection's events have passed the schema, but Astro's store does not keep the file's order, and its file loader
+// logs, rather than fails on, a file it cannot read; inFileOrder restores the order and fails on a partial read.
+const collected = (await getCollection("events")).map((entry) => entry.data);
+const sections = groupByDelivery(inFileOrder(collected, parseLines(exported)));
+---
+
+<StarlightPage frontmatter={{ title: "Timeline", description: "Every published event of Flight Recorder's deliveries, grouped by delivery." }}>
+  <Aside title="What cost_usd is">
+    <code>cost_usd</code> is the harness's estimate of each run at API prices, not money spent: the factory runs on
+    subscriptions. Codex runs record no estimate, so their <code>cost_usd</code> is null.
+  </Aside>
+  <p>
+    Every event in the published data, as the export holds it, grouped by the delivery it belongs to and in the order it
+    was recorded. Each event has its own address, <code>/timeline/#&lt;event id&gt;</code>, which the concept pages and
+    stories link to.
+  </p>
+  {
+    sections.map((section) => (
+      <>
+        <h2 id={section.anchor}>{section.name}</h2>
+        {section.pullRequest ? (
+          <p>
+            Pull request: <a href={section.pullRequest}>{section.pullRequest}</a>
+          </p>
+        ) : (
+          <p>No pull request found</p>
+        )}
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Type</th>
+              <th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            {section.events.map((event) => (
+              <tr id={event.id}>
+                <td>{event.time}</td>
+                <td>
+                  <code>{event.type}</code>
+                </td>
+                <td>
+                  <ul>
+                    {Object.entries(event.data).map(([key, value]) => (
+                      <li>
+                        <code>{key}</code>: {shown(value)}
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    ))
+  }
+</StarlightPage>

@@ -1,0 +1,31 @@
+---
+title: The evals
+description: What an eval can tell you about an AI factory, what it cannot, and what the factory does instead.
+---
+
+An eval runs a model or an agent on a fixed set of cases and scores what comes back, so that a change to a model, a prompt or a harness can be compared with what came before.
+The factory records each eval run as an `orc.eval.finished.v1` event.
+
+The published data holds no eval runs yet.
+
+## What the evals cannot measure
+
+A score looks precise, but there is a lot it cannot tell you:
+
+- **Small samples:** a factory delivers a handful of changes, not thousands, so a difference between two runs may be chance.
+- **Judges with a side:** models used as judges tend to favour their own vendor's output, so a judge from the builder's vendor flatters the builder.
+- **Cases that stop meaning much:** evals get tuned to their cases, so passing them says less about the work they do not cover.
+- **Names that stay while the thing changes:** a model or a harness changes under the same name, so a score from last month may not describe today's.
+- **Chance in every run:** one run proves little, since the same brief can pass once and fail the next time.
+
+## What the factory does instead
+
+Rather than score agents on invented cases, the factory runs step evals that replay merged changes.
+Each step is given what it had when a real change was made, and its output is checked against what was merged, one step at a time, in this order:
+
+1. Test: the acceptance tests written from the approved spec.
+2. Spec review: the review of the spec as it was drafted.
+3. Design: the spec drafted from the owner's request.
+4. Engineering: the build, from the spec and the frozen tests.
+
+The cases are the factory's own past work, so they cover what it really does; and since every event names the factory version that produced it, a step's results can be compared across versions rather than read as a score on their own.

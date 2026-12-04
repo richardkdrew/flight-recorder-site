@@ -1,0 +1,28 @@
+---
+title: The proposal that was built
+description: A friction note became a proposal to the factory, and the factory built the fix.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## The note
+
+During flight-ask, Flight Recorder's first delivery ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)), the test agent hit a usage limit partway through its work.
+The factory said to run the same command again, but the rerun stopped on the half-written files the agent had left behind, and nothing in the factory cleared them.
+The owner wrote it down in a [friction note](/timeline/#788ff2b71b1e434381f668a79f02c6e4):
+
+> After the test agent hit a usage limit, orc said to run the same command again, but the rerun stopped on the half-written, uncommitted files that agent left in the worktree, and no orc command clears them.
+
+## The proposal
+
+Two deliveries later, flight-propose ([pull request #14](https://github.com/richardkdrew/flight-recorder/pull/14)) gave Flight Recorder the `flight propose` command: after a retro over the log, it turns the causes that repeat into a proposal for the factory, citing the events behind it.
+Run over the log, it turned this note into a proposal, which the owner read and opened on the factory.
+
+## The fix
+
+The factory took the proposal up and fixed it in its own change, "an agent that stops early keeps its work", so a run that stops partway now keeps what the agent had written instead of tripping over it.
+The tool the factory built to critique the factory had found a problem, and the factory had fixed it.
+
+<Aside type="tip" title="Status">
+  Fixed in the factory's change "an agent that stops early keeps its work", its pull request #71.
+</Aside>

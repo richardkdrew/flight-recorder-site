@@ -1,0 +1,17 @@
+---
+title: Acceptance tests frozen before the build
+description: The test agent writes the acceptance tests from the spec before any code exists, and the builder may not change them.
+---
+
+Once the owner approves a spec, the test agent writes acceptance tests from its criteria, and a smoke check that the app starts, before any code exists.
+The tests are then frozen: the engineering agent builds until they pass, but may not edit them, weaken them or skip them.
+So "done" is decided before the build, by the spec, and not afterwards by whoever wrote the code.
+
+A build that changes a frozen test stops the run as an escalation, and the owner decides whether the change stands.
+
+## In the record
+
+In flight-ask ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)), the [test agent](/timeline/#5d54f0ba6d1a45e186ef27d18dc04bf7) wrote the tests, and the [first checks](/timeline/#88b2c972ebb2442e9555ad00bacbb4ab) failed on `make check` and `acceptance/run`, before any code was built.
+The [engineering agent](/timeline/#4f6e7b015b33468188f1f53abae9ebb5) then built until the [checks passed](/timeline/#daed33a509e543118def35379f9d5f45).
+
+In front-door ([pull request #17](https://github.com/richardkdrew/flight-recorder/pull/17)), the run stopped on a [frozen tests escalation](/timeline/#51ffe626bad74acaa3202604b547dd6f), after the review blocked on findings about the frozen tests' strength, which no build may fix; the owner's [note](/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50) records that they had to decide on a change that held no fault.

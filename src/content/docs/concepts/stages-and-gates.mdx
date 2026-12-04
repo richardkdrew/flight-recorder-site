@@ -1,0 +1,33 @@
+---
+title: Stages and gates
+description: How a change moves through the factory, from spec to release, and where the owner decides.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+A change moves through the factory in a fixed order of stages.
+Agents do the work of each stage; the owner holds the gates between them, so nothing is built before the owner approves a spec, and nothing merges or ships until the owner says so.
+
+<Steps>
+
+1. **Spec:** the design agent drafts it; a model from another vendor reviews it once; the owner approves it.
+2. **Tests:** the test agent writes the acceptance tests and a smoke check from the spec's criteria, before the build.
+3. **Build:** the engineering agent builds until the checks and the tests pass, in up to 3 attempts.
+4. **Checks:** they run on the latest commit, in CI or on the owner's Mac.
+5. **Review:** the other vendor's model tries to break the code on purpose, in up to 3 rounds.
+6. **Preview:** the latest commit is built or deployed for the owner to try.
+7. **Accept:** the owner accepts it and the factory merges it, or sends it back with what is wrong.
+8. **Release:** the owner says when an accepted build goes to the next environment.
+
+</Steps>
+
+A small change has up to 3 criteria, no spec review, and up to 2 review rounds.
+
+## In the record
+
+Flight Recorder's first delivery, flight-ask, went through every gate, and its [pull request](https://github.com/richardkdrew/flight-recorder/pull/2) holds the result:
+
+- the owner [approved the spec](/timeline/#37ab5363d46f4a3aa5d4b7a8951162d8) after one review;
+- the first [checks](/timeline/#88b2c972ebb2442e9555ad00bacbb4ab) ran once the tests were written and before anything was built, and failed;
+- the owner tried the preview, found [problems](/timeline/#17db83c98acb40faa1c8a8ae89f8f099) and [sent it back](/timeline/#b8f527d4d6ad482f8aa287596ab874e3);
+- the next build [worked](/timeline/#1881f29836614c148b5fc5fc78f97ddf), the owner [accepted it](/timeline/#f563f9f094de44aeb4353c1b8aa3b90b), and later [released](/timeline/#87f3ffc2b9df44918e832f7ed408569e) it as v0.1.0.

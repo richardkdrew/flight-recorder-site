@@ -1,0 +1,19 @@
+---
+title: Reviews that break the code on purpose
+description: The code review tries to make the change fail, in up to three rounds, and records what it found.
+---
+
+Once the checks pass, the code-review agent, on a model from another vendor, reviews the change by trying to break it: inputs the tests did not think of, criteria met in letter but not in spirit, checks that would pass on broken code.
+It records a verdict, `pass` or `changes_requested`, and counts its findings as `blocking`, `should_fix` and `observation`.
+
+When it asks for changes, the engineering agent fixes them and the checks run again, for up to 3 rounds.
+If the review still blocks after the last round, the run stops as an escalation and the owner decides.
+
+Each review is an `orc.review.recorded.v1` event, with `kind` `spec` for the spec review and `code` for a code review.
+
+## In the record
+
+In flight-ask ([pull request #2](https://github.com/richardkdrew/flight-recorder/pull/2)), the code review asked for changes in its [first round](/timeline/#4ca8dbe9e7bb4153baed3a5bd7a981eb), its [second](/timeline/#9b9024233c2c47cabc0041c9f7bebdfa) and its [third](/timeline/#017fe1b0715a4d51b7b7843c75f0f33f), the last with one blocking finding, so the run stopped after [3 review rounds](/timeline/#b553b5e12c9a441d9321fd848fffcf4e).
+After the owner sent the build back, the next review [passed](/timeline/#ad4ab1a243f245e7960abfc32d961877).
+
+In curated-export ([pull request #20](https://github.com/richardkdrew/flight-recorder/pull/20)), the review asked for changes in [one round](/timeline/#e3424491598946858341446c2833c307) and [the next](/timeline/#e1e326aaf5834ce8b36f91a3ea22f7b5) before it [passed](/timeline/#b1eebaabb49745c0ba07f93d68323b46).
