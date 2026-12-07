@@ -8,17 +8,21 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 
 - **`data/events.jsonl`:** the published data set, an export written by `flight export` in the Flight Recorder repository and committed here unchanged once the owner approves it (ADR 0002).
   No code in this repository writes it.
+- **`data/prepared-answers.json`:** five answers and a retro that a model wrote from `data/events.jsonl` with Flight Recorder's `flight prepare`, committed unchanged once the owner approves it (ADR 0003).
+  No code in this repository writes it, and no model runs on the site.
 - **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's own components: the front page, the concept pages and the stories.
 - **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>`.
+- **`src/pages/answers.astro` and `src/answers.ts`:** the prepared answers and the retro at `/answers/`, each citation a link to its event on the timeline; `src/answers.ts` fails the build when the answers were not written from `data/events.jsonl` or name an event it does not hold.
 - **`src/content.config.ts`:** Starlight's pages and the events, read through a schema, so data that does not fit fails the build.
-- **`tests/`:** unit tests of the timeline's logic (Node's own test runner) and of the check scripts (Python's `unittest`), with no test package.
+- **`tests/`:** unit tests of the timeline's and the answers' logic (Node's own test runner) and of the check scripts (Python's `unittest`), with no test package.
 - **`dist/`:** what `make build` writes and Cloudflare serves as static assets (`wrangler.json`).
 
 ## What must always hold
 
 - **Static and alone.** The site is static files on Cloudflare; nothing in it reaches the owner's Mac, the live log or the factory, and nothing runs on Cloudflare but the assets, until the live part's change says otherwise.
-- **Published data only.** The only data is `data/events.jsonl`, the owner-approved export; the site shows it as the file holds it, and says that `cost_usd` is an estimate at API prices, not money spent.
-- **Untrusted text.** Friction notes and change names are data: shown through Astro's escaping, never as HTML.
+- **Published data only.** The only data is `data/events.jsonl`, the owner-approved export, and `data/prepared-answers.json`, the answers a model wrote from it; the site shows each as the file holds it, says that `cost_usd` is an estimate at API prices, not money spent, and says that a model wrote the answers.
+- **Answers match the data.** The build fails unless `data/prepared-answers.json` names the digest of `data/events.jsonl` and every event it cites is in that file (ADR 0003).
+- **Untrusted text.** Friction notes, change names and the model's answers are data: shown through Astro's escaping, never as HTML.
 - **Starlight's look.** Pages use Starlight's own components and theme settings; no CSS, no layout and no other integration without the owner's agreement (ADR 0001).
 - **Locked and audited.** Every package is pinned to an exact version with the lock file committed, only `astro`, `@astrojs/starlight` and `wrangler` are allowed, and `make check` audits them.
 
