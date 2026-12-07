@@ -32,6 +32,8 @@ export default defineConfig({
           ],
         },
         { label: "Timeline", link: "/timeline/" },
+        // After the timeline, which keeps AC2's order of the earlier pages (AC21 of docs/specs/prepared-answers.md).
+        { label: "Prepared answers", link: "/answers/" },
       ],
     }),
   ],

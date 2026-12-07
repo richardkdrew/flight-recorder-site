@@ -1,0 +1,27 @@
+---
+// A model's text on the answers page, as textBlocks in src/answers.ts reads it: a paragraph as <p> with its lines joined
+// by <br>, a list as <ul>, code as <code> and bold as <strong>. Every string goes through Astro's escaping expressions,
+// never set:html, so any HTML the model wrote shows as text. The spans of a line are written on one line here, so the
+// template adds no space between them.
+import { textBlocks } from "../answers";
+
+interface Props {
+  text: string;
+}
+
+const blocks = textBlocks(Astro.props.text);
+---
+
+{
+  blocks.map((block) =>
+    block.kind === "list" ? (
+      <ul>
+        {block.items.map((item) => (
+          <li>{item.map((span) => (span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</li>
+        ))}
+      </ul>
+    ) : (
+      <p>{block.lines.map((line, i) => (<>{i > 0 ? <br /> : null}{line.map((span) => (span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</>))}</p>
+    ),
+  )
+}

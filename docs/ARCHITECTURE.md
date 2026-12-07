@@ -12,7 +12,7 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
   No code in this repository writes it, and no model runs on the site.
 - **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's own components: the front page, the concept pages and the stories.
 - **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>`.
-- **`src/pages/answers.astro` and `src/answers.ts`:** the prepared answers and the retro at `/answers/`, each citation a link to its event on the timeline; `src/answers.ts` fails the build when the answers were not written from `data/events.jsonl` or name an event it does not hold.
+- **`src/pages/answers.astro` and `src/answers.ts`:** the prepared answers and the retro at `/answers/`, each citation a link to its event on the timeline; `src/answers.ts` fails the build when the answers were not written from `data/events.jsonl` or name an event it does not hold, after `src/answers.schema.ts` has read it through a strict schema of format 1; `src/components/ModelText.astro` shows the model's text as `src/answers.ts`' renderer reads it.
 - **`src/content.config.ts`:** Starlight's pages and the events, read through a schema, so data that does not fit fails the build.
 - **`tests/`:** unit tests of the timeline's and the answers' logic (Node's own test runner) and of the check scripts (Python's `unittest`), with no test package.
 - **`dist/`:** what `make build` writes and Cloudflare serves as static assets (`wrangler.json`).

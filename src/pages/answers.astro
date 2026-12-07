@@ -1,0 +1,166 @@
+---
+// The prepared answers: the five answers and the retro of data/prepared-answers.json, which a model wrote from
+// data/events.jsonl with Flight Recorder's `flight prepare`; each citation links to its event on the timeline.
+// The build fails unless the file fits format 1 and was written from the events the site shows (ADR 0003).
+// Every value goes through Astro's escaping expressions, never set:html: the model's text and the notes are untrusted.
+import { Aside } from "@astrojs/starlight/components";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { getCollection } from "astro:content";
+import { createHash } from "node:crypto";
+import exported from "../../data/events.jsonl?raw";
+import preparedText from "../../data/prepared-answers.json?raw";
+import { checkPrepared } from "../answers";
+import { parsePrepared } from "../answers.schema";
+import ModelText from "../components/ModelText.astro";
+import { inFileOrder, parseLines } from "../timeline";
+
+const events = inFileOrder((await getCollection("events")).map((entry) => entry.data), parseLines(exported));
+const prepared = checkPrepared(parsePrepared(preparedText), {
+  digest: createHash("sha256").update(exported, "utf8").digest("hex"),
+  ids: new Set(events.map((event) => event.id)),
+});
+const { answers, retro } = prepared;
+const event = (id: string) => `/timeline/#${id}`;
+const counts = [
+  ["Build attempts", "buildAttempts"],
+  ["Code reviews", "codeReviews"],
+  ["Spec reviews", "specReviews"],
+  ["Rule stops", "ruleStops"],
+  ["Timeouts", "timeouts"],
+] as const;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Prepared answers",
+    description: "Five answers and a retro that a model wrote from the published data, each citation linked to its event.",
+  }}
+>
+  <Aside title="Written by a model">
+    <p>
+      A model wrote these answers and the retro from the published data. No model runs on this site: they are shown as
+      the model wrote them, and may be wrong, so check each one against the events it cites.
+    </p>
+    <p>
+      The model was <code>{prepared.model}</code>, run with Flight Recorder's <code>flight prepare</code> on the
+      published data whose SHA-256 digest is <code>{prepared.dataSet.sha256}</code>: the {prepared.dataSet.events} events
+      the <a href="/timeline/">timeline</a> shows.
+    </p>
+  </Aside>
+
+  <h2>Answers</h2>
+  {
+    answers.map((answer) => (
+      <>
+        <h3>{answer.question}</h3>
+        <ModelText text={answer.text} />
+        <p>
+          Cites:{" "}
+          {answer.cites.map((cite, i) => (
+            <>
+              {i > 0 ? ", " : null}
+              <a href={cite.href}>{cite.id}</a>
+            </>
+          ))}
+        </p>
+      </>
+    ))
+  }
+
+  <h2>Retro</h2>
+  <h3>What went well</h3>
+  {
+    retro.wentWell.map((item) => (
+      <>
+        <ModelText text={item.text} />
+        <p>
+          Cites:{" "}
+          {item.cites.map((cite, i) => (
+            <>
+              {i > 0 ? ", " : null}
+              <a href={cite.href}>{cite.id}</a>
+            </>
+          ))}
+        </p>
+      </>
+    ))
+  }
+
+  <h3>Causes</h3>
+  {
+    retro.causes.map((item) => (
+      <>
+        <ModelText text={item.text} />
+        <p>
+          {item.changes} changes, {item.events} events
+        </p>
+        <p>
+          Cites:{" "}
+          {item.cites.map((cite, i) => (
+            <>
+              {i > 0 ? ", " : null}
+              <a href={cite.href}>{cite.id}</a>
+            </>
+          ))}
+        </p>
+      </>
+    ))
+  }
+
+  <h3>Each change</h3>
+  {
+    retro.changes.map((change) => (
+      <>
+        <h4>{change.change}</h4>
+        <p>
+          Accepted <a href={event(change.accepted.id)}>{change.accepted.time}</a>
+        </p>
+        <ul>
+          {counts.map(([label, key]) => (
+            <li>
+              {label}: {change.counts[key]}
+            </li>
+          ))}
+        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Stop</th>
+              <th scope="col">Minutes waited</th>
+              <th scope="col">Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {change.rows.map((row) => (
+              <tr>
+                <td>
+                  <a href={event(row.stop.id)}>
+                    {row.stop.kind === "escalated"
+                      ? `Escalated: ${row.stop.escalation} (${row.stop.count})`
+                      : `${row.stop.command}, ${row.stop.outcome}`}
+                  </a>
+                </td>
+                <td>{row.waitedMinutes}</td>
+                <td>
+                  <a href={event(row.answerId)}>{row.answer}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {change.notes.length > 0 ? (
+          <>
+            <p>The owner's notes:</p>
+            <ul>
+              {change.notes.map((note) => (
+                <li>
+                  <a href={event(note.id)}>{note.note}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </>
+    ))
+  }
+</StarlightPage>

@@ -1,0 +1,1132 @@
+{
+  "answers": [
+    {
+      "cites": [
+        {
+          "href": "/timeline/#abc92f1269e94cf19832d7c4b495e43c",
+          "id": "2d8870ce6c8c4f2183d2dfb636c54c80"
+        },
+        {
+          "href": "/timeline/#73c57c9e16614990b9779a8a41a914e8",
+          "id": "73c57c9e16614990b9779a8a41a914e8"
+        },
+        {
+          "href": "/timeline/#06a4eced96564377a017ccf502c9aaaa",
+          "id": "06a4eced96564377a017ccf502c9aaaa"
+        },
+        {
+          "href": "/timeline/#37214eb5a0a04eeab99e2024bb68ac71",
+          "id": "37214eb5a0a04eeab99e2024bb68ac71"
+        },
+        {
+          "href": "/timeline/#faee837012fd4a5fa4d608ce2a0a3a88",
+          "id": "faee837012fd4a5fa4d608ce2a0a3a88"
+        },
+        {
+          "href": "/timeline/#c75a2e2d8f714247a659086ccc39fd79",
+          "id": "c75a2e2d8f714247a659086ccc39fd79"
+        },
+        {
+          "href": "/timeline/#3445530394fe43d0aefa9b7c94a27a64",
+          "id": "3445530394fe43d0aefa9b7c94a27a64"
+        },
+        {
+          "href": "/timeline/#1901c91103d345708ff85401f5b11f72",
+          "id": "1901c91103d345708ff85401f5b11f72"
+        },
+        {
+          "href": "/timeline/#b4707ad2ab0642a2b865680b3766a130",
+          "id": "b4707ad2ab0642a2b865680b3766a130"
+        },
+        {
+          "href": "/timeline/#e2040352dfa74d1bab6ca8c8844d9043",
+          "id": "e2040352dfa74d1bab6ca8c8844d9043"
+        },
+        {
+          "href": "/timeline/#484b1cd5f5274fdb8afa221a5ea1f0b0",
+          "id": "484b1cd5f5274fdb8afa221a5ea1f0b0"
+        },
+        {
+          "href": "/timeline/#5d65c41bb9cb4f5e91af84fd39f6d0c6",
+          "id": "5d65c41bb9cb4f5e91af84fd39f6d0c6"
+        },
+        {
+          "href": "/timeline/#2b1e7aa7df4d41a8a77f035765e7805e",
+          "id": "2b1e7aa7df4d41a8a77f035765e7805e"
+        },
+        {
+          "href": "/timeline/#d4752d350f88433c8f89e7c238ac7604",
+          "id": "d4752d350f88433c8f89e7c238ac7604"
+        },
+        {
+          "href": "/timeline/#9861b660e3394d0595039b19a7183983",
+          "id": "9861b660e3394d0595039b19a7183983"
+        },
+        {
+          "href": "/timeline/#8735798c9b054887b5c1dbf0e4e67049",
+          "id": "8735798c9b054887b5c1dbf0e4e67049"
+        },
+        {
+          "href": "/timeline/#cd12e6d6cda44ce8a36e83daeb35017e",
+          "id": "cd12e6d6cda44ce8a36e83daeb35017e"
+        },
+        {
+          "href": "/timeline/#f478a0c4907841bf9e1e8a0ce31de251",
+          "id": "f478a0c4907841bf9e1e8a0ce31de251"
+        },
+        {
+          "href": "/timeline/#03c2f5ab87c444209b950838a5dfcc8d",
+          "id": "03c2f5ab87c444209b950838a5dfcc8d"
+        },
+        {
+          "href": "/timeline/#3db22e1adf3a40329b7b36d4735f6ccf",
+          "id": "3db22e1adf3a40329b7b36d4735f6ccf"
+        },
+        {
+          "href": "/timeline/#56acf8d3396449b4a3e4479f64fc5bf4",
+          "id": "56acf8d3396449b4a3e4479f64fc5bf4"
+        },
+        {
+          "href": "/timeline/#98267f8a307b4c4d9c1c9fefa2db752d",
+          "id": "98267f8a307b4c4d9c1c9fefa2db752d"
+        },
+        {
+          "href": "/timeline/#60f5725a8d9c4616998d3afeadde4f33",
+          "id": "60f5725a8d9c4616998d3afeadde4f33"
+        }
+      ],
+      "kind": "answer",
+      "question": "Which change took the most build attempts, and what stopped it?",
+      "text": "flight-retro took the most build attempts: 6 engineering runs, all of which succeeded. The other changes had 4 (flight-ask, flight-propose, front-door) or 3 (curated-export).\n\nNo escalation stopped flight-retro. It has no orc.run.escalated.v1 events, so the 3-attempt build limit was never hit. Each extra attempt followed a setback:\n- The first attempt (73c57c9e…) came after the checks failed on `acceptance/run` on the Mac (1901c911…).\n- Code review then asked for changes with 1 should-fix (b4707ad2…), which led to the second attempt (06a4ecec…).\n- After that attempt the review passed (e2040352…) and the `run` command succeeded (484b1cd5…). The owner then sent the change back (5d65c41b…, with a \"problems\" judgement, 2b1e7aa7…), which led to the third attempt (37214eb5…).\n- Code review then asked for changes with 1 blocking finding (d4752d35…), which led to the fourth attempt (faee8370…).\n- Code review asked for changes again with 1 should-fix (9861b660…), which led to the fifth attempt (c75a2e2d…).\n- The review passed (8735798c…), but the owner sent the change back a second time (cd12e6d6…, \"problems\" judgement f478a0c4…). That led to the sixth attempt (34455303…).\n- That attempt passed code review (03c2f5ab…), and the owner accepted the change (3db22e1a…, judged \"works\", 56acf8d3…).\n\nWhat stopped it each time was the owner's two \"sent back\" decisions (5d65c41b…, cd12e6d6…) and three setbacks before them: the failed `acceptance/run` check and two code-review rounds that asked for changes. The last two code-review rounds that asked for changes are d4752d35… and 9861b660….\n\nThe `send-back` commands ended with outcome \"succeeded\", not \"stopped\" (98267f8a…, 60f5725a…)."
+    },
+    {
+      "cites": [
+        {
+          "href": "/timeline/#d6884a8876404c68bc7d077fd6efe35f",
+          "id": "d6884a8876404c68bc7d077fd6efe35f"
+        },
+        {
+          "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
+          "id": "ea18f7e7b1be4146a5931ca3b5340137"
+        },
+        {
+          "href": "/timeline/#79d56703209542c7b13265363a5a0a87",
+          "id": "79d56703209542c7b13265363a5a0a87"
+        },
+        {
+          "href": "/timeline/#9c6c8c6638fc4abf87ce39674fa9ccb5",
+          "id": "a7f85d934de449f2a9596e801d41aa03"
+        },
+        {
+          "href": "/timeline/#c60fe6062ca34b168b6a2c870e1ece47",
+          "id": "c60fe6062ca34b168b6a2c870e1ece47"
+        },
+        {
+          "href": "/timeline/#b8f527d4d6ad482f8aa287596ab874e3",
+          "id": "b8f527d4d6ad482f8aa287596ab874e3"
+        },
+        {
+          "href": "/timeline/#75267191a1bb4b099e35b3ab04d058ef",
+          "id": "75267191a1bb4b099e35b3ab04d058ef"
+        },
+        {
+          "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
+          "id": "0fef90fb097e49cf8952e202be6cbac2"
+        },
+        {
+          "href": "/timeline/#bd7a5f8d446a40e4aadb5a0ea80df693",
+          "id": "bd7a5f8d446a40e4aadb5a0ea80df693"
+        },
+        {
+          "href": "/timeline/#c15c5346cbb340819f112fef9fbc04dd",
+          "id": "c15c5346cbb340819f112fef9fbc04dd"
+        }
+      ],
+      "kind": "answer",
+      "question": "Which change waited longest on the owner, and at which step?",
+      "text": "The change that waited longest on the owner was curated-export. It waited about 23 hours 40 minutes at the `run` step before the owner accepted it. The `run` command finished (succeeded) at 2026-12-01 01:44:17 UTC. The owner's `accepted` decision came at 2026-12-02 01:24:18 UTC. No escalation was recorded for this delivery, so the stopping event is the latest command, `run`.\n\nThe next longest waits were:\n- flight-ask: about 18h47m at the `allow` step, ending in the owner's `sent back` decision.\n- front-door: about 15h34m at the `allow` step, ending in `accepted`.\n- flight-propose: about 13h04m at the `send-back` step, ending in `accepted`."
+    },
+    {
+      "cites": [
+        {
+          "href": "/timeline/#4ca8dbe9e7bb4153baed3a5bd7a981eb",
+          "id": "4ca8dbe9e7bb4153baed3a5bd7a981eb"
+        },
+        {
+          "href": "/timeline/#9b9024233c2c47cabc0041c9f7bebdfa",
+          "id": "9b9024233c2c47cabc0041c9f7bebdfa"
+        },
+        {
+          "href": "/timeline/#017fe1b0715a4d51b7b7843c75f0f33f",
+          "id": "017fe1b0715a4d51b7b7843c75f0f33f"
+        },
+        {
+          "href": "/timeline/#ad4ab1a243f245e7960abfc32d961877",
+          "id": "ad4ab1a243f245e7960abfc32d961877"
+        },
+        {
+          "href": "/timeline/#b4707ad2ab0642a2b865680b3766a130",
+          "id": "b4707ad2ab0642a2b865680b3766a130"
+        },
+        {
+          "href": "/timeline/#d4752d350f88433c8f89e7c238ac7604",
+          "id": "d4752d350f88433c8f89e7c238ac7604"
+        },
+        {
+          "href": "/timeline/#9861b660e3394d0595039b19a7183983",
+          "id": "9861b660e3394d0595039b19a7183983"
+        },
+        {
+          "href": "/timeline/#e2040352dfa74d1bab6ca8c8844d9043",
+          "id": "e2040352dfa74d1bab6ca8c8844d9043"
+        },
+        {
+          "href": "/timeline/#8735798c9b054887b5c1dbf0e4e67049",
+          "id": "8735798c9b054887b5c1dbf0e4e67049"
+        },
+        {
+          "href": "/timeline/#03c2f5ab87c444209b950838a5dfcc8d",
+          "id": "03c2f5ab87c444209b950838a5dfcc8d"
+        },
+        {
+          "href": "/timeline/#439fd939be144414847688f3016ae32e",
+          "id": "439fd939be144414847688f3016ae32e"
+        },
+        {
+          "href": "/timeline/#fbdf3c751ccd4d97bdfab58f273f528a",
+          "id": "fbdf3c751ccd4d97bdfab58f273f528a"
+        },
+        {
+          "href": "/timeline/#5611ea56bbca4833b03a2c05271c5fb3",
+          "id": "5611ea56bbca4833b03a2c05271c5fb3"
+        },
+        {
+          "href": "/timeline/#4162dd4c30f6431986cadae9fd3b4358",
+          "id": "4162dd4c30f6431986cadae9fd3b4358"
+        },
+        {
+          "href": "/timeline/#6c751292030b4d9baf789d64e1122644",
+          "id": "6c751292030b4d9baf789d64e1122644"
+        },
+        {
+          "href": "/timeline/#63116326eb004b998a02eebc78d019aa",
+          "id": "63116326eb004b998a02eebc78d019aa"
+        },
+        {
+          "href": "/timeline/#93d29171ba314df89ad522d619ccec0e",
+          "id": "93d29171ba314df89ad522d619ccec0e"
+        },
+        {
+          "href": "/timeline/#5a8916db7e49401eb7531e7c8684c555",
+          "id": "5a8916db7e49401eb7531e7c8684c555"
+        },
+        {
+          "href": "/timeline/#e3424491598946858341446c2833c307",
+          "id": "e3424491598946858341446c2833c307"
+        },
+        {
+          "href": "/timeline/#e1e326aaf5834ce8b36f91a3ea22f7b5",
+          "id": "e1e326aaf5834ce8b36f91a3ea22f7b5"
+        },
+        {
+          "href": "/timeline/#b1eebaabb49745c0ba07f93d68323b46",
+          "id": "b1eebaabb49745c0ba07f93d68323b46"
+        }
+      ],
+      "kind": "answer",
+      "question": "How often did code review send a change back, and which changes?",
+      "text": "Code review sent a change back in 13 of the 21 code review rounds logged. The other 8 rounds passed. All 5 changes were sent back at least once. These counts leave out spec reviews and the owner's own \"sent back\".\n\nBy change (rounds sent back / rounds passed):\n- flight-ask: 3 / 1. Sent back in 4ca8dbe9e7bb4153baed3a5bd7a981eb, 9b9024233c2c47cabc0041c9f7bebdfa and 017fe1b0715a4d51b7b7843c75f0f33f. Passed in ad4ab1a243f245e7960abfc32d961877.\n- flight-retro: 3 / 3. Sent back in b4707ad2ab0642a2b865680b3766a130, d4752d350f88433c8f89e7c238ac7604 and 9861b660e3394d0595039b19a7183983. Passed in e2040352dfa74d1bab6ca8c8844d9043, 8735798c9b054887b5c1dbf0e4e67049 and 03c2f5ab87c444209b950838a5dfcc8d.\n- flight-propose: 2 / 2. Sent back in 439fd939be144414847688f3016ae32e and fbdf3c751ccd4d97bdfab58f273f528a. Passed in 5611ea56bbca4833b03a2c05271c5fb3 and 4162dd4c30f6431986cadae9fd3b4358.\n- front-door: 3 / 1. Sent back in 6c751292030b4d9baf789d64e1122644, 63116326eb004b998a02eebc78d019aa and 93d29171ba314df89ad522d619ccec0e. Passed in 5a8916db7e49401eb7531e7c8684c555.\n- curated-export: 2 / 1. Sent back in e3424491598946858341446c2833c307 and e1e326aaf5834ce8b36f91a3ea22f7b5. Passed in b1eebaabb49745c0ba07f93d68323b46."
+    },
+    {
+      "cites": [
+        {
+          "href": "/timeline/#b553b5e12c9a441d9321fd848fffcf4e",
+          "id": "b553b5e12c9a441d9321fd848fffcf4e"
+        },
+        {
+          "href": "/timeline/#93afe46694e74c95b20c0d028150ec62",
+          "id": "93afe46694e74c95b20c0d028150ec62"
+        },
+        {
+          "href": "/timeline/#502034be8b794d9a8abb6a7e5b94a3cf",
+          "id": "502034be8b794d9a8abb6a7e5b94a3cf"
+        },
+        {
+          "href": "/timeline/#9b972ead2772486a863b4e0d43e30ce2",
+          "id": "9b972ead2772486a863b4e0d43e30ce2"
+        },
+        {
+          "href": "/timeline/#51ffe626bad74acaa3202604b547dd6f",
+          "id": "51ffe626bad74acaa3202604b547dd6f"
+        },
+        {
+          "href": "/timeline/#b71c0b5b36184606a08dc7af45930f3e",
+          "id": "b71c0b5b36184606a08dc7af45930f3e"
+        },
+        {
+          "href": "/timeline/#42091fe0df3e42c9b7d0f45ab2f114b5",
+          "id": "42091fe0df3e42c9b7d0f45ab2f114b5"
+        }
+      ],
+      "kind": "answer",
+      "question": "What did the factory escalate for, and how did the owner answer?",
+      "text": "The log holds three escalations, all in the flight-recorder project. The owner let each one through; none was sent back.\n\n1. flight-ask: the code review ran out of rounds (\"review rounds\", count 3). The owner answered \"allowed past review\", about 2h50m later.\n2. front-door: a rule stop (\"rules\", count 3). The owner answered \"allowed\", about 54 minutes later.\n3. front-door: the frozen acceptance tests looked wrong (\"frozen tests\", count 2). The owner answered \"allowed past review\", about 47 minutes later. The owner's \"sent back\" on front-door came before this escalation, so it is not the answer to it.\n\nI paired each escalation with the first owner decision in the same delivery after it. The log has no \"corrected tests\" decision. All three changes were accepted later."
+    },
+    {
+      "cites": [
+        {
+          "href": "/timeline/#788ff2b71b1e434381f668a79f02c6e4",
+          "id": "788ff2b71b1e434381f668a79f02c6e4"
+        },
+        {
+          "href": "/timeline/#e2e0bd759c5d42f894dbb14f25390742",
+          "id": "e2e0bd759c5d42f894dbb14f25390742"
+        },
+        {
+          "href": "/timeline/#2c0018865a144cb3b479dbd1a6489b94",
+          "id": "2c0018865a144cb3b479dbd1a6489b94"
+        },
+        {
+          "href": "/timeline/#363e4286772a4247b703e03fa98b0f84",
+          "id": "363e4286772a4247b703e03fa98b0f84"
+        },
+        {
+          "href": "/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c",
+          "id": "ec0bc2dcdc5d4b8cb879952029d0745c"
+        },
+        {
+          "href": "/timeline/#cecd157a8dd54ae3b5b94e7ba2d4d4e1",
+          "id": "cecd157a8dd54ae3b5b94e7ba2d4d4e1"
+        },
+        {
+          "href": "/timeline/#744e2bf6182444cdbe89668c78d57b15",
+          "id": "744e2bf6182444cdbe89668c78d57b15"
+        },
+        {
+          "href": "/timeline/#5d0862927762448a800522673ef93a3c",
+          "id": "5d0862927762448a800522673ef93a3c"
+        },
+        {
+          "href": "/timeline/#1f37e9893fa64548ade71e7af37f1b5e",
+          "id": "1f37e9893fa64548ade71e7af37f1b5e"
+        },
+        {
+          "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
+          "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
+        },
+        {
+          "href": "/timeline/#6ca17749e6a54785a1df2afca6b84e60",
+          "id": "6ca17749e6a54785a1df2afca6b84e60"
+        },
+        {
+          "href": "/timeline/#8c461ce65c9347feadd08f25c40da53a",
+          "id": "8c461ce65c9347feadd08f25c40da53a"
+        }
+      ],
+      "kind": "answer",
+      "question": "Which friction notes repeat across changes?",
+      "text": "Three kinds of trouble show up in notes about more than one change. None of the notes has a delivery id, so I placed each by its own words or by the time of the nearest delivery's events. The first repeat is the strongest.\n\n1. **Agent usage limit with no way forward.**\n- flight-ask (note 788ff2b7…): the test agent hit a usage limit. orc said to rerun, but the rerun stopped on the half-written, uncommitted files the agent left behind, and no orc command clears them.\n- flight-retro (notes e2e0bd75… and 2c001886…): spec-review failed because of Codex's usage limit. orc showed only a \"Reading additional input from stdin\" error, and every review step was blocked with no fallback harness. `spec-approve --despite-review` then refused to run while spec-review couldn't run.\n- In both changes a usage limit left the owner with no path forward.\n\n2. **An agent's harness or tools can't do what the spec or owner needs.**\n- flight-ask (363e4286…): the engineering agent's harness refused to write `.npmrc` as a sensitive file. Review blocked for 3 rounds that no build attempt could fix.\n- flight-propose (ec0bc2dc… and cecd157a…): the design agent can't delete files. ADR 0006 stayed in place, and ADRs 0005, 0006 and 0007 ended up covering one decision.\n- This is a looser match: the agents differ and the limits differ, but both are things the agent couldn't do.\n\n3. **orc's error messages hide the real cause.**\n- flight-ask (744e2bf6…): `run-show` said \"There is no change 'flight-ask' with a spec\" when the repo was given by name. The note says it should say the repo wasn't found.\n- flight-retro (e2e0bd75…): the stdin message hid the Codex usage limit, which was visible only in the agent's log.\n- This is also a looser match.\n\nThe other notes each describe a single change:\n- flight-ask's preview pointed at a deleted temp copy (5d086292…).\n- flight-retro's draft spec used wrong orc event values taken from flight-ask's synthetic log (1f37e989…).\n- front-door's review blocked on frozen-test strength for a change with no fault (18bac6c7…). The same note is a loose echo of the blocked review in flight-ask's `.npmrc` note.\n- front-door's merge left issues #4 and #15 open (6ca17749…).\n- A hand-merged `.npmrc` fix blocked releases (8c461ce6…). It involves `.npmrc` like the flight-ask note, but the trouble is different."
+    }
+  ],
+  "dataSet": {
+    "events": 237,
+    "sha256": "8393462aedd42d9de7a7d1b10742476df58c58725a92278940b9294eca6f650b"
+  },
+  "format": 1,
+  "model": "claude-sonnet-5-5",
+  "prompts": {
+    "ask": "f44ddb5e29190f3ae7a691d622745afcb893019954dfcd696a55ade6a5f261a3",
+    "retro": "b2c06cf63e7cccdfe6406beba4bf6bc9755d94cc966349e62e19b77778e76bd9"
+  },
+  "retro": {
+    "causes": [
+      {
+        "changes": 4,
+        "cites": [
+          {
+            "href": "/timeline/#b8f527d4d6ad482f8aa287596ab874e3",
+            "id": "b8f527d4d6ad482f8aa287596ab874e3"
+          },
+          {
+            "href": "/timeline/#5d0862927762448a800522673ef93a3c",
+            "id": "5d0862927762448a800522673ef93a3c"
+          },
+          {
+            "href": "/timeline/#5d65c41bb9cb4f5e91af84fd39f6d0c6",
+            "id": "5d65c41bb9cb4f5e91af84fd39f6d0c6"
+          },
+          {
+            "href": "/timeline/#cd12e6d6cda44ce8a36e83daeb35017e",
+            "id": "cd12e6d6cda44ce8a36e83daeb35017e"
+          },
+          {
+            "href": "/timeline/#6a3b31d582bc4b7eb3604ba3d5eb3b67",
+            "id": "6a3b31d582bc4b7eb3604ba3d5eb3b67"
+          },
+          {
+            "href": "/timeline/#42091fe0df3e42c9b7d0f45ab2f114b5",
+            "id": "42091fe0df3e42c9b7d0f45ab2f114b5"
+          }
+        ],
+        "events": 6,
+        "text": "The owner sent four changes back after checks and code review had passed or been allowed, and each send-back meant another engineering run and review. The events don't show why, except for flight-ask, where the owner's note says the preview failed on first use."
+      },
+      {
+        "changes": 3,
+        "cites": [
+          {
+            "href": "/timeline/#377d2334d75f466581a1b77d47a04d37",
+            "id": "377d2334d75f466581a1b77d47a04d37"
+          },
+          {
+            "href": "/timeline/#aec842bb3dd74f168627bbfd2d6a48cb",
+            "id": "aec842bb3dd74f168627bbfd2d6a48cb"
+          },
+          {
+            "href": "/timeline/#788ff2b71b1e434381f668a79f02c6e4",
+            "id": "788ff2b71b1e434381f668a79f02c6e4"
+          },
+          {
+            "href": "/timeline/#ca9dc99c6d9f4c43b35a32e2613e2971",
+            "id": "ca9dc99c6d9f4c43b35a32e2613e2971"
+          },
+          {
+            "href": "/timeline/#de7df1e7ab9345de9065595a16e3ed35",
+            "id": "de7df1e7ab9345de9065595a16e3ed35"
+          },
+          {
+            "href": "/timeline/#e2e0bd759c5d42f894dbb14f25390742",
+            "id": "e2e0bd759c5d42f894dbb14f25390742"
+          },
+          {
+            "href": "/timeline/#e50cfd4b5ca64bfb9e40c4a9cd3c793c",
+            "id": "e50cfd4b5ca64bfb9e40c4a9cd3c793c"
+          },
+          {
+            "href": "/timeline/#33c24315ab574f539f0e6df96da44212",
+            "id": "33c24315ab574f539f0e6df96da44212"
+          }
+        ],
+        "events": 8,
+        "text": "Agent runs failed and stopped the run in flight-ask, flight-retro and flight-propose. The owner's notes tie the flight-ask test agent and the flight-retro spec-review failures to usage limits. For flight-ask, the half-written files the failed run left behind also stopped the rerun. The flight-propose design failure has no note."
+      },
+      {
+        "changes": 3,
+        "cites": [
+          {
+            "href": "/timeline/#04036033fb6646d8915477d42e125d16",
+            "id": "04036033fb6646d8915477d42e125d16"
+          },
+          {
+            "href": "/timeline/#a35c012faf6443788cf61a56fe0b96dd",
+            "id": "a35c012faf6443788cf61a56fe0b96dd"
+          },
+          {
+            "href": "/timeline/#1442299eb34644de8715d5f31756906d",
+            "id": "1442299eb34644de8715d5f31756906d"
+          },
+          {
+            "href": "/timeline/#27ee8104b5a5461993dec6a2b9e33276",
+            "id": "27ee8104b5a5461993dec6a2b9e33276"
+          },
+          {
+            "href": "/timeline/#16227df2fb2a46209987dd1fa3ab87a7",
+            "id": "16227df2fb2a46209987dd1fa3ab87a7"
+          },
+          {
+            "href": "/timeline/#4e7a660424de42fdaea82e9bbcad5b68",
+            "id": "4e7a660424de42fdaea82e9bbcad5b68"
+          },
+          {
+            "href": "/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c",
+            "id": "ec0bc2dcdc5d4b8cb879952029d0745c"
+          },
+          {
+            "href": "/timeline/#1f37e9893fa64548ade71e7af37f1b5e",
+            "id": "1f37e9893fa64548ade71e7af37f1b5e"
+          }
+        ],
+        "events": 8,
+        "text": "Spec review asked for changes in flight-retro, flight-propose and front-door, several times in flight-propose. The owner approved flight-propose and front-door despite the review. The notes show the design agent could not delete files and that flight-retro's draft used event values taken from a synthetic log."
+      },
+      {
+        "changes": 2,
+        "cites": [
+          {
+            "href": "/timeline/#017fe1b0715a4d51b7b7843c75f0f33f",
+            "id": "017fe1b0715a4d51b7b7843c75f0f33f"
+          },
+          {
+            "href": "/timeline/#b553b5e12c9a441d9321fd848fffcf4e",
+            "id": "b553b5e12c9a441d9321fd848fffcf4e"
+          },
+          {
+            "href": "/timeline/#363e4286772a4247b703e03fa98b0f84",
+            "id": "363e4286772a4247b703e03fa98b0f84"
+          },
+          {
+            "href": "/timeline/#93afe46694e74c95b20c0d028150ec62",
+            "id": "93afe46694e74c95b20c0d028150ec62"
+          },
+          {
+            "href": "/timeline/#93d29171ba314df89ad522d619ccec0e",
+            "id": "93d29171ba314df89ad522d619ccec0e"
+          },
+          {
+            "href": "/timeline/#51ffe626bad74acaa3202604b547dd6f",
+            "id": "51ffe626bad74acaa3202604b547dd6f"
+          },
+          {
+            "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
+            "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
+          },
+          {
+            "href": "/timeline/#b71c0b5b36184606a08dc7af45930f3e",
+            "id": "b71c0b5b36184606a08dc7af45930f3e"
+          }
+        ],
+        "events": 8,
+        "text": "In flight-ask and front-door, code review kept blocking on things the build could not fix, so the run escalated and the owner had to allow it past review. For flight-ask the harness refused to write `.npmrc`. For front-door the blocking findings were about the strength of the frozen tests, on a two-sentence README change."
+      }
+    ],
+    "changes": [
+      {
+        "accepted": {
+          "id": "f563f9f094de44aeb4353c1b8aa3b90b",
+          "time": "2026-11-24T00:25:48+00:00"
+        },
+        "change": "flight-ask",
+        "counts": {
+          "buildAttempts": 4,
+          "codeReviews": 4,
+          "ruleStops": 0,
+          "specReviews": 1,
+          "timeouts": 0
+        },
+        "delivery": "d2f733617a3b448cbd994a935cc2afbd",
+        "notes": [
+          {
+            "id": "788ff2b71b1e434381f668a79f02c6e4",
+            "note": "After the test agent hit a usage limit, orc said to run the same command again, but the rerun stopped on the half-written, uncommitted files that agent left in the worktree, and no orc command clears them.",
+            "time": "2026-11-22T22:20:57+00:00"
+          },
+          {
+            "id": "744e2bf6182444cdbe89668c78d57b15",
+            "note": "`orc run-show flight-recorder flight-ask` said \"There is no change 'flight-ask' with a spec\" when the repo was given by name rather than path; it should say the repo was not found, or accept the name.",
+            "time": "2026-11-22T23:37:45+00:00"
+          },
+          {
+            "id": "363e4286772a4247b703e03fa98b0f84",
+            "note": "The approved flight-ask spec required `.npmrc`, but the engineering agent's harness refused to write it as a sensitive file, so the review blocked on it for 3 rounds that no build attempt could fix.",
+            "time": "2026-11-23T02:11:17+00:00"
+          },
+          {
+            "id": "5d0862927762448a800522673ef93a3c",
+            "note": "flight-ask's preview at .orc/builds/080b93317040/flight failed on first use: it points at orc's temp copy ([path]), which was gone; smoke passed because it ran before the copy was removed, so the smoke check should run the kept preview itself.",
+            "time": "2026-11-23T23:48:46+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "answered",
+            "answerId": "dcdd440899fe42c591c62a725223016e",
+            "stop": {
+              "command": "spec-new",
+              "id": "7611aa2399924512870d84a32cc4e1ef",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 3
+          },
+          {
+            "answer": "answered",
+            "answerId": "71d6036f675e4399bfe9454a0ece5206",
+            "stop": {
+              "command": "spec-review",
+              "id": "37f159da56a74d1c84c83660b7bc2c28",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 11
+          },
+          {
+            "answer": "approved",
+            "answerId": "37ab5363d46f4a3aa5d4b7a8951162d8",
+            "stop": {
+              "command": "spec-revise",
+              "id": "fdf861f435664bb1870541aeece83b47",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 14
+          },
+          {
+            "answer": "allowed past review",
+            "answerId": "93afe46694e74c95b20c0d028150ec62",
+            "stop": {
+              "count": "3",
+              "escalation": "review rounds",
+              "id": "b553b5e12c9a441d9321fd848fffcf4e",
+              "kind": "escalated"
+            },
+            "waitedMinutes": 169
+          },
+          {
+            "answer": "sent back",
+            "answerId": "b8f527d4d6ad482f8aa287596ab874e3",
+            "stop": {
+              "command": "allow",
+              "id": "c60fe6062ca34b168b6a2c870e1ece47",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1127
+          },
+          {
+            "answer": "problems",
+            "answerId": "17db83c98acb40faa1c8a8ae89f8f099",
+            "stop": {
+              "command": "allow",
+              "id": "c60fe6062ca34b168b6a2c870e1ece47",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1127
+          },
+          {
+            "answer": "accepted",
+            "answerId": "f563f9f094de44aeb4353c1b8aa3b90b",
+            "stop": {
+              "command": "send-back",
+              "id": "8f4020ecc45b42199f18a74c99ff41a3",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 24
+          },
+          {
+            "answer": "works",
+            "answerId": "1881f29836614c148b5fc5fc78f97ddf",
+            "stop": {
+              "command": "send-back",
+              "id": "8f4020ecc45b42199f18a74c99ff41a3",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 24
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "3db22e1adf3a40329b7b36d4735f6ccf",
+          "time": "2026-11-28T01:24:46+00:00"
+        },
+        "change": "flight-retro",
+        "counts": {
+          "buildAttempts": 6,
+          "codeReviews": 6,
+          "ruleStops": 0,
+          "specReviews": 2,
+          "timeouts": 0
+        },
+        "delivery": "2d8870ce6c8c4f2183d2dfb636c54c80",
+        "notes": [
+          {
+            "id": "1f37e9893fa64548ade71e7af37f1b5e",
+            "note": "flight-retro's draft spec took orc's event values (decision `accept`, escalation kind `attempts`, outcome `timeout`/`ok`) from flight-ask's synthetic log, which doesn't match orc's real values (`accepted`, `build attempts`, `timed out`/`succeeded`); the project has no authoritative list of orc's event values to check against.",
+            "time": "2026-11-24T00:44:40+00:00"
+          },
+          {
+            "id": "e2e0bd759c5d42f894dbb14f25390742",
+            "note": "spec-review on flight-retro failed with \"The spec-review agent failed: Reading additional input from stdin...\"; the real cause, only in the agent's log, was Codex's usage limit (until 2026-12-06), so orc should report the harness's error, and every review step is blocked with no fallback harness.",
+            "time": "2026-11-24T03:17:20+00:00"
+          },
+          {
+            "id": "2c0018865a144cb3b479dbd1a6489b94",
+            "note": "`orc spec-approve flight-retro --despite-review` refused with \"The spec was revised since a review with blocking findings (R1); run `orc spec-review` to check the revision.\" while spec-review cannot run (Codex usage limit), so the owner's decision to approve anyway has no path.",
+            "time": "2026-11-24T03:29:45+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "answered",
+            "answerId": "6580ecbaf9b5498ba7a643b32de5b5c1",
+            "stop": {
+              "command": "spec-new",
+              "id": "f9c92b97536c40899339f806b52b1eb6",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 14
+          },
+          {
+            "answer": "answered",
+            "answerId": "7dffeaf3676b4c1baf4e77c135d51155",
+            "stop": {
+              "command": "spec-revise",
+              "id": "df6d9f0d8f8a4bc2afe8931f27ee1a58",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 96
+          },
+          {
+            "answer": "answered",
+            "answerId": "a3e9722d8f6b4db5a1fca0bf7b858a8b",
+            "stop": {
+              "command": "spec-review",
+              "id": "ff88189221e4480a90c97049ad03cd37",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 7
+          },
+          {
+            "answer": "approved",
+            "answerId": "89983bcbbada417e8f6bce9b77f43d2f",
+            "stop": {
+              "command": "spec-review",
+              "id": "a3deecc7a8ed45bf8ee71ac2c207e0aa",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 8
+          },
+          {
+            "answer": "sent back",
+            "answerId": "5d65c41bb9cb4f5e91af84fd39f6d0c6",
+            "stop": {
+              "command": "run",
+              "id": "484b1cd5f5274fdb8afa221a5ea1f0b0",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 16
+          },
+          {
+            "answer": "problems",
+            "answerId": "2b1e7aa7df4d41a8a77f035765e7805e",
+            "stop": {
+              "command": "run",
+              "id": "484b1cd5f5274fdb8afa221a5ea1f0b0",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 16
+          },
+          {
+            "answer": "sent back",
+            "answerId": "cd12e6d6cda44ce8a36e83daeb35017e",
+            "stop": {
+              "command": "send-back",
+              "id": "98267f8a307b4c4d9c1c9fefa2db752d",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 53
+          },
+          {
+            "answer": "problems",
+            "answerId": "f478a0c4907841bf9e1e8a0ce31de251",
+            "stop": {
+              "command": "send-back",
+              "id": "98267f8a307b4c4d9c1c9fefa2db752d",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 53
+          },
+          {
+            "answer": "accepted",
+            "answerId": "3db22e1adf3a40329b7b36d4735f6ccf",
+            "stop": {
+              "command": "send-back",
+              "id": "60f5725a8d9c4616998d3afeadde4f33",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 7
+          },
+          {
+            "answer": "works",
+            "answerId": "56acf8d3396449b4a3e4479f64fc5bf4",
+            "stop": {
+              "command": "send-back",
+              "id": "60f5725a8d9c4616998d3afeadde4f33",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 7
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "c15c5346cbb340819f112fef9fbc04dd",
+          "time": "2026-11-29T22:09:25+00:00"
+        },
+        "change": "flight-propose",
+        "counts": {
+          "buildAttempts": 4,
+          "codeReviews": 4,
+          "ruleStops": 0,
+          "specReviews": 2,
+          "timeouts": 0
+        },
+        "delivery": "40605f8598514d228795048c1b1a861b",
+        "notes": [
+          {
+            "id": "ec0bc2dcdc5d4b8cb879952029d0745c",
+            "note": "flight-propose: asked to remove ADR 0006 (written and superseded in the same unmerged change), the design agent edited ADR 0005 and all references but left the 0006 file in place, writing in the spec that it \"is to be removed\"; the design agent seems unable to delete files.",
+            "time": "2026-11-28T02:35:23+00:00"
+          },
+          {
+            "id": "cecd157a8dd54ae3b5b94e7ba2d4d4e1",
+            "note": "flight-propose: the design agent's brief requires a new ADR for every changed decision and it cannot delete files, so revisions within one unmerged change left ADRs 0005, 0006 and 0007 for one decision, two of them superseded before they were ever merged, against the owner's request to edit 0005 in place.",
+            "time": "2026-11-28T02:54:46+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "answered",
+            "answerId": "31fa3215db144449a890be6f85ffcfde",
+            "stop": {
+              "command": "spec-new",
+              "id": "d18718a52f7d4f7a9150297e6e418f45",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 25
+          },
+          {
+            "answer": "answered",
+            "answerId": "3103e10e2d274901946bd0c4824b610c",
+            "stop": {
+              "command": "spec-revise",
+              "id": "6e4f4fe41886426ab782647005e69bb6",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 2
+          },
+          {
+            "answer": "answered",
+            "answerId": "307b78aa24634a2788091ddbdc27d1b8",
+            "stop": {
+              "command": "spec-review",
+              "id": "ce4e8235b12048fa9586fe7f7f2f91dc",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 7
+          },
+          {
+            "answer": "approved",
+            "answerId": "27ee8104b5a5461993dec6a2b9e33276",
+            "stop": {
+              "command": "spec-review",
+              "id": "f58913a3a2ab4fe1a5d74191e1f2363f",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 94
+          },
+          {
+            "answer": "sent back",
+            "answerId": "6a3b31d582bc4b7eb3604ba3d5eb3b67",
+            "stop": {
+              "command": "run",
+              "id": "07052f27f91b48589e2fd36f7c80780e",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1632
+          },
+          {
+            "answer": "problems",
+            "answerId": "6dab940895bb413189ee35d4eb8987ec",
+            "stop": {
+              "command": "run",
+              "id": "07052f27f91b48589e2fd36f7c80780e",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1632
+          },
+          {
+            "answer": "accepted",
+            "answerId": "c15c5346cbb340819f112fef9fbc04dd",
+            "stop": {
+              "command": "send-back",
+              "id": "bd7a5f8d446a40e4aadb5a0ea80df693",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 784
+          },
+          {
+            "answer": "works",
+            "answerId": "a889d0f102634c5bb0922fa809e0e333",
+            "stop": {
+              "command": "send-back",
+              "id": "bd7a5f8d446a40e4aadb5a0ea80df693",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 784
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "0fef90fb097e49cf8952e202be6cbac2",
+          "time": "2026-11-30T22:49:36+00:00"
+        },
+        "change": "front-door",
+        "counts": {
+          "buildAttempts": 4,
+          "codeReviews": 4,
+          "ruleStops": 1,
+          "specReviews": 1,
+          "timeouts": 0
+        },
+        "delivery": "5d54f7f25afb4750b63d0aeb319baccd",
+        "notes": [
+          {
+            "id": "18bac6c7e8204c2fb8bfb5e215d49c50",
+            "note": "front-door: a two-sentence README wording send-back stopped at the code review on two blocking findings about the frozen tests' strength (AC27 cannot check README prose; AC29 checks a pin's shape, though a wrong SHA fails in CI anyway), so the owner had to decide on a change that holds no fault.",
+            "time": "2026-11-30T06:27:47+00:00"
+          },
+          {
+            "id": "6ca17749e6a54785a1df2afca6b84e60",
+            "note": "front-door's spec says it closes #4 and the change came from #15, but orc's merge left both issues open: nothing carries a change's issues into the PR as \"Closes #n\".",
+            "time": "2026-11-30T22:49:57+00:00"
+          },
+          {
+            "id": "8c461ce65c9347feadd08f25c40da53a",
+            "note": "A one-file fix merged by hand (.npmrc, PR #19, CI green) blocks every release: release-show says \"main's latest commit c792f41 was not merged by orc, so there is no build to release\", and orc has no command to build a hand-merged commit, though its release skill says a release may hold one.",
+            "time": "2026-11-30T22:58:24+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "answered",
+            "answerId": "8d42d09e3a4141f785c425b4ff732de0",
+            "stop": {
+              "command": "spec-new",
+              "id": "6749ba5576c54296ade86011a4b69050",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 28
+          },
+          {
+            "answer": "approved",
+            "answerId": "4e7a660424de42fdaea82e9bbcad5b68",
+            "stop": {
+              "command": "spec-review",
+              "id": "27096768f74747d4a6b3346d11dd7358",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 271
+          },
+          {
+            "answer": "allowed",
+            "answerId": "9b972ead2772486a863b4e0d43e30ce2",
+            "stop": {
+              "count": "3",
+              "escalation": "rules",
+              "id": "502034be8b794d9a8abb6a7e5b94a3cf",
+              "kind": "escalated"
+            },
+            "waitedMinutes": 53
+          },
+          {
+            "answer": "sent back",
+            "answerId": "42091fe0df3e42c9b7d0f45ab2f114b5",
+            "stop": {
+              "command": "allow",
+              "id": "65162e41fc4440faa8889e348c2e9210",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 12
+          },
+          {
+            "answer": "problems",
+            "answerId": "cca5c14ffae74ac194d2aaba51e5188f",
+            "stop": {
+              "command": "allow",
+              "id": "65162e41fc4440faa8889e348c2e9210",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 12
+          },
+          {
+            "answer": "allowed past review",
+            "answerId": "b71c0b5b36184606a08dc7af45930f3e",
+            "stop": {
+              "count": "2",
+              "escalation": "frozen tests",
+              "id": "51ffe626bad74acaa3202604b547dd6f",
+              "kind": "escalated"
+            },
+            "waitedMinutes": 47
+          },
+          {
+            "answer": "accepted",
+            "answerId": "0fef90fb097e49cf8952e202be6cbac2",
+            "stop": {
+              "command": "allow",
+              "id": "75267191a1bb4b099e35b3ab04d058ef",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 934
+          },
+          {
+            "answer": "works",
+            "answerId": "00e8db01fcf743d6a6464c8ed2d26037",
+            "stop": {
+              "command": "allow",
+              "id": "75267191a1bb4b099e35b3ab04d058ef",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 934
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "ea18f7e7b1be4146a5931ca3b5340137",
+          "time": "2026-12-02T01:24:18+00:00"
+        },
+        "change": "curated-export",
+        "counts": {
+          "buildAttempts": 3,
+          "codeReviews": 3,
+          "ruleStops": 0,
+          "specReviews": 1,
+          "timeouts": 0
+        },
+        "delivery": "a7f85d934de449f2a9596e801d41aa03",
+        "notes": [],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "answered",
+            "answerId": "2d14cc347c634e189f519e638c17d693",
+            "stop": {
+              "command": "spec-new",
+              "id": "3611471958794c6ea591da58a8683cc1",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 50
+          },
+          {
+            "answer": "approved",
+            "answerId": "09c1c6cd88394257a180b840c0a44895",
+            "stop": {
+              "command": "spec-review",
+              "id": "e74338677f9b47a98f5569c2a248f979",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 14
+          },
+          {
+            "answer": "accepted",
+            "answerId": "ea18f7e7b1be4146a5931ca3b5340137",
+            "stop": {
+              "command": "run",
+              "id": "d6884a8876404c68bc7d077fd6efe35f",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1420
+          },
+          {
+            "answer": "works",
+            "answerId": "79d56703209542c7b13265363a5a0a87",
+            "stop": {
+              "command": "run",
+              "id": "d6884a8876404c68bc7d077fd6efe35f",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 1420
+          }
+        ]
+      }
+    ],
+    "kind": "retro",
+    "leftOut": false,
+    "otherNotes": [],
+    "since": null,
+    "wentWell": [
+      {
+        "cites": [
+          {
+            "href": "/timeline/#f563f9f094de44aeb4353c1b8aa3b90b",
+            "id": "f563f9f094de44aeb4353c1b8aa3b90b"
+          },
+          {
+            "href": "/timeline/#3db22e1adf3a40329b7b36d4735f6ccf",
+            "id": "3db22e1adf3a40329b7b36d4735f6ccf"
+          },
+          {
+            "href": "/timeline/#c15c5346cbb340819f112fef9fbc04dd",
+            "id": "c15c5346cbb340819f112fef9fbc04dd"
+          },
+          {
+            "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
+            "id": "0fef90fb097e49cf8952e202be6cbac2"
+          },
+          {
+            "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
+            "id": "ea18f7e7b1be4146a5931ca3b5340137"
+          }
+        ],
+        "text": "All five changes were accepted with the owner's judgement `works`."
+      },
+      {
+        "cites": [
+          {
+            "href": "/timeline/#ad4ab1a243f245e7960abfc32d961877",
+            "id": "ad4ab1a243f245e7960abfc32d961877"
+          },
+          {
+            "href": "/timeline/#03c2f5ab87c444209b950838a5dfcc8d",
+            "id": "03c2f5ab87c444209b950838a5dfcc8d"
+          },
+          {
+            "href": "/timeline/#4162dd4c30f6431986cadae9fd3b4358",
+            "id": "4162dd4c30f6431986cadae9fd3b4358"
+          },
+          {
+            "href": "/timeline/#5a8916db7e49401eb7531e7c8684c555",
+            "id": "5a8916db7e49401eb7531e7c8684c555"
+          },
+          {
+            "href": "/timeline/#b1eebaabb49745c0ba07f93d68323b46",
+            "id": "b1eebaabb49745c0ba07f93d68323b46"
+          },
+          {
+            "href": "/timeline/#79d56703209542c7b13265363a5a0a87",
+            "id": "79d56703209542c7b13265363a5a0a87"
+          }
+        ],
+        "text": "Each change reached a passing code review before it was accepted, and flight-retro and curated-export ended with a passing review. The curated-export change was accepted without being sent back."
+      }
+    ]
+  }
+}
