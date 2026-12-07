@@ -22,7 +22,7 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 - **Static and alone.** The site is static files on Cloudflare; nothing in it reaches the owner's Mac, the live log or the factory, and nothing runs on Cloudflare but the assets, until the live part's change says otherwise.
 - **Published data only.** The only data is `data/events.jsonl`, the owner-approved export, and `data/prepared-answers.json`, the answers a model wrote from it; the site shows each as the file holds it, says that `cost_usd` is an estimate at API prices, not money spent, and says that a model wrote the answers.
 - **Answers match the data.** The build fails unless `data/prepared-answers.json` names the digest of `data/events.jsonl` and every event it cites is in that file (ADR 0003).
-- **Untrusted text.** Friction notes, change names and the model's answers are data: shown through Astro's escaping, never as HTML.
+- **Untrusted text.** Friction notes, change names and the model's answers are data: shown through Astro's escaping, never as HTML; the answers' lists, code and bold come from the site's own renderer in `src/answers.ts`, which returns blocks and spans, not HTML.
 - **Starlight's look.** Pages use Starlight's own components and theme settings; no CSS, no layout and no other integration without the owner's agreement (ADR 0001).
 - **Locked and audited.** Every package is pinned to an exact version with the lock file committed, only `astro`, `@astrojs/starlight` and `wrangler` are allowed, and `make check` audits them.
 
