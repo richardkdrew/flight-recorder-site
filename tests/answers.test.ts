@@ -1,0 +1,167 @@
+// Unit tests of src/answers.ts, run by Node's own test runner (make test), which runs the TypeScript directly.
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { checkPrepared, type PreparedLinks, spans, textBlocks } from "../src/answers.ts";
+
+const text = (value: string) => ({ kind: "text", text: value });
+const code = (value: string) => ({ kind: "code", text: value });
+const bold = (value: string) => ({ kind: "bold", text: value });
+
+// --- textBlocks and spans ---
+
+test("blank lines, empty or only whitespace, separate paragraphs; a paragraph keeps each of its lines", () => {
+  assert.deepEqual(textBlocks("one\ntwo\n\nthree\n   \nfour"), [
+    { kind: "paragraph", lines: [[text("one")], [text("two")]] },
+    { kind: "paragraph", lines: [[text("three")]] },
+    { kind: "paragraph", lines: [[text("four")]] },
+  ]);
+});
+
+test("a run of lines starting '- ' is a list, one item per line without its '- ', even right after a paragraph line", () => {
+  assert.deepEqual(textBlocks("Each setback:\n- first\n- second\nAfter.\n- third"), [
+    { kind: "paragraph", lines: [[text("Each setback:")]] },
+    { kind: "list", items: [[text("first")], [text("second")]] },
+    { kind: "paragraph", lines: [[text("After.")]] },
+    { kind: "list", items: [[text("third")]] },
+  ]);
+});
+
+test("two lists separated by a blank line are two lists", () => {
+  assert.deepEqual(textBlocks("- a\n\n- b"), [
+    { kind: "list", items: [[text("a")]] },
+    { kind: "list", items: [[text("b")]] },
+  ]);
+});
+
+test("anything else stays text: numbered lines, headings, '-' without a space, an indented '- '", () => {
+  assert.deepEqual(textBlocks("1. **First.**\n# Heading\n-x\n  - y"), [
+    { kind: "paragraph", lines: [[text("1. "), bold("First.")], [text("# Heading")], [text("-x")], [text("  - y")]] },
+  ]);
+});
+
+test("backticks make code and double asterisks make bold, without the markers, anywhere in a line", () => {
+  assert.deepEqual(spans("ran `acceptance/run` and **failed** twice"), [
+    text("ran "),
+    code("acceptance/run"),
+    text(" and "),
+    bold("failed"),
+    text(" twice"),
+  ]);
+  assert.deepEqual(spans("`a``b`"), [code("a"), code("b")]);
+});
+
+test("a span's content is plain text: no nesting, and the first closing marker ends it", () => {
+  assert.deepEqual(spans("**bold `code` inside**"), [bold("bold `code` inside")]);
+  assert.deepEqual(spans("`code **not bold**`"), [code("code **not bold**")]);
+  assert.deepEqual(spans("**a `b** c`"), [bold("a `b"), text(" c`")]);
+});
+
+test("a marker with no closing one on its line stays as text", () => {
+  assert.deepEqual(spans("a ` b"), [text("a ` b")]);
+  assert.deepEqual(spans("**open and `closed`"), [text("**open and "), code("closed")]);
+  assert.deepEqual(spans("single *asterisks* stay"), [text("single *asterisks* stay")]);
+  assert.deepEqual(textBlocks("**one\ntwo**"), [{ kind: "paragraph", lines: [[text("**one")], [text("two**")]] }]);
+});
+
+test("HTML in the text stays text, for Astro to escape", () => {
+  assert.deepEqual(textBlocks("<script>alert(1)</script>\n- <b>`<i>`</b>"), [
+    { kind: "paragraph", lines: [[text("<script>alert(1)</script>")]] },
+    { kind: "list", items: [[text("<b>"), code("<i>"), text("</b>")]] },
+  ]);
+});
+
+test("an empty text has no blocks", () => {
+  assert.deepEqual(textBlocks(""), []);
+  assert.deepEqual(textBlocks("\n \n"), []);
+});
+
+// --- checkPrepared ---
+
+const digest = "a".repeat(64);
+const ids = new Set(["e1", "e2", "e3", "e4"]);
+const cite = (id: string, href = `/timeline/#${id}`) => ({ id, href });
+
+function prepared(): PreparedLinks {
+  return {
+    dataSet: { sha256: digest, events: 4 },
+    answers: [{ cites: [cite("e1"), cite("delivery-1", "/timeline/#e2")] }],
+    retro: {
+      wentWell: [{ cites: [cite("e3")] }],
+      causes: [{ cites: [cite("e4")] }],
+      changes: [
+        {
+          change: "flight-ask",
+          accepted: { id: "e1" },
+          notes: [{ id: "e2" }],
+          rows: [{ answerId: "e3", stop: { id: "e4" } }],
+        },
+      ],
+    },
+  };
+}
+
+// The second citation's id is a delivery, not its href's event, as two in the repository's file are: that is allowed.
+test("checkPrepared returns the very file it is given when every href and id names an event", () => {
+  const file = prepared();
+  assert.equal(checkPrepared(file, { digest, ids }), file);
+});
+
+const broken: [string, (file: PreparedLinks) => void, RegExp][] = [
+  ["the digest differs", (f) => (f.dataSet.sha256 = "b".repeat(64)), /dataSet\.sha256 is b{64}.*digest of data\/events\.jsonl is a{64}/],
+  ["the event count differs", (f) => (f.dataSet.events = 5), /dataSet\.events is 5.*holds 4 events/],
+  ["an answer's href names no event", (f) => (f.answers[0] = { cites: [cite("e1", "/timeline/#nope")] }), /answer 1, citation 1 \(id e1\), links to \/timeline\/#nope/],
+  ["an href is not on the timeline", (f) => (f.answers[0] = { cites: [cite("e1", "/elsewhere/#e1")] }), /links to \/elsewhere\/#e1/],
+  ["an href is the bare timeline", (f) => (f.answers[0] = { cites: [cite("e1", "/timeline/#")] }), /links to \/timeline\/#,/],
+  ["a went-well href names no event", (f) => (f.retro.wentWell[0] = { cites: [cite("x", "/timeline/#x")] }), /went-well item 1, citation 1 \(id x\)/],
+  ["a cause's href names no event", (f) => (f.retro.causes[0] = { cites: [cite("y", "/timeline/#y")] }), /cause 1, citation 1 \(id y\)/],
+];
+
+for (const [problem, alter, message] of broken) {
+  test(`checkPrepared throws, naming the problem, when ${problem}`, () => {
+    const file = prepared();
+    alter(file);
+    assert.throws(() => checkPrepared(file, { digest, ids }), message);
+  });
+}
+
+test("checkPrepared throws, naming the id, when a retro change's accepted, note, stop or answer id names no event", () => {
+  const change = () => {
+    const file = prepared();
+    const first = file.retro.changes[0];
+    assert.ok(first);
+    return { file, first };
+  };
+  let made = change();
+  made.first.accepted.id = "gone";
+  assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's accepted\.id is gone/);
+  made = change();
+  made.first.notes[0] = { id: "gone" };
+  assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's note 1 id is gone/);
+  made = change();
+  made.first.rows[0] = { answerId: "e3", stop: { id: "gone" } };
+  assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's row 1 stop\.id is gone/);
+  made = change();
+  made.first.rows[0] = { answerId: "gone", stop: { id: "e4" } };
+  assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's row 1 answerId is gone/);
+});
+
+test("checkPrepared accepts the repository's own two data files", () => {
+  const events = readFileSync(new URL("../data/events.jsonl", import.meta.url));
+  const repositoryIds = new Set(
+    events
+      .toString("utf8")
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => {
+        const parsed: unknown = JSON.parse(line);
+        assert.ok(typeof parsed === "object" && parsed !== null && "id" in parsed && typeof parsed.id === "string");
+        return parsed.id;
+      }),
+  );
+  // JSON.parse gives an unknown shape; the build reads the file through src/answers.schema.ts first.
+  const file = JSON.parse(readFileSync(new URL("../data/prepared-answers.json", import.meta.url), "utf8")) as PreparedLinks;
+  const sha = createHash("sha256").update(events).digest("hex");
+  assert.equal(checkPrepared(file, { digest: sha, ids: repositoryIds }), file);
+});
