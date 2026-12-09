@@ -1,6 +1,6 @@
 ---
 title: Site design
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC24
