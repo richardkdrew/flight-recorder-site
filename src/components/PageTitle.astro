@@ -1,0 +1,39 @@
+---
+// Overrides Starlight's PageTitle and renders Starlight's own inside it, so the <h1 id="_top"> is unchanged (ADR 0004).
+// On a page in a sidebar group it adds, before the <h1>, the group's label and the page's place in it, worked out from
+// Starlight's sidebar for the page (so it follows astro.config.mjs), and a story's status; after the <h1>, the page's
+// description as its lede. Pages outside a group (the front page and the not-found page) are left as Starlight has them.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import StatusBadge from "./StatusBadge.astro";
+
+const { entry, sidebar } = Astro.locals.starlightRoute;
+
+const group = sidebar.find(
+  (item) => item.type === "group" && item.entries.some((link) => link.type === "link" && link.isCurrent),
+);
+const links = group?.type === "group" ? group.entries.filter((link) => link.type === "link") : [];
+const place = links.findIndex((link) => link.isCurrent) + 1;
+const { description, status } = entry.data;
+
+if (group?.label === "Stories" && !status) {
+  throw new Error(`${entry.id} is a story with no status in its frontmatter: give it fixed, partly-fixed or open`);
+}
+---
+
+{
+  group ? (
+    <p class="fr-place">
+      <span class="fr-place-group">{group.label}</span>{" "}
+      <span aria-hidden="true">·</span>{" "}
+      <span class="fr-place-count">{`${place} of ${links.length}`}</span>
+      {status ? (
+        <>
+          {" "}
+          <StatusBadge status={status} />
+        </>
+      ) : null}
+    </p>
+  ) : null
+}
+<Default />
+{group && description ? <p class="fr-lede">{description}</p> : null}

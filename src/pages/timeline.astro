@@ -1,19 +1,24 @@
 ---
 // The timeline: every event of data/events.jsonl, grouped by delivery, each at /timeline/#<event id>.
 // Every value goes through Astro's escaping expressions, never set:html: friction notes are untrusted text.
+// Its <h2>s are passed to StarlightPage as headings, so Starlight's own On this page list links to each delivery.
 import { Aside } from "@astrojs/starlight/components";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { getCollection } from "astro:content";
 import exported from "../../data/events.jsonl?raw";
-import { groupByDelivery, inFileOrder, parseLines, shown } from "../timeline";
+import { groupByDelivery, inFileOrder, kindOf, parseLines, shown } from "../timeline";
 
 // The collection's events have passed the schema, but Astro's store does not keep the file's order, and its file loader
 // logs, rather than fails on, a file it cannot read; inFileOrder restores the order and fails on a partial read.
 const collected = (await getCollection("events")).map((entry) => entry.data);
 const sections = groupByDelivery(inFileOrder(collected, parseLines(exported)));
+const headings = sections.map((section) => ({ depth: 2, slug: section.anchor, text: section.name }));
 ---
 
-<StarlightPage frontmatter={{ title: "Timeline", description: "Every published event of Flight Recorder's deliveries, grouped by delivery." }}>
+<StarlightPage
+  frontmatter={{ title: "Timeline", description: "Every published event of Flight Recorder's deliveries, grouped by delivery." }}
+  headings={headings}
+>
   <Aside title="What cost_usd is">
     <code>cost_usd</code> is the harness's estimate of each run at API prices, not money spent: the factory runs on
     subscriptions. Codex runs record no estimate, so their <code>cost_usd</code> is null.
@@ -34,34 +39,45 @@ const sections = groupByDelivery(inFileOrder(collected, parseLines(exported)));
         ) : (
           <p>No pull request found</p>
         )}
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Time</th>
-              <th scope="col">Type</th>
-              <th scope="col">Data</th>
-            </tr>
-          </thead>
-          <tbody>
-            {section.events.map((event) => (
-              <tr id={event.id}>
-                <td>{event.time}</td>
-                <td>
-                  <code>{event.type}</code>
-                </td>
-                <td>
-                  <ul>
-                    {Object.entries(event.data).map(([key, value]) => (
-                      <li>
-                        <code>{key}</code>: {shown(value)}
-                      </li>
-                    ))}
-                  </ul>
-                </td>
+        <div class="fr-table-scroll">
+          <table class="fr-timeline">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Type</th>
+                <th scope="col">Data</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {section.events.map((event) => {
+                const kind = kindOf(event.type);
+                return (
+                  <tr id={event.id} data-kind={kind.key}>
+                    <td>
+                      <code>{event.time}</code>
+                    </td>
+                    <td>
+                      <span class="fr-kind">
+                        <span class="fr-dot" aria-hidden="true" />
+                        {kind.label}
+                      </span>{" "}
+                      <code>{event.type}</code>
+                    </td>
+                    <td>
+                      <ul class="fr-pairs">
+                        {Object.entries(event.data).map(([key, value]) => (
+                          <li>
+                            <code>{key}</code>: {shown(value)}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </>
     ))
   }

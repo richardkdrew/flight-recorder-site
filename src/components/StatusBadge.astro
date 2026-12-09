@@ -1,0 +1,19 @@
+---
+// A story's status as a Starlight Badge, from the `status` in its frontmatter: the labels the owner approved (Q3 of
+// docs/specs/site-design.md). Used above a story's title (PageTitle.astro) and on its front-page card (StoryCard.astro).
+import { Badge } from "@astrojs/starlight/components";
+
+interface Props {
+  status: "fixed" | "partly-fixed" | "open";
+}
+
+const badges = {
+  fixed: { text: "Fixed", variant: "success" },
+  "partly-fixed": { text: "Partly fixed", variant: "caution" },
+  open: { text: "Open", variant: "danger" },
+} as const;
+
+const { text, variant } = badges[Astro.props.status];
+---
+
+<Badge text={text} variant={variant} class="fr-status" />

@@ -1,4 +1,5 @@
-// The timeline's logic: reading the export's lines and grouping its events into one section per delivery.
+// The timeline's logic: reading the export's lines, grouping its events into one section per delivery, the kind of each
+// event, and the record's numbers for the front page.
 // Pure, with no imports, so Node's own test runner can run its tests directly (tests/timeline.test.ts).
 
 /** One event of the published format, as data/events.jsonl holds it. */
@@ -60,6 +61,71 @@ export function inFileOrder<T extends { id: string }>(events: readonly T[], line
     );
   }
   return [...events].sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0));
+}
+
+/** A kind of event: its key (the `data-kind` attribute the stylesheet colours by) and the label a visitor reads. */
+export interface Kind {
+  key: string;
+  label: string;
+}
+
+/** The kinds the legend names, in its order; any type they do not cover is `OTHER`. */
+export const KINDS = [
+  { key: "agent", label: "Agent run" },
+  { key: "command", label: "Command" },
+  { key: "checks", label: "Checks" },
+  { key: "review", label: "Review" },
+  { key: "owner", label: "Owner" },
+  { key: "escalation", label: "Escalation" },
+  { key: "friction", label: "Friction note" },
+] as const satisfies readonly Kind[];
+
+export const OTHER: Kind = { key: "other", label: "Other" };
+
+const REVIEW = "orc.review.recorded.v1";
+const ESCALATION = "orc.run.escalated.v1";
+const FRICTION = "orc.friction.noted.v1";
+
+const KIND_OF_TYPE: ReadonlyMap<string, Kind> = new Map<string, Kind>([
+  ["orc.agent.finished.v1", KINDS[0]],
+  ["orc.command.finished.v1", KINDS[1]],
+  ["orc.checks.recorded.v1", KINDS[2]],
+  [REVIEW, KINDS[3]],
+  ["orc.owner.decided.v1", KINDS[4]],
+  ["orc.owner.judged.v1", KINDS[4]],
+  [ESCALATION, KINDS[5]],
+  [FRICTION, KINDS[6]],
+]);
+
+/** The kind of an event, from its `type`, as the spec's table of kinds gives it; any other type is `Other`. */
+export function kindOf(type: string): Kind {
+  return KIND_OF_TYPE.get(type) ?? OTHER;
+}
+
+/** The record's numbers, as the front page shows them. */
+export interface RecordCounts {
+  /** Distinct non-null `delivery` values. */
+  deliveries: number;
+  /** Every event, one per line of the export. */
+  events: number;
+  /** Review rounds: events of type `orc.review.recorded.v1`. */
+  reviews: number;
+  /** Events of type `orc.run.escalated.v1`. */
+  escalations: number;
+  /** Events of type `orc.friction.noted.v1`. */
+  frictionNotes: number;
+}
+
+/** Count the record for the front page's At a glance section. */
+export function recordCounts(events: readonly Pick<PublishedEvent, "delivery" | "type">[]): RecordCounts {
+  const count = (type: string) => events.filter((event) => event.type === type).length;
+  return {
+    deliveries: new Set(events.flatMap((event) => (event.delivery === null ? [] : [event.delivery]))).size,
+    events: events.length,
+    reviews: count(REVIEW),
+    escalations: count(ESCALATION),
+    frictionNotes: count(FRICTION),
+  };
 }
 
 /** A data value as the timeline shows it: a string as it is, any other value as its JSON text (so null is `null`). */

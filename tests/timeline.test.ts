@@ -1,7 +1,17 @@
 // Unit tests of src/timeline.ts, run by Node's own test runner (make test), which runs the TypeScript directly.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupByDelivery, inFileOrder, parseLines, type PublishedEvent, shown, UNLINKED } from "../src/timeline.ts";
+import {
+  groupByDelivery,
+  inFileOrder,
+  KINDS,
+  kindOf,
+  parseLines,
+  type PublishedEvent,
+  recordCounts,
+  shown,
+  UNLINKED,
+} from "../src/timeline.ts";
 
 const pr = (n: number) => `https://github.com/richardkdrew/flight-recorder/pull/${n}`;
 
@@ -116,6 +126,54 @@ test("two deliveries of the same change get distinct anchors", () => {
     sections.map((s) => s.anchor),
     ["same", "same-2"],
   );
+});
+
+test("kindOf maps each type in the spec's table of kinds to its label and key", () => {
+  const table: [string, string, string][] = [
+    ["orc.agent.finished.v1", "Agent run", "agent"],
+    ["orc.command.finished.v1", "Command", "command"],
+    ["orc.checks.recorded.v1", "Checks", "checks"],
+    ["orc.review.recorded.v1", "Review", "review"],
+    ["orc.owner.decided.v1", "Owner", "owner"],
+    ["orc.owner.judged.v1", "Owner", "owner"],
+    ["orc.run.escalated.v1", "Escalation", "escalation"],
+    ["orc.friction.noted.v1", "Friction note", "friction"],
+  ];
+  for (const [type, label, key] of table) assert.deepEqual(kindOf(type), { label, key }, type);
+});
+
+test("kindOf gives Other for any type the table does not list", () => {
+  for (const type of ["orc.agent.started.v1", "", "orc.friction.noted.v2", "ORC.AGENT.FINISHED.V1"]) {
+    assert.deepEqual(kindOf(type), { label: "Other", key: "other" }, type);
+  }
+});
+
+test("KINDS lists the legend's seven kinds in order, without Other", () => {
+  assert.deepEqual(
+    KINDS.map((kind) => kind.label),
+    ["Agent run", "Command", "Checks", "Review", "Owner", "Escalation", "Friction note"],
+  );
+});
+
+test("recordCounts counts deliveries, events, review rounds, escalations and friction notes", () => {
+  const typed = (type: string, delivery: string | null) => ({ type, delivery });
+  assert.deepEqual(
+    recordCounts([
+      typed("orc.agent.finished.v1", "d1"),
+      typed("orc.review.recorded.v1", "d1"),
+      typed("orc.review.recorded.v1", "d2"),
+      typed("orc.run.escalated.v1", "d2"),
+      typed("orc.friction.noted.v1", null),
+      typed("orc.friction.noted.v1", null),
+      typed("orc.friction.noted.v1", "d3"),
+      typed("orc.owner.decided.v1", "d1"),
+    ]),
+    { deliveries: 3, events: 8, reviews: 2, escalations: 1, frictionNotes: 3 },
+  );
+});
+
+test("recordCounts of no events is all zeros", () => {
+  assert.deepEqual(recordCounts([]), { deliveries: 0, events: 0, reviews: 0, escalations: 0, frictionNotes: 0 });
 });
 
 test("inFileOrder puts events back in the order of the file's lines", () => {

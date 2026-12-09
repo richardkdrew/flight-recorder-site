@@ -1,0 +1,72 @@
+---
+// The front page's At a glance section, built from the published data (AC26 and AC27 of docs/specs/site-design.md):
+// the record's five numbers, each a link to the timeline, then a trace of every event, one mark each, by delivery, in
+// the timeline's order, with the legend of the kinds. The marks' positions are SVG attributes; their colours come from
+// src/styles/site.css through data-kind. Change names are untrusted text, shown only through Astro's expressions.
+import { getCollection } from "astro:content";
+import exported from "../../data/events.jsonl?raw";
+import { groupByDelivery, inFileOrder, KINDS, kindOf, parseLines, recordCounts } from "../timeline";
+
+// As the timeline does: the store does not keep the file's order, and inFileOrder fails on a partial read.
+const events = inFileOrder(
+  (await getCollection("events")).map((entry) => entry.data),
+  parseLines(exported),
+);
+const counts = recordCounts(events);
+const sections = groupByDelivery(events);
+
+const numbers = [
+  [counts.deliveries, "deliveries"],
+  [counts.events, "events"],
+  [counts.reviews, "review rounds"],
+  [counts.escalations, "escalations"],
+  [counts.frictionNotes, "friction notes"],
+] as const;
+
+// One mark per event, on the same scale in every row, so a row's length is its number of events.
+const mark = { width: 4, gap: 2, height: 16 };
+const step = mark.width + mark.gap;
+const longest = Math.max(1, ...sections.map((section) => section.events.length));
+const viewBox = `0 0 ${longest * step - mark.gap} ${mark.height}`;
+---
+
+<ul class="fr-tiles">
+  {
+    numbers.map(([number, label]) => (
+      <li>
+        <a href="/timeline/">
+          <span class="fr-tile-number">{number}</span> <span class="fr-tile-label">{label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<figure class="fr-trace">
+  <figcaption>Every published event, one mark each, by delivery</figcaption>
+  <ol class="fr-trace-rows">
+    {
+      sections.map((section) => (
+        <li class="fr-trace-row">
+          <a href={`/timeline/#${section.anchor}`}>{section.name}</a>{" "}
+          <svg viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {section.events.map((event, i) => (
+              <rect x={i * step} y="0" width={mark.width} height={mark.height} data-kind={kindOf(event.type).key} />
+            ))}
+          </svg>{" "}
+          <span class="fr-trace-count">{section.events.length} events</span>
+        </li>
+      ))
+    }
+  </ol>
+  <ul class="fr-legend">
+    {
+      KINDS.map((kind) => (
+        <li data-kind={kind.key}>
+          <span class="fr-dot" aria-hidden="true" />
+          {kind.label}
+        </li>
+      ))
+    }
+  </ul>
+</figure>
