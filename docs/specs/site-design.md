@@ -34,15 +34,15 @@ questions:
   - id: Q1
     question: "The mocks use flight-recorder orange as the accent on Starlight's own dark and light greys, a set of seven colours for the kinds of event, system fonts and no logo image. Is that the look you want, before it is built?"
     recommendation: "Yes: real flight recorders are painted orange, so the accent says what the site is about; it needs no font files, images or outside service, and every colour is one token in `src/styles/site.css`, so a different accent later is a few lines."
-    answer: null
+    answer: "Yes."
   - id: Q2
     question: "I read \"no subheadings in the menu\" as the page's own `On this page` list (on the right on a wide screen, a drop-down at the top on a phone), which Starlight's other pages have and `/answers/` and `/timeline/` lack. Did you mean that, or entries under `Prepared answers` in the left sidebar?"
     recommendation: "The `On this page` list: it is where Starlight shows a page's subheadings on every other page and follows the reader as they scroll, while Starlight's sidebar lists pages, and entries that all point into one page would all be marked as the current page."
-    answer: null
+    answer: "Yes, the On this page list."
   - id: Q3
     question: "Each story gets a short status label, shown above its title and on its front-page card: `Fixed` (The proposal that was built), `Partly fixed` (The file the harness would not write; Guessed event values: fixed in Flight Recorder, open in the factory) and `Open` (ADRs that piled up). Are these labels right?"
     recommendation: "Yes: they summarise the status sentences you approved, which stay word for word at the end of each story, and they let a visitor see at a glance which problems the factory has closed."
-    answer: null
+    answer: "Yes, those labels."
 ---
 
 # Site design
@@ -52,7 +52,7 @@ questions:
 A design pass over the whole site, so it reads as a showcase of the factory rather than a set of default documentation pages, without changing any of its content.
 The front page gains an "At a glance" section built from the published data: the record's numbers, and a trace of every event, delivery by delivery, coloured by kind.
 Every page kind gets a designed look of its own, and `/answers/` and `/timeline/` get the `On this page` list of their subheadings that the other pages already have, so neither is one long scroll with nothing to jump to.
-The rough mocks below show the front page and one page of each kind, for you to approve the look before it is built; the real look is on this change's preview before you accept it.
+The rough mocks below show the front page and one page of each kind in the look you approved (Q1); the real look is on this change's preview before you accept it.
 
 ## Approach
 
@@ -62,7 +62,7 @@ What is new is one stylesheet, `src/styles/site.css`, loaded on every page throu
 The content stays word for word: every heading, sentence, link and value the earlier specs check stays where it is.
 This is the lightest way to meet the request: Starlight's own table of contents gives the subheadings, CSS gives the look, and components appear only where the page needs something Starlight does not have (the data on the front page, the place and lede above a title, a story's status).
 
-**The look** (Q1; follows the UI standard: tokens as CSS custom properties, no CSS framework, WCAG AA).
+**The look** (as you approved in Q1; follows the UI standard: tokens as CSS custom properties, no CSS framework, WCAG AA).
 
 - **Accent:** flight-recorder orange, `--fr-accent: #e8590c`, set as Starlight's `--sl-color-accent` in both themes; the accent text colour, `--sl-color-accent-high`, is `#ffcfb3` in the dark theme (`:root`) and `#8f3504` in the light theme (`:root[data-theme='light']`), so links and the primary button keep a contrast ratio of at least 4.5:1 (about 12.6:1 and 7.8:1 by my reckoning; AC31 checks it); `--sl-color-accent-low` is `#3a1a08` (dark) and `#ffe3d1` (light), for badges and highlights.
 - **Greys and fonts:** Starlight's own greys and system font stacks, unchanged; no font files.
@@ -89,7 +89,7 @@ Both are unit-tested in `tests/timeline.test.ts`.
 | `orc.friction.noted.v1` | Friction note | `friction` |
 | any other | Other | `other` |
 
-**Navigation** (AC24, AC29).
+**Navigation** (AC24, AC29; the `On this page` list, as you confirmed in Q2).
 The sidebar keeps every link, label and its order, and puts the timeline and the prepared answers in a group, `The record`, matching the front page's section of that name; AC2's and AC21's orders do not change.
 `src/pages/answers.astro` and `src/pages/timeline.astro` pass their headings to `StarlightPage` (its `headings` prop), so Starlight's own `On this page` list appears beside them on a wide screen and as a drop-down at the top on a phone, highlighting the section being read.
 The answers page's headings get ids (`answers`, `answer-1` to `answer-5`, `retro`, `what-went-well`, `causes`, `each-change`); the timeline's `<h2>`s keep theirs.
@@ -100,6 +100,7 @@ Starlight's default depth stays (`<h2>` and `<h3>`), so the five retro changes (
 On a page in a sidebar group it adds, before the `<h1>`, a small orange line with the group's label and the page's place (`How the factory works · 5 of 8`), worked out from Starlight's sidebar for the page, so it follows `astro.config.mjs`; after the `<h1>`, a lede paragraph with the page's `description`, which today is only in the page's metadata.
 On a story it adds the status label, a Starlight `Badge` (`success` for Fixed, `caution` for Partly fixed, `danger` for Open), from a new `status` field in the story's frontmatter (`fixed`, `partly-fixed` or `open`), added to the `docs` schema with `docsSchema({ extend })` in `src/content.config.ts`, so a story without one fails the build.
 Pages outside a group (the front page and the not-found page, which use Starlight's hero) are left as Starlight renders them.
+The status labels are the ones you approved in Q3:
 
 | Story | Status label |
 |---|---|
@@ -346,11 +347,11 @@ The change edits `astro.config.mjs` (`customCss`, the `PageTitle` override, the 
 
 ## Assumptions
 
-- "This page" is `/answers/`, and its missing "subheadings in the menu" is the `On this page` list (Q2); `/timeline/` has the same gap, so it gets the same fix.
+- "This page" is `/answers/`, and its missing "subheadings in the menu" is the `On this page` list, as you confirmed (Q2); `/timeline/` has the same gap, so it gets the same fix.
 - The mocks are text wireframes inside this spec, since the spec is the only file of this change I may write besides the architecture document and ADRs; the real look is on this change's preview before you accept it.
 - ADR 0004 restates all of ADR 0001's decisions with the one that changes, so 0001 is superseded whole; 0001's status line is left as it is, as you asked not to edit it, and 0004's `Supersedes: 0001` is the link between them.
 - The site's own components hold no `<style>` and no `<script>`, so "one stylesheet" means all of the site's CSS is in `src/styles/site.css`, and the site ships no JavaScript of its own.
-- The accent and kind colours are my choice (Q1); the contrast figures in the Approach are my own reckoning, since I run no programs, and AC31 checks the accent text colour in both themes; the kind colours are only used for marks and dots beside a text label, so they carry no text contrast requirement.
+- The accent and kind colours are the ones you approved (Q1); the contrast figures in the Approach are my own reckoning, since I run no programs, and AC31 checks the accent text colour in both themes; the kind colours are only used for marks and dots beside a text label, so they carry no text contrast requirement.
 - The front page's five numbers are the ones a visitor can check against the timeline: deliveries, events, review rounds (spec and code reviews recorded), escalations and friction notes; I left out cost, since the data's `cost_usd` is an estimate the site has to explain wherever it shows it.
 - The sidebar's last two links are grouped as `The record`, the name of the front page's section for them.
 - The place line above a title is worked out from Starlight's sidebar for the page, so it follows `astro.config.mjs` rather than a second list.
