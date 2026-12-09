@@ -1,7 +1,8 @@
 /*
  * The site's one stylesheet, loaded on every page through Starlight's customCss (ADR 0004).
- * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below;
- * the rules after them use only tokens, Starlight's own or the site's. Starlight's own styles sit in cascade layers,
+ * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below,
+ * and every breakpoint a named custom media query (@custom-media) beside them; the rules after them use only tokens,
+ * Starlight's own or the site's. Starlight's own styles sit in cascade layers,
  * so these unlayered rules win over them without raising specificity.
  * No @import and no url(): nothing is loaded from another address (AC30).
  */
@@ -61,6 +62,13 @@
   --fr-type-column: 13rem;
   --fr-timeline-min: 36rem;
 }
+
+/* --- Tokens: breakpoints ---
+   A custom property cannot stand in a media query, so each breakpoint is a named custom media query instead. No
+   browser reads @custom-media yet: Lightning CSS (astro.config.mjs) writes each one out as a plain media query at
+   build, and scripts/check_site.py fails the build if one is left in dist/. tests/design_rules_test.py fails on a
+   media or container query that sets its own length rather than naming one of these. */
+@custom-media --fr-phone (max-width: 40rem);
 
 /* --- Tokens: the light theme --- */
 :root[data-theme='light'] {
@@ -362,7 +370,7 @@ h1#_top,
 }
 
 /* On a phone the trace's rows stack: the name and count on one line, the marks under them. */
-@media (max-width: 40rem) {
+@media (--fr-phone) {
   .sl-markdown-content .fr-trace-row {
     grid-template-columns: 1fr auto;
   }
