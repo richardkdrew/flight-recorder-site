@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  fieldCount,
   groupByDelivery,
   inFileOrder,
   KINDS,
@@ -54,6 +55,12 @@ test("shown gives a string as it is and any other value as its JSON text", () =>
   assert.equal(shown(1.1995282000000003), "1.1995282000000003");
   assert.equal(shown(false), "false");
   assert.equal(shown(["make check", "acceptance/run"]), '["make check","acceptance/run"]');
+});
+
+test("fieldCount says how many fields an event's data holds", () => {
+  assert.equal(fieldCount({}), "0 fields");
+  assert.equal(fieldCount({ note: "a" }), "1 field");
+  assert.equal(fieldCount({ command: "run", outcome: null }), "2 fields");
 });
 
 test("one section per delivery, in the order of each delivery's first event, named by its change", () => {

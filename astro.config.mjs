@@ -4,10 +4,6 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  // Lightning CSS, one of Vite's own dependencies, compiles the CSS instead of PostCSS, so that the stylesheet's named
-  // breakpoints (@custom-media, which no browser reads yet) are written out as plain media queries in dist/; Vite's
-  // minify pass alone leaves them unresolved. scripts/check_site.py fails the build if one is left.
-  vite: { css: { transformer: "lightningcss", lightningcss: { drafts: { customMedia: true } } } },
   integrations: [
     starlight({
       title: "Flight Recorder",

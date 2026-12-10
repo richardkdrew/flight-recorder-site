@@ -116,31 +116,6 @@ class CheckSiteTest(unittest.TestCase):
         self.page("404.html", "")
         self.assertEqual(quiet(lambda: check_site.main()), 0)
 
-    def css(self, path: str, text: str) -> Path:
-        file = self.dist / path
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(text)
-        return file
-
-    def test_css_with_plain_media_queries_passes(self) -> None:
-        css = self.css("_astro/site.css", "/* @custom-media in a comment */@media (width<=40rem){p{margin:0}}")
-        self.assertEqual(check_site.css_problems(css), [])
-
-    def test_an_unresolved_named_breakpoint_is_reported(self) -> None:
-        for text in ("@custom-media --fr-phone (width<=40rem);p{margin:0}", "@media screen and ( --fr-phone){p{margin:0}}"):
-            with self.subTest(text=text):
-                css = self.css("_astro/site.css", text)
-                self.assertEqual(
-                    check_site.css_problems(css),
-                    ["_astro/site.css: holds a named breakpoint (@custom-media) that browsers do not read"],
-                )
-
-    def test_main_fails_on_an_unresolved_named_breakpoint(self) -> None:
-        self.page("index.html", "")
-        self.page("404.html", "")
-        self.css("_astro/site.css", "@media (--fr-phone){p{margin:0}}")
-        self.assertEqual(quiet(lambda: check_site.main()), 1)
-
 
 if __name__ == "__main__":
     sys.exit(unittest.main())

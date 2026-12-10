@@ -11,12 +11,12 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 - **`data/prepared-answers.json`:** five answers and a retro that a model wrote from `data/events.jsonl` with Flight Recorder's `flight prepare`, committed unchanged once the owner approves it (ADR 0003).
   No code in this repository writes it, and no model runs on the site.
 - **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's components and the site's own: the front page, the concept pages and the stories.
-- **`src/styles/site.css`:** the site's one stylesheet, loaded on every page through Starlight's `customCss`; every colour and size it sets is a CSS custom property, and every breakpoint a named custom media query (`@custom-media`), which Lightning CSS writes out as a plain media query at build (ADR 0004).
+- **`src/styles/site.css`:** the site's one stylesheet, loaded on every page through Starlight's `customCss`; every colour and size it sets is a CSS custom property (ADR 0004).
 - **`src/components/`:** the site's own Astro components, with no `<style>` or `<script>`: the front page's `At a glance` section built from the events, the story cards, the override of Starlight's `PageTitle` (a page's place in its sidebar group, a story's status, the lede), and the answers' text.
-- **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>` with its kind; `src/timeline.ts` also maps an event's type to its kind and counts the record for the front page.
+- **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>` with its kind and its data, folded away except a friction note's; `src/timeline.ts` also maps an event's type to its kind and counts the record for the front page.
 - **`src/pages/answers.astro` and `src/answers.ts`:** the prepared answers and the retro at `/answers/`, each citation a link to its event on the timeline; `src/answers.ts` fails the build when the answers were not written from `data/events.jsonl` or name an event it does not hold, after `src/answers.schema.ts` has read it through a strict schema of format 1; `src/components/ModelText.astro` shows the model's text as `src/answers.ts`' renderer reads it.
 - **`src/content.config.ts`:** Starlight's pages and the events, read through a schema, so data that does not fit fails the build.
-- **`tests/`:** unit tests of the timeline's and the answers' logic (Node's own test runner) and of the check scripts (Python's `unittest`), with no test package.
+- **`tests/`:** unit tests of the timeline's and the answers' logic (Node's own test runner) and of the check scripts and the design rules (Python's `unittest`), with no test package.
 - **`dist/`:** what `make build` writes and Cloudflare serves as static assets (`wrangler.json`).
 
 ## What must always hold

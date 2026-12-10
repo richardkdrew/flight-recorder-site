@@ -1,9 +1,9 @@
 /*
  * The site's one stylesheet, loaded on every page through Starlight's customCss (ADR 0004).
- * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below,
- * and every breakpoint a named custom media query (@custom-media) beside them; the rules after them use only tokens,
- * Starlight's own or the site's. Starlight's own styles sit in cascade layers,
- * so these unlayered rules win over them without raising specificity.
+ * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below; the
+ * rules after them use only tokens, Starlight's own or the site's. The one exception is a media query's width, since a
+ * custom property cannot stand there: the owner chose plain media queries over named breakpoints.
+ * Starlight's own styles sit in cascade layers, so these unlayered rules win over them without raising specificity.
  * No @import and no url(): nothing is loaded from another address (AC30).
  */
 
@@ -55,20 +55,15 @@
   --fr-chip-dot-at: 0.6em;
   --fr-chip-dot: 0.2em;
   --fr-chip-dot-edge: 0.24em;
+  /* The start of an event's id, eight characters, and the ellipsis after it. */
+  --fr-chip-id: 9.25ch;
   --fr-trace-height: 1rem;
   --fr-trace-name: 9.5rem;
   --fr-tile-min: 9rem;
-  --fr-time-column: 10rem;
+  --fr-time-column: 14rem;
   --fr-type-column: 13rem;
-  --fr-timeline-min: 36rem;
+  --fr-timeline-min: 44rem;
 }
-
-/* --- Tokens: breakpoints ---
-   A custom property cannot stand in a media query, so each breakpoint is a named custom media query instead. No
-   browser reads @custom-media yet: Lightning CSS (astro.config.mjs) writes each one out as a plain media query at
-   build, and scripts/check_site.py fails the build if one is left in dist/. tests/design_rules_test.py fails on a
-   media or container query that sets its own length rather than naming one of these. */
-@custom-media --fr-phone (max-width: 40rem);
 
 /* --- Tokens: the light theme --- */
 :root[data-theme='light'] {
@@ -163,6 +158,13 @@ h1#_top,
   text-decoration: underline;
 }
 
+/* --- Notices: Starlight's asides, every type, in the site's accent rather than Starlight's blue, purple and yellow --- */
+.starlight-aside {
+  --sl-color-asides-text-accent: var(--sl-color-text-accent);
+  --sl-color-asides-border: var(--fr-accent);
+  background-color: var(--fr-tint);
+}
+
 /* --- Cards: the front page's cards, each answer, each retro item and each retro change --- */
 .fr-card,
 .sl-markdown-content .sl-link-card {
@@ -249,6 +251,11 @@ h1#_top,
 }
 
 /* --- Front page: the hero --- */
+/* Less empty space above and below it than Starlight's, which grows with the window. */
+.hero {
+  padding-block: 0 var(--fr-space-xs);
+}
+
 .hero h1#_top {
   font-size: var(--fr-hero-title);
   line-height: var(--sl-line-height-headings);
@@ -370,7 +377,7 @@ h1#_top,
 }
 
 /* On a phone the trace's rows stack: the name and count on one line, the marks under them. */
-@media (--fr-phone) {
+@media (max-width: 40rem) {
   .sl-markdown-content .fr-trace-row {
     grid-template-columns: 1fr auto;
   }
@@ -431,7 +438,32 @@ h1#_top,
   box-shadow: inset var(--fr-rule) 0 0 var(--fr-accent);
 }
 
-/* Each event's data: key and value pairs in two compact columns, the keys as wide as the widest. */
+/* Each event's time stays on one line. */
+.fr-timeline td:first-child {
+  white-space: nowrap;
+}
+
+/* Each event's data is folded away in a <details>, without the rule Starlight draws down the side of one. */
+.sl-markdown-content .fr-timeline details {
+  border: 0;
+  padding: 0;
+}
+
+.sl-markdown-content .fr-timeline summary {
+  font-size: var(--sl-text-sm);
+  font-weight: inherit;
+  color: var(--sl-color-text);
+}
+
+.sl-markdown-content .fr-timeline summary:hover {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content .fr-timeline details[open] > summary {
+  margin-bottom: var(--fr-space-2xs);
+}
+
+/* The data itself: key and value pairs in two compact columns, the keys muted and as wide as the widest. */
 .sl-markdown-content .fr-pairs {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -445,14 +477,14 @@ h1#_top,
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
-  column-gap: var(--fr-space-xs);
+  column-gap: var(--fr-space-2xs);
   margin: 0;
   font-size: var(--sl-text-sm);
   overflow-wrap: anywhere;
 }
 
-.fr-pairs code {
-  justify-self: start;
+.fr-key {
+  color: var(--sl-color-gray-3);
 }
 
 /* The time and type take what they need; the data gets the rest. On a phone the table scrolls sideways. */
@@ -476,6 +508,17 @@ h1#_top,
 /* --- Prepared answers --- */
 .sl-markdown-content .fr-cites {
   font-size: var(--sl-text-sm);
+}
+
+/* A citation's chip shows the start of its event's id; the markup holds the whole id. */
+.sl-markdown-content .fr-cites a {
+  display: inline-block;
+  max-inline-size: calc(var(--fr-chip-start) + var(--fr-chip-id) + var(--fr-space-xs));
+  overflow: hidden;
+  line-height: var(--sl-line-height-headings);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .fr-badges {

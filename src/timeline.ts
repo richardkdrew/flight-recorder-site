@@ -133,6 +133,12 @@ export function shown(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
 }
 
+/** How many fields an event's data holds, as the timeline's fold over them says: `1 field`, `12 fields`. */
+export function fieldCount(data: Record<string, unknown>): string {
+  const count = Object.keys(data).length;
+  return `${count} ${count === 1 ? "field" : "fields"}`;
+}
+
 /**
  * Group events into the timeline's sections.
  * One section per distinct delivery, in the order of each delivery's first event, named by its change; an event with no

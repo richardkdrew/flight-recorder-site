@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Check every page `make build` wrote to dist/: it says its language, has a title, and every link to the site's own files
-resolves; the front page and the not-found page exist; and no CSS file still holds a named breakpoint (@custom-media),
-which no browser reads, so a media query naming one would never apply."""
+resolves; and the front page and the not-found page exist."""
 
-import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -61,25 +59,12 @@ def problems(page: Path) -> list[str]:
     return found
 
 
-# A @custom-media rule, or a media query that names a custom media query, such as `@media (--fr-phone)`.
-UNRESOLVED_BREAKPOINT = re.compile(r"@custom-media\b|@media[^{;]*\(\s*--", re.IGNORECASE)
-
-
-def css_problems(css_file: Path) -> list[str]:
-    """What is wrong with one built CSS file: a named breakpoint the build did not write out as a plain media query."""
-    css = re.sub(r"/\*.*?\*/", "", css_file.read_text(encoding="utf-8"), flags=re.DOTALL)
-    if UNRESOLVED_BREAKPOINT.search(css):
-        return [f"{css_file.relative_to(SITE)}: holds a named breakpoint (@custom-media) that browsers do not read"]
-    return []
-
-
 def main() -> int:
     if not SITE.is_dir():
         print("FAIL dist/ does not exist: run make build first", file=sys.stderr)
         return 1
     pages = sorted(SITE.rglob("*.html"))
     found = [problem for page in pages for problem in problems(page)]
-    found += [problem for css_file in sorted(SITE.rglob("*.css")) for problem in css_problems(css_file)]
     if not (SITE / "index.html").is_file():
         found.append("dist/index.html is missing, so the site has no front page")
     if not (SITE / "404.html").is_file():

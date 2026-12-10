@@ -2,8 +2,8 @@
 
 All of the site's CSS is in src/styles/site.css, and its own Astro components hold no style element, no style
 attribute and no script element: styling is in the one stylesheet, and the site ships no JavaScript of its own.
-Every breakpoint in the stylesheet is a token too: a media or container query names a custom media query (@custom-media)
-declared with the other tokens, rather than setting a number of its own, since a custom property cannot stand in one.
+The light theme sets links in the darker accent text colour: Starlight's own light theme sets them in the orange accent,
+which is too light on white to read.
 """
 
 import re
@@ -18,22 +18,29 @@ STYLE_ELEMENT = re.compile(r"<style\b", re.IGNORECASE)
 SCRIPT_ELEMENT = re.compile(r"<script\b", re.IGNORECASE)
 STYLE_ATTRIBUTE = re.compile(r"(?<![\w:-])style\s*=", re.IGNORECASE)
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
-# A media or container query and its condition, up to the block it opens: `@media (max-width: 40rem)`.
-QUERY = re.compile(r"@(?:media|container)\b[^{;]*", re.IGNORECASE)
-# A number standing on its own in a condition, such as 40rem, 600px, 2dppx or 16/9; not a digit in a name (--fr-phone2).
-NUMBER = re.compile(r"(?<![\w-])[+-]?(?:\d*\.)?\d")
+# A style rule with no rule inside it: its selectors and its declarations.
+RULE = re.compile(r"([^{}]*)\{([^{}]*)\}")
+LIGHT_THEME = re.compile(r""":root\[data-theme=(['"]?)light\1\]""")
+TEXT_ACCENT = "--sl-color-text-accent"
+ACCENT_HIGH = "var(--sl-color-accent-high)"
 
 
-def raw_breakpoints(css: str) -> list[str]:
-    """Each media or container query in `css` that sets a number of its own rather than naming a custom media query."""
-    queries = (" ".join(match.group().split()) for match in QUERY.finditer(COMMENT.sub("", css)))
-    return [query for query in queries if NUMBER.search(query)]
+def light_text_accent(css: str) -> str | None:
+    """What `css` sets the light theme's accent text colour to, the last value winning; None when it does not set it."""
+    value = None
+    for selectors, declarations in RULE.findall(COMMENT.sub("", css)):
+        if not any(LIGHT_THEME.fullmatch(selector.strip()) for selector in selectors.split(",")):
+            continue
+        for declaration in declarations.split(";"):
+            name, _, set_to = declaration.partition(":")
+            if name.strip() == TEXT_ACCENT:
+                value = set_to.strip()
+    return value
 
 
 def problems(root: Path) -> list[str]:
     """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, and each .astro file
-    in src/ that holds a style element, a script element or a style attribute, and each media or container query in the
-    stylesheet that sets its own breakpoint."""
+    in src/ that holds a style element, a script element or a style attribute."""
     src = root / "src"
     found = []
     for path in sorted(src.rglob("*")):
@@ -49,16 +56,17 @@ def problems(root: Path) -> list[str]:
             ):
                 if pattern.search(text):
                     found.append(f"{relative}: holds {what}")
-    if (root / STYLESHEET).is_file():
-        for query in raw_breakpoints((root / STYLESHEET).read_text(encoding="utf-8")):
-            found.append(f"{STYLESHEET}: `{query}` sets its own breakpoint; name one with @custom-media beside the tokens")
     return found
 
 
 class TheSiteKeepsItsDesignRules(unittest.TestCase):
-    def test_the_site_has_one_stylesheet_and_no_styles_or_scripts_in_its_components_or_raw_breakpoints(self):
+    def test_the_site_has_one_stylesheet_and_no_styles_or_scripts_in_its_components(self):
         self.assertTrue((ROOT / STYLESHEET).is_file(), f"{STYLESHEET} does not exist")
         self.assertEqual(problems(ROOT), [])
+
+    def test_the_light_theme_sets_links_in_the_darker_accent_text_colour(self):
+        css = (ROOT / STYLESHEET).read_text(encoding="utf-8")
+        self.assertEqual(light_text_accent(css), ACCENT_HIGH, f"the light theme's {TEXT_ACCENT} in {STYLESHEET}")
 
 
 class TheCheckFindsWhatBreaksThem(unittest.TestCase):
@@ -103,40 +111,27 @@ class TheCheckFindsWhatBreaksThem(unittest.TestCase):
         self.write("src/components/Inline.astro", "<p style = \"color: red\">x</p>\n")
         self.assertEqual(problems(self.root), ["src/components/Inline.astro: holds a style attribute"])
 
-    def test_queries_that_name_a_breakpoint_or_set_no_number_pass(self):
-        self.write(
-            str(STYLESHEET),
-            "@custom-media --fr-phone (max-width: 40rem);\n"
-            "@media (--fr-phone) { p { margin: 0; } }\n"
-            "@media (--fr-phone2) and (prefers-reduced-motion: reduce) { p { margin: 0; } }\n"
-            "@container card2 (--fr-phone) { p { margin: 0; } }\n"
-            "/* @media (max-width: 40rem) in a comment */\n"
-            "@media print { p { margin: 0; } }\n",
-        )
-        self.assertEqual(problems(self.root), [])
 
-    def test_a_query_with_its_own_breakpoint_fails(self):
-        self.write(
-            str(STYLESHEET),
-            "@media (max-width: 40rem) { p { margin: 0; } }\n"
-            "@MEDIA screen and (width >= 600px) { p { margin: 0; } }\n"
-            "@container\n  (min-width: .5em) { p { margin: 0; } }\n"
-            "@media (min-resolution: 2dppx) { p { margin: 0; } }\n"
-            "@media (min-aspect-ratio: 16/9) { p { margin: 0; } }\n",
-        )
-        self.assertEqual(
-            problems(self.root),
-            [
-                f"{STYLESHEET}: `{query}` sets its own breakpoint; name one with @custom-media beside the tokens"
-                for query in (
-                    "@media (max-width: 40rem)",
-                    "@MEDIA screen and (width >= 600px)",
-                    "@container (min-width: .5em)",
-                    "@media (min-resolution: 2dppx)",
-                    "@media (min-aspect-ratio: 16/9)",
-                )
-            ],
-        )
+class TheLightThemesAccentTextIsFound(unittest.TestCase):
+    def test_the_value_is_read_from_the_light_themes_block(self):
+        for selector in (":root[data-theme='light']", ':root[data-theme="light"]', ":root[data-theme=light]"):
+            with self.subTest(selector=selector):
+                css = f":root {{ {TEXT_ACCENT}: red; }}\n{selector} {{ color: red; {TEXT_ACCENT}: {ACCENT_HIGH}; }}\n"
+                self.assertEqual(light_text_accent(css), ACCENT_HIGH)
+
+    def test_the_last_value_wins_as_it_does_in_a_browser(self):
+        css = f":root[data-theme='light'] {{ {TEXT_ACCENT}: {ACCENT_HIGH}; {TEXT_ACCENT}: var(--fr-accent) }}"
+        self.assertEqual(light_text_accent(css), "var(--fr-accent)")
+
+    def test_a_value_removed_commented_out_or_set_elsewhere_is_not_found(self):
+        for css in (
+            ":root[data-theme='light'] { color: red; }",
+            f":root[data-theme='light'] {{ /* {TEXT_ACCENT}: {ACCENT_HIGH}; */ }}",
+            f":root {{ {TEXT_ACCENT}: {ACCENT_HIGH}; }}",
+            f":root[data-theme='light'] {{ --x{TEXT_ACCENT}: {ACCENT_HIGH}; }}",
+        ):
+            with self.subTest(css=css):
+                self.assertIsNone(light_text_accent(css))
 
 
 if __name__ == "__main__":

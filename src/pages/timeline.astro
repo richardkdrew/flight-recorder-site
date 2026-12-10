@@ -1,12 +1,13 @@
 ---
 // The timeline: every event of data/events.jsonl, grouped by delivery, each at /timeline/#<event id>.
 // Every value goes through Astro's escaping expressions, never set:html: friction notes are untrusted text.
+// Each event's data is folded into a closed <details>; a friction note's stays open, since the note is what to read.
 // Its <h2>s are passed to StarlightPage as headings, so Starlight's own On this page list links to each delivery.
 import { Aside } from "@astrojs/starlight/components";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { getCollection } from "astro:content";
 import exported from "../../data/events.jsonl?raw";
-import { groupByDelivery, inFileOrder, kindOf, parseLines, shown } from "../timeline";
+import { fieldCount, groupByDelivery, inFileOrder, kindOf, parseLines, shown } from "../timeline";
 
 // The collection's events have passed the schema, but Astro's store does not keep the file's order, and its file loader
 // logs, rather than fails on, a file it cannot read; inFileOrder restores the order and fails on a partial read.
@@ -64,13 +65,16 @@ const headings = sections.map((section) => ({ depth: 2, slug: section.anchor, te
                       <code>{event.type}</code>
                     </td>
                     <td>
-                      <ul class="fr-pairs">
-                        {Object.entries(event.data).map(([key, value]) => (
-                          <li>
-                            <code>{key}</code>: {shown(value)}
-                          </li>
-                        ))}
-                      </ul>
+                      <details open={kind.key === "friction"}>
+                        <summary>{fieldCount(event.data)}</summary>
+                        <ul class="fr-pairs">
+                          {Object.entries(event.data).map(([key, value]) => (
+                            <li>
+                              <span class="fr-key">{key}:</span> {shown(value)}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
                     </td>
                   </tr>
                 );
