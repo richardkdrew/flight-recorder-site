@@ -1,6 +1,6 @@
 ---
 title: Smoke check
-status: draft
+status: approved
 size: small
 criteria:
   - id: AC33
