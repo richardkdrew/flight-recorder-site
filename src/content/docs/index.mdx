@@ -14,13 +14,20 @@ hero:
 ---
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import AtAGlance from "../../components/AtAGlance.astro";
+import StoryCard from "../../components/StoryCard.astro";
 
 The factory is a set of AI agents that turn an approved spec into a merged pull request, with the owner deciding at each gate.
 Every step it takes is an event in its log, and Flight Recorder is the tool that reads that log back.
 Everything on this site comes from one published export of Flight Recorder's own deliveries, shown as the export holds it.
 
+## At a glance
+
+<AtAGlance />
+
 ## How the factory works
 
+<div class="fr-numbered">
 <CardGrid>
   <LinkCard title="Stages and gates" href="/concepts/stages-and-gates/" description="From spec to release, and where the owner decides." />
   <LinkCard title="Builders and reviewers from different vendors" href="/concepts/different-vendors/" description="One vendor's model builds; another's reviews." />
@@ -31,16 +38,17 @@ Everything on this site comes from one published export of Flight Recorder's own
   <LinkCard title="The event log" href="/concepts/event-log/" description="What the factory writes down at every step." />
   <LinkCard title="The evals" href="/concepts/evals/" description="What evals can and cannot tell you, and what the factory does instead." />
 </CardGrid>
+</div>
 
 ## Stories
 
 The factory finding its own problems, from the notes in its log to where they were answered.
 
 <CardGrid>
-  <LinkCard title="The proposal that was built" href="/stories/the-proposal-that-was-built/" description="A note became a proposal, and the proposal became a fix." />
-  <LinkCard title="The file the harness would not write" href="/stories/the-file-the-harness-would-not-write/" description="A spec asked for a file no agent was allowed to write." />
-  <LinkCard title="Guessed event values" href="/stories/guessed-event-values/" description="A spec built on values from a synthetic log." />
-  <LinkCard title="ADRs that piled up" href="/stories/adrs-that-piled-up/" description="Three decision records for one decision." />
+  <StoryCard title="The proposal that was built" href="/stories/the-proposal-that-was-built/" description="A note became a proposal, and the proposal became a fix." />
+  <StoryCard title="The file the harness would not write" href="/stories/the-file-the-harness-would-not-write/" description="A spec asked for a file no agent was allowed to write." />
+  <StoryCard title="Guessed event values" href="/stories/guessed-event-values/" description="A spec built on values from a synthetic log." />
+  <StoryCard title="ADRs that piled up" href="/stories/adrs-that-piled-up/" description="Three decision records for one decision." />
 </CardGrid>
 
 ## The record

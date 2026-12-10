@@ -21,7 +21,14 @@ export const eventSchema = z.strictObject({
   type: z.string(),
 });
 
+/** A story's status, shown as a badge above its title and on its front-page card (src/components/StatusBadge.astro).
+ * Optional here, since only stories have one; PageTitle and StoryCard fail the build for a story without it. */
+export const storyStatus = z.enum(["fixed", "partly-fixed", "open"]);
+
 export const collections = {
-  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: docsLoader(),
+    schema: docsSchema({ extend: z.object({ status: storyStatus.optional() }) }),
+  }),
   events: defineCollection({ loader: file("data/events.jsonl", { parser: parseLines }), schema: eventSchema }),
 };

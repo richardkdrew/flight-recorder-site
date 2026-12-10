@@ -1,0 +1,559 @@
+/*
+ * The site's one stylesheet, loaded on every page through Starlight's customCss (ADR 0004).
+ * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below; the
+ * rules after them use only tokens, Starlight's own or the site's. The one exception is a media query's width, since a
+ * custom property cannot stand there: the owner chose plain media queries over named breakpoints.
+ * Starlight's own styles sit in cascade layers, so these unlayered rules win over them without raising specificity.
+ * No @import and no url(): nothing is loaded from another address (AC30).
+ */
+
+/* --- Tokens: the dark theme, Starlight's default --- */
+:root {
+  /* Flight-recorder orange. Starlight's accent is the orange in both themes; its accent text colour,
+     --sl-color-accent-high, keeps at least 4.5:1 against the page (AC31). */
+  --fr-accent: #e8590c;
+  --fr-on-accent: #17181c;
+  --sl-color-accent: var(--fr-accent);
+  --sl-color-accent-high: #ffcfb3;
+  --sl-color-accent-low: #3a1a08;
+  --fr-tint: color-mix(in srgb, var(--fr-accent) 10%, transparent);
+
+  /* One colour per kind of event: the trace's marks, the timeline's badges and the legend. Each is always shown beside
+     its label, so colour is never the only signal. */
+  --fr-kind-agent: #4c8dff;
+  --fr-kind-command: #8b93a7;
+  --fr-kind-checks: #2fb67c;
+  --fr-kind-review: #a77bff;
+  --fr-kind-owner: #f2c94c;
+  --fr-kind-escalation: #e5484d;
+  --fr-kind-friction: #ff7a1a;
+  --fr-kind-other: #5c6370;
+
+  /* Type. */
+  --fr-heading-weight: 700;
+  --fr-strong-weight: 600;
+  --fr-heading-tracking: -0.015em;
+  --fr-place-tracking: 0.08em;
+  --fr-hero-title: clamp(2.5rem, 6vw, 4rem);
+  --fr-tile-number: var(--sl-text-3xl);
+  --fr-measure: 42rem;
+
+  /* Space and shape. */
+  --fr-space-3xs: 0.125rem;
+  --fr-space-2xs: 0.25rem;
+  --fr-space-xs: 0.5rem;
+  --fr-space-sm: 0.75rem;
+  --fr-space-md: 1rem;
+  --fr-space-lg: 1.5rem;
+  --fr-space-xl: 2.5rem;
+  --fr-border: 1px;
+  --fr-rule: 3px;
+  --fr-radius: 0.5rem;
+  --fr-radius-pill: 999px;
+  --fr-dot: 0.625rem;
+  --fr-chip-start: 1.1em;
+  --fr-chip-dot-at: 0.6em;
+  --fr-chip-dot: 0.2em;
+  --fr-chip-dot-edge: 0.24em;
+  /* The start of an event's id, eight characters, and the ellipsis after it. */
+  --fr-chip-id: 9.25ch;
+  --fr-trace-height: 1rem;
+  --fr-trace-name: 9.5rem;
+  --fr-tile-min: 9rem;
+  --fr-time-column: 14rem;
+  --fr-type-column: 13rem;
+  --fr-timeline-min: 44rem;
+}
+
+/* --- Tokens: the light theme --- */
+:root[data-theme='light'] {
+  --sl-color-accent: var(--fr-accent);
+  --sl-color-accent-high: #8f3504;
+  --sl-color-accent-low: #ffe3d1;
+  /* Starlight's light theme sets links in --sl-color-accent, which is too light on white for body text; the darker
+     accent text colour keeps links at least 4.5:1. */
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --fr-tint: color-mix(in srgb, var(--fr-accent) 8%, transparent);
+}
+
+/* --- Kinds: data-kind picks the kind's colour for whatever marks it --- */
+[data-kind='agent'] { --fr-kind: var(--fr-kind-agent); }
+[data-kind='command'] { --fr-kind: var(--fr-kind-command); }
+[data-kind='checks'] { --fr-kind: var(--fr-kind-checks); }
+[data-kind='review'] { --fr-kind: var(--fr-kind-review); }
+[data-kind='owner'] { --fr-kind: var(--fr-kind-owner); }
+[data-kind='escalation'] { --fr-kind: var(--fr-kind-escalation); }
+[data-kind='friction'] { --fr-kind: var(--fr-kind-friction); }
+[data-kind='other'] { --fr-kind: var(--fr-kind-other); }
+
+.fr-dot {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--fr-dot);
+  block-size: var(--fr-dot);
+  border-radius: var(--fr-radius-pill);
+  background: var(--fr-kind, var(--fr-kind-other));
+}
+
+/* --- Headings and text --- */
+h1#_top,
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: var(--fr-heading-weight);
+  letter-spacing: var(--fr-heading-tracking);
+}
+
+.sl-markdown-content :is(p, li, blockquote) {
+  max-inline-size: var(--fr-measure);
+}
+
+/* The place above a title: the sidebar group, the page's place in it, and a story's status. */
+.fr-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fr-space-xs);
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--fr-strong-weight);
+  letter-spacing: var(--fr-place-tracking);
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+}
+
+.fr-place + h1#_top {
+  margin-top: var(--fr-space-xs);
+}
+
+.fr-status {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The lede: the page's description, under its title. */
+.fr-lede {
+  max-inline-size: var(--fr-measure);
+  margin: var(--fr-space-sm) 0 0;
+  font-size: var(--sl-text-lg);
+  line-height: var(--sl-line-height);
+  color: var(--sl-color-gray-2);
+}
+
+/* --- Links to the record: every link to an event on the timeline is a small chip with an orange dot --- */
+/* The dot is drawn in the chip's own padding, so it never wraps apart from the chip's text. */
+.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a) {
+  padding: 0 var(--fr-space-xs) 0 var(--fr-chip-start);
+  border-radius: var(--fr-radius-pill);
+  background:
+    radial-gradient(circle at var(--fr-chip-dot-at) 50%, var(--fr-accent) var(--fr-chip-dot), transparent var(--fr-chip-dot-edge)),
+    var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  font-family: var(--sl-font-system-mono);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a):hover {
+  text-decoration: underline;
+}
+
+/* --- Notices: Starlight's asides, every type, in the site's accent rather than Starlight's blue, purple and yellow --- */
+.starlight-aside {
+  --sl-color-asides-text-accent: var(--sl-color-text-accent);
+  --sl-color-asides-border: var(--fr-accent);
+  background-color: var(--fr-tint);
+}
+
+/* --- Cards: the front page's cards, each answer, each retro item and each retro change --- */
+.fr-card,
+.sl-markdown-content .sl-link-card {
+  border: var(--fr-border) solid var(--sl-color-gray-5);
+  border-radius: var(--fr-radius);
+  padding: var(--fr-space-md) var(--fr-space-lg);
+  background: var(--sl-color-bg-nav);
+}
+
+.sl-markdown-content .fr-card {
+  margin-top: var(--fr-space-md);
+}
+
+.fr-card > :first-child {
+  margin-top: 0;
+}
+
+/* A card that is one link, as Starlight's LinkCard is: the story cards on the front page. */
+.fr-link-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--fr-space-xs);
+}
+
+.fr-link-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fr-space-xs);
+}
+
+.sl-markdown-content .fr-link-card a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fr-space-xs);
+  line-height: var(--sl-line-height-headings);
+  text-decoration: none;
+}
+
+/* The whole card is the link's target, as in Starlight's LinkCard. */
+.fr-link-card a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.fr-link-card-title {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--fr-strong-weight);
+  color: var(--sl-color-white);
+}
+
+.fr-link-card-description,
+.fr-link-card-icon {
+  color: var(--sl-color-gray-3);
+}
+
+.fr-link-card:hover {
+  border-color: var(--sl-color-gray-2);
+  background: var(--sl-color-gray-6);
+}
+
+.fr-link-card:hover .fr-link-card-icon {
+  color: var(--sl-color-white);
+}
+
+/* The concept cards on the front page, numbered 01 to 08. */
+.fr-numbered {
+  counter-reset: fr-concept;
+}
+
+.fr-numbered .sl-link-card {
+  counter-increment: fr-concept;
+}
+
+.fr-numbered .sl-link-card::before {
+  content: counter(fr-concept, decimal-leading-zero);
+  grid-column: 1 / -1;
+  font-family: var(--sl-font-system-mono);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--fr-strong-weight);
+  color: var(--sl-color-text-accent);
+}
+
+/* --- Front page: the hero --- */
+/* Less empty space above and below it than Starlight's, which grows with the window. */
+.hero {
+  padding-block: 0 var(--fr-space-xs);
+}
+
+.hero h1#_top {
+  font-size: var(--fr-hero-title);
+  line-height: var(--sl-line-height-headings);
+}
+
+.sl-link-button.primary {
+  border-color: var(--fr-accent);
+  background: var(--fr-accent);
+  color: var(--fr-on-accent);
+}
+
+.sl-link-button.primary:hover {
+  color: var(--fr-on-accent);
+}
+
+/* --- Front page: At a glance --- */
+.fr-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--fr-tile-min), 1fr));
+  gap: var(--fr-space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .fr-tiles > li {
+  margin: 0;
+}
+
+.sl-markdown-content .fr-tiles a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fr-space-2xs);
+  block-size: 100%;
+  border: var(--fr-border) solid var(--sl-color-gray-5);
+  border-radius: var(--fr-radius);
+  padding: var(--fr-space-sm) var(--fr-space-md);
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+}
+
+.sl-markdown-content .fr-tiles a:hover {
+  border-color: var(--fr-accent);
+}
+
+.fr-tile-number {
+  font-size: var(--fr-tile-number);
+  font-weight: var(--fr-heading-weight);
+  line-height: var(--sl-line-height-headings);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .fr-trace {
+  margin: var(--fr-space-xl) 0 0;
+}
+
+.fr-trace figcaption {
+  margin-bottom: var(--fr-space-sm);
+  font-weight: var(--fr-strong-weight);
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .fr-trace-rows {
+  display: grid;
+  gap: var(--fr-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .fr-trace-row {
+  display: grid;
+  grid-template-columns: var(--fr-trace-name) 1fr auto;
+  align-items: center;
+  gap: var(--fr-space-sm);
+  margin: 0;
+  max-inline-size: none;
+}
+
+.sl-markdown-content .fr-trace-row a {
+  font-family: var(--sl-font-system-mono);
+  font-size: var(--sl-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.fr-trace svg {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--fr-trace-height);
+}
+
+.fr-trace rect {
+  fill: var(--fr-kind, var(--fr-kind-other));
+}
+
+.fr-trace-count {
+  font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+}
+
+.sl-markdown-content .fr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fr-space-xs) var(--fr-space-md);
+  margin: var(--fr-space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content .fr-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fr-space-2xs);
+  margin: 0;
+}
+
+/* On a phone the trace's rows stack: the name and count on one line, the marks under them. */
+@media (max-width: 40rem) {
+  .sl-markdown-content .fr-trace-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .fr-trace svg {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* --- Stories: a friction note quoted from the log reads as a log entry --- */
+.sl-markdown-content blockquote {
+  border-inline-start: var(--fr-rule) solid var(--fr-accent);
+  border-radius: 0 var(--fr-radius) var(--fr-radius) 0;
+  padding: var(--fr-space-sm) var(--fr-space-md);
+  background: var(--fr-tint);
+  font-family: var(--sl-font-system-mono);
+  font-size: var(--sl-text-sm);
+}
+
+/* --- Tables: each sits in a wrapper that scrolls sideways on a narrow screen --- */
+.fr-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.sl-markdown-content .fr-table-scroll > table {
+  display: table;
+  inline-size: 100%;
+  margin: 0;
+}
+
+/* --- Timeline --- */
+.fr-timeline td {
+  vertical-align: top;
+}
+
+.fr-timeline code {
+  font-size: var(--sl-text-xs);
+}
+
+.fr-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--fr-space-2xs);
+  margin-bottom: var(--fr-space-2xs);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--fr-strong-weight);
+  white-space: nowrap;
+  color: var(--sl-color-white);
+}
+
+.fr-timeline tr[data-kind='friction'] {
+  background: var(--fr-tint);
+}
+
+.fr-timeline tr[data-kind='friction'] > td:first-child {
+  box-shadow: inset var(--fr-rule) 0 0 var(--fr-accent);
+}
+
+/* Each event's time stays on one line. */
+.fr-timeline td:first-child {
+  white-space: nowrap;
+}
+
+/* Each event's data is folded away in a <details>, without the rule Starlight draws down the side of one. */
+.sl-markdown-content .fr-timeline details {
+  border: 0;
+  padding: 0;
+}
+
+.sl-markdown-content .fr-timeline summary {
+  font-size: var(--sl-text-sm);
+  font-weight: inherit;
+  color: var(--sl-color-text);
+}
+
+.sl-markdown-content .fr-timeline summary:hover {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content .fr-timeline details[open] > summary {
+  margin-bottom: var(--fr-space-2xs);
+}
+
+/* The data itself: key and value pairs in two compact columns, the keys muted and as wide as the widest. */
+.sl-markdown-content .fr-pairs {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .fr-pairs li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  column-gap: var(--fr-space-2xs);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.fr-key {
+  color: var(--sl-color-gray-3);
+}
+
+/* The time and type take what they need; the data gets the rest. On a phone the table scrolls sideways. */
+.sl-markdown-content .fr-table-scroll > table.fr-timeline {
+  table-layout: fixed;
+  min-inline-size: var(--fr-timeline-min);
+}
+
+.fr-timeline th:nth-child(1) {
+  inline-size: var(--fr-time-column);
+}
+
+.fr-timeline th:nth-child(2) {
+  inline-size: var(--fr-type-column);
+}
+
+.sl-markdown-content .fr-timeline :is(th, td) {
+  padding-inline: var(--fr-space-xs);
+}
+
+/* --- Prepared answers --- */
+.sl-markdown-content .fr-cites {
+  font-size: var(--sl-text-sm);
+}
+
+/* A citation's chip shows the start of its event's id; the markup holds the whole id. */
+.sl-markdown-content .fr-cites a {
+  display: inline-block;
+  max-inline-size: calc(var(--fr-chip-start) + var(--fr-chip-id) + var(--fr-space-xs));
+  overflow: hidden;
+  line-height: var(--sl-line-height-headings);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.fr-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fr-space-xs);
+  font-size: 0;
+}
+
+.fr-badge,
+.sl-markdown-content .fr-count-tiles li {
+  border: var(--fr-border) solid var(--sl-color-gray-5);
+  border-radius: var(--fr-radius);
+  padding: var(--fr-space-3xs) var(--fr-space-xs);
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .fr-count-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fr-space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .fr-count-tiles li {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.fr-count-number {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--fr-heading-weight);
+  color: var(--sl-color-white);
+}

@@ -3,6 +3,7 @@
 // data/events.jsonl with Flight Recorder's `flight prepare`; each citation links to its event on the timeline.
 // The build fails unless the file fits format 1 and was written from the events the site shows (ADR 0003).
 // Every value goes through Astro's escaping expressions, never set:html: the model's text and the notes are untrusted.
+// Its <h2>s and <h3>s are passed to StarlightPage as headings, so Starlight's own On this page list links to each.
 import { Aside } from "@astrojs/starlight/components";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { getCollection } from "astro:content";
@@ -28,6 +29,14 @@ const counts = [
   ["Rule stops", "ruleStops"],
   ["Timeouts", "timeouts"],
 ] as const;
+const headings = [
+  { depth: 2, slug: "answers", text: "Answers" },
+  ...answers.map((answer, i) => ({ depth: 3, slug: `answer-${i + 1}`, text: answer.question })),
+  { depth: 2, slug: "retro", text: "Retro" },
+  { depth: 3, slug: "what-went-well", text: "What went well" },
+  { depth: 3, slug: "causes", text: "Causes" },
+  { depth: 3, slug: "each-change", text: "Each change" },
+];
 ---
 
 <StarlightPage
@@ -35,6 +44,7 @@ const counts = [
     title: "Prepared answers",
     description: "Five answers and a retro that a model wrote from the published data, each citation linked to its event.",
   }}
+  headings={headings}
 >
   <Aside title="Written by a model">
     <p>
@@ -48,13 +58,13 @@ const counts = [
     </p>
   </Aside>
 
-  <h2>Answers</h2>
+  <h2 id="answers">Answers</h2>
   {
-    answers.map((answer) => (
-      <>
-        <h3>{answer.question}</h3>
+    answers.map((answer, n) => (
+      <div class="fr-card">
+        <h3 id={`answer-${n + 1}`}>{answer.question}</h3>
         <ModelText text={answer.text} />
-        <p>
+        <p class="fr-cites">
           Cites:{" "}
           {answer.cites.map((cite, i) => (
             <>
@@ -63,17 +73,17 @@ const counts = [
             </>
           ))}
         </p>
-      </>
+      </div>
     ))
   }
 
-  <h2>Retro</h2>
-  <h3>What went well</h3>
+  <h2 id="retro">Retro</h2>
+  <h3 id="what-went-well">What went well</h3>
   {
     retro.wentWell.map((item) => (
-      <>
+      <div class="fr-card">
         <ModelText text={item.text} />
-        <p>
+        <p class="fr-cites">
           Cites:{" "}
           {item.cites.map((cite, i) => (
             <>
@@ -82,19 +92,19 @@ const counts = [
             </>
           ))}
         </p>
-      </>
+      </div>
     ))
   }
 
-  <h3>Causes</h3>
+  <h3 id="causes">Causes</h3>
   {
     retro.causes.map((item) => (
-      <>
+      <div class="fr-card">
         <ModelText text={item.text} />
-        <p>
-          {item.changes} changes, {item.events} events
+        <p class="fr-badges">
+          <span class="fr-badge">{item.changes} changes</span>, <span class="fr-badge">{item.events} events</span>
         </p>
-        <p>
+        <p class="fr-cites">
           Cites:{" "}
           {item.cites.map((cite, i) => (
             <>
@@ -103,51 +113,53 @@ const counts = [
             </>
           ))}
         </p>
-      </>
+      </div>
     ))
   }
 
-  <h3>Each change</h3>
+  <h3 id="each-change">Each change</h3>
   {
     retro.changes.map((change) => (
-      <>
+      <div class="fr-card">
         <h4>{change.change}</h4>
         <p>
           Accepted <a href={event(change.accepted.id)}>{change.accepted.time}</a>
         </p>
-        <ul>
+        <ul class="fr-count-tiles">
           {counts.map(([label, key]) => (
             <li>
-              {label}: {change.counts[key]}
+              <span class="fr-count-label">{label}:</span> <span class="fr-count-number">{change.counts[key]}</span>
             </li>
           ))}
         </ul>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Stop</th>
-              <th scope="col">Minutes waited</th>
-              <th scope="col">Answer</th>
-            </tr>
-          </thead>
-          <tbody>
-            {change.rows.map((row) => (
+        <div class="fr-table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td>
-                  <a href={event(row.stop.id)}>
-                    {row.stop.kind === "escalated"
-                      ? `Escalated: ${row.stop.escalation} (${row.stop.count})`
-                      : `${row.stop.command}, ${row.stop.outcome}`}
-                  </a>
-                </td>
-                <td>{row.waitedMinutes}</td>
-                <td>
-                  <a href={event(row.answerId)}>{row.answer}</a>
-                </td>
+                <th scope="col">Stop</th>
+                <th scope="col">Minutes waited</th>
+                <th scope="col">Answer</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {change.rows.map((row) => (
+                <tr>
+                  <td>
+                    <a href={event(row.stop.id)}>
+                      {row.stop.kind === "escalated"
+                        ? `Escalated: ${row.stop.escalation} (${row.stop.count})`
+                        : `${row.stop.command}, ${row.stop.outcome}`}
+                    </a>
+                  </td>
+                  <td>{row.waitedMinutes}</td>
+                  <td>
+                    <a href={event(row.answerId)}>{row.answer}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {change.notes.length > 0 ? (
           <>
             <p>The owner's notes:</p>
@@ -160,7 +172,7 @@ const counts = [
             </ul>
           </>
         ) : null}
-      </>
+      </div>
     ))
   }
 </StarlightPage>

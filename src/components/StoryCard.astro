@@ -1,0 +1,32 @@
+---
+// A story's card on the front page: its title, description and link, as Starlight's LinkCard shows them, with the
+// story's status badge, read from the story's frontmatter, inside the link (AC28 of docs/specs/site-design.md).
+// Fails the build when the link is not a story's page or the story has no status.
+import { Icon } from "@astrojs/starlight/components";
+import { getEntry } from "astro:content";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  title: string;
+  href: string;
+  description: string;
+}
+
+const { title, href, description } = Astro.props;
+const id = href.replace(/^\/|\/$/g, "");
+const story = await getEntry("docs", id);
+if (!story || !id.startsWith("stories/")) throw new Error(`StoryCard links to ${href}, which is not a story's page`);
+const { status } = story.data;
+if (!status) throw new Error(`${id} is a story with no status in its frontmatter: give it fixed, partly-fixed or open`);
+---
+
+<div class="fr-card fr-link-card">
+  <span class="fr-link-card-text">
+    <a href={href}>
+      <StatusBadge status={status} />{" "}
+      <span class="fr-link-card-title">{title}</span>
+    </a>
+    <span class="fr-link-card-description">{description}</span>
+  </span>
+  <Icon name="right-arrow" size="1.333em" class="fr-link-card-icon" />
+</div>
