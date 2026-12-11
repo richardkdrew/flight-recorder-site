@@ -1,6 +1,6 @@
 ---
 title: README
-status: draft
+status: approved
 size: small
 criteria:
   - id: AC46
