@@ -54,8 +54,10 @@ It follows ADR 0002 and ADR 0003 (the approved files are committed unchanged, as
 
 **The two files** (AC35, AC36).
 Each approved file is copied byte for byte over the one in `data/`.
-Only a file with AC35's or AC36's digest is the approved one; the agent that needs it finds it on the owner's Mac by that digest, as the agents did for the first answers file, and stops and says so if it cannot.
-Where it was found is written nowhere: not in a file, a comment, a test or a reply, since orc commits the build's reply.
+Both approved files are at the top level of the owner's home folder.
+The agent that needs one looks only there, not in subfolders or anywhere else, and takes the file whose SHA-256 digest is AC35's or AC36's; only that file is the approved one.
+If no file there has the digest, it stops and says so, and copies nothing.
+No path or file name for either source is written anywhere: not in a file, a comment, a test, a command kept in the repo or a reply, since orc commits the build's reply.
 The test agent needs the answers file first, for `acceptance/prepared-answers.json`, the copy its tests take their expected values from; the build copies both into `data/`.
 The answers file fits the schema of format 1 as it is, and the events hold no type or field the site does not already handle, so `src/timeline.ts` and the schemas do not change.
 
@@ -117,7 +119,7 @@ The new tests go in a new `acceptance/fresh-data.test.mjs`.
 
 ## Owner setup
 
-Until this change is built, leave the two approved files where they are on your Mac, since the agents copy them from there.
+Until this change is built, leave the two approved files at the top level of your home folder, unchanged, since the agents find them there by their digests and copy them.
 
 ## Out of scope
 
