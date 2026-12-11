@@ -1,7 +1,7 @@
 ---
 title: Guessed event values
 description: A draft spec took the factory's event values from a synthetic log, which did not match the real ones.
-status: partly-fixed
+status: fixed
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -20,10 +20,12 @@ A retro built on those values could have counted nothing in the real log, with t
 
 Flight Recorder now keeps a table of the factory's real event values in its [ARCHITECTURE.md](https://github.com/richardkdrew/flight-recorder/blob/main/docs/ARCHITECTURE.md), so a spec has something authoritative to check against.
 
-## Still open
+## The factory's fix
 
-The factory itself still publishes no list of its event values, so any other project reading its log has the same gap.
+The factory itself published no list of its event values, so any other project reading its log had the same gap.
+The factory's pull request #81 wrote down its event log's values on a page a test keeps in step with its code, and the design agent is now told to take values from that page, never from test data.
+It is also told to copy the values it uses into the spec.
 
-<Aside type="caution" title="Status">
-  Fixed in Flight Recorder by the table of orc's real event values in its ARCHITECTURE.md; still open in the factory.
+<Aside type="tip" title="Status">
+  Fixed in Flight Recorder by the table of orc's real event values in its ARCHITECTURE.md, and in the factory by its pull request #81: the values are written down, and the design agent is now told to take them from there.
 </Aside>

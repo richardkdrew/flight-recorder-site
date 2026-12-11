@@ -20,8 +20,9 @@ A score looks precise, but there is a lot it cannot tell you:
 
 ## What the factory does instead
 
-Rather than score agents on invented cases, the factory runs step evals that replay merged changes.
-Each step is given what it had when a real change was made, and its output is checked against what was merged, one step at a time, in this order:
+One eval runs today: it gives the code reviewer small changes with planted faults.
+The step evals that replay merged changes are planned, not running yet.
+Rather than score agents on invented cases, they would give each step what it had when a real change was made, and check its output against what was merged, one step at a time, in this order:
 
 1. Test: the acceptance tests written from the approved spec.
 2. Spec review: the review of the spec as it was drafted.

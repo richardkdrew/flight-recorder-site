@@ -1,7 +1,7 @@
 ---
 title: ADRs that piled up
 description: Revisions within one change left three decision records for one decision.
-status: open
+status: fixed
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -11,7 +11,7 @@ import { Aside } from "@astrojs/starlight/components";
 The factory records each design decision as an ADR, a short numbered file in the project's `docs/adr/`.
 During flight-propose ([pull request #14](https://github.com/richardkdrew/flight-recorder/pull/14)), the owner revised the spec several times before it was approved, and one decision changed along the way.
 
-The design agent's brief requires a new ADR for every changed decision, and the agent cannot delete files.
+The design agent's brief required a new ADR for every changed decision, and the agent cannot delete files.
 Asked to remove an ADR it had written and superseded within the same unmerged change, it edited the earlier one and every reference, but left the file in place, as the owner's [first note](/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c) records:
 
 > flight-propose: asked to remove ADR 0006 (written and superseded in the same unmerged change), the design agent edited ADR 0005 and all references but left the 0006 file in place, writing in the spec that it "is to be removed"; the design agent seems unable to delete files.
@@ -23,8 +23,13 @@ By the time the spec was approved there were three, as the [second note](/timeli
 ## Why it matters
 
 A rule meant to keep history honest after a decision is merged was applied before anything was merged, so it recorded drafts as if they were decisions.
-The owner's request, to edit ADR 0005 in place, is what the rule could allow for a decision that has not yet been merged.
+The owner's request, to edit ADR 0005 in place, was what the rule could have allowed for a decision that had not yet been merged.
 
-<Aside type="note" title="Status">
-  Found, not yet fixed.
+## The factory's fix
+
+The factory's pull request #81 told the design agent to edit an ADR it wrote earlier in the same change instead of adding another, and made orc delete a draft the agent empties.
+Such an ADR is still a draft until the change is merged, so the agent edits it rather than adds to it; it still cannot delete files, so it empties one it no longer needs, and orc deletes it.
+
+<Aside type="tip" title="Status">
+  Fixed in the factory by its pull request #81: the design agent is now told to edit an unmerged ADR in place, and orc removes a draft the agent empties.
 </Aside>
