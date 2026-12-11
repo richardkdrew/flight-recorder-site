@@ -32,7 +32,7 @@ criteria:
     text: "`/concepts/escalations/` holds `The published data holds four escalations`, and links to `/timeline/#<id>` for each of the four events in `data/events.jsonl` whose `type` is `orc.run.escalated.v1`, and to `/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e`, the owner's answer to the fourth."
   - id: AC44
     kind: new
-    text: "Each of `/stories/the-file-the-harness-would-not-write/`, `/stories/guessed-event-values/` and `/stories/adrs-that-piled-up/` shows the status label `Fixed` before its `<h1>` and on its front-page card, holds its status sentence from the Approach's table (compared as AC39 compares text), and holds neither `still open` nor `not yet fixed`, ignoring case."
+    text: "Each of `/stories/the-file-the-harness-would-not-write/`, `/stories/guessed-event-values/` and `/stories/adrs-that-piled-up/` shows the status label `Fixed` before its `<h1>` and on its front-page card, holds its status sentence and its fix sentence from the Approach's table (compared as AC39 compares text), and has no `<h2>` or `<h3>` whose text, trimmed, is `Still open`."
   - id: AC45
     kind: new
     text: "On `/concepts/evals/`, the section headed `What the factory does instead` holds the sentences `One eval runs today: it gives the code reviewer small changes with planted faults.` and `The step evals that replay merged changes are planned, not running yet.`; the page does not hold `the factory runs step evals`; and everything AC12 checks on the page still holds."
@@ -57,7 +57,9 @@ Each approved file is copied byte for byte over the one in `data/`.
 Both approved files are at the top level of the owner's home folder.
 The agent that needs one looks only there, not in subfolders or anywhere else, and takes the file whose SHA-256 digest is AC35's or AC36's; only that file is the approved one.
 If no file there has the digest, it stops and says so, and copies nothing.
-No path or file name for either source is written anywhere: not in a file, a comment, a test, a command kept in the repo or a reply, since orc commits the build's reply.
+No agent writes a path or file name for either source: not in a file, a comment, a test, a command kept in the repo or a reply, since orc commits the build's reply.
+So the paths stay out of every file and out of `main`.
+The one place they appear is the change's first commit on its branch, which quotes the owner's request with them, by the owner's choice; orc's squash merge keeps that commit off `main`.
 The test agent needs the answers file first, for `acceptance/prepared-answers.json`, the copy its tests take their expected values from; the build copies both into `data/`.
 The answers file fits the schema of format 1 as it is, and the events hold no type or field the site does not already handle, so `src/timeline.ts` and the schemas do not change.
 
@@ -77,16 +79,16 @@ The note is about this one file, so `AGENTS.md` gains a rule: a change that repl
   AC12's test matches `step evals` in lower case, so that sentence does not start with it.
 
 **The stories** (AC44).
-Each of the three gets `status: fixed`, its status sentence below in the closing `Aside` (type `tip`, as the fixed story has), and a short section on the factory's fix.
-The `Still open` sections go; "ADRs that piled up" has none, so there the sentences that describe the old rule in the present tense move to the past.
+Each of the three gets `status: fixed`, its status sentence below in the closing `Aside` (type `tip`, as the fixed story has), and a short section headed `The factory's fix` that holds its fix sentence below.
+The `Still open` sections go, headings and all; "ADRs that piled up" has none, so there the sentences that describe the old rule in the present tense move to the past.
 
-| Story | Status sentence |
-|---|---|
-| `the-file-the-harness-would-not-write` | `Fixed in Flight Recorder by pull request #19, and in the factory by its pull request #81: agents still may not write such files, and the design agent is now told to list them as jobs for the owner.` |
-| `guessed-event-values` | `Fixed in Flight Recorder by the table of orc's real event values in its ARCHITECTURE.md, and in the factory by its pull request #81: the values are written down, and the design agent is now told to take them from there.` |
-| `adrs-that-piled-up` | `Fixed in the factory by its pull request #81: the design agent is now told to edit an unmerged ADR in place, and orc removes a draft the agent empties.` |
+| Story | Status sentence | Fix sentence |
+|---|---|---|
+| `the-file-the-harness-would-not-write` | `Fixed in Flight Recorder by pull request #19, and in the factory by its pull request #81: agents still may not write such files, and the design agent is now told to list them as jobs for the owner.` | `The factory's pull request #81 unlocked nothing: agents still may not write such files, and the design agent is now told to list any file its design needs from that list as a job for the owner.` |
+| `guessed-event-values` | `Fixed in Flight Recorder by the table of orc's real event values in its ARCHITECTURE.md, and in the factory by its pull request #81: the values are written down, and the design agent is now told to take them from there.` | `The factory's pull request #81 wrote down its event log's values on a page a test keeps in step with its code, and the design agent is now told to take values from that page, never from test data.` |
+| `adrs-that-piled-up` | `Fixed in the factory by its pull request #81: the design agent is now told to edit an unmerged ADR in place, and orc removes a draft the agent empties.` | `The factory's pull request #81 told the design agent to edit an ADR it wrote earlier in the same change instead of adding another, and made orc delete a draft the agent empties.` |
 
-What the sections may say of pull request #81, which merged on 2026-12-11 and is named but never linked:
+What else the sections may say of pull request #81, which merged on 2026-12-11 and is named but never linked:
 
 - **The file the harness would not write:** nothing was unlocked.
   The factory now has the list of files agents may not write; the design agent is told to prefer a design that needs none of them, and otherwise to list the file, with its contents, as a job for the owner.
@@ -137,7 +139,6 @@ Until this change is built, leave the two approved files at the top level of you
 - "The file the harness would not write" also tells how the hand-merged file blocked releases; pull request #81 does not cover that, so the page does not say it is fixed.
 - The site says Flight Recorder "has since released v0.5.1", on your word, rather than "is now at", so the sentence stays true after the next release.
 - I could not compute the two digests, since I run no programs; AC35 and AC36 check them.
-- orc's first commit on this branch quotes your request word for word, so the two source paths are in that commit's message, which no agent can change.
 - No decision here is hard to reverse, so there is no new ADR; ADR 0002 and ADR 0003 still name AC1 and AC14 as what enforces them, and stay as merged.
 
 ## Later
