@@ -36,8 +36,10 @@ It is built with Astro Starlight from `data/events.jsonl`, the export the owner 
 
 ## Rules
 
-- `data/events.jsonl` is never edited or written by code; a new export is a change of its own that the owner approves. The acceptance test of AC1 checks its digest.
-- `data/prepared-answers.json` is never edited or written by code; a new one is a change of its own that the owner approves, and a new export of `data/events.jsonl` fails the build until one written from it is committed with it (ADR 0003). The acceptance test of AC14 checks its digest against `acceptance/prepared-answers.json`.
+- `data/events.jsonl` is never edited or written by code; a new export is a change of its own that the owner approves. The acceptance test of AC35 (`acceptance/fresh-data.test.mjs`) checks its digest.
+- `data/prepared-answers.json` is never edited or written by code; a new one is a change of its own that the owner approves, and a new export of `data/events.jsonl` fails the build until one written from it is committed with it (ADR 0003). The acceptance test of AC36 checks its digest, and `acceptance/prepared-answers.json` is the copy of the approved file the tests take their expected answers from.
+- The `Checked against the log` note under the `Retro` heading in `src/pages/answers.astro` lists the errors of this one `data/prepared-answers.json`: a change that replaces the file writes the note again or removes it. Its title is not a heading, so it stays out of the `On this page` list.
+- A new export or answers file is copied byte for byte from where the owner leaves it, found by the digest the spec gives; never write the source's path or file name in the repo, a test, a comment or a reply.
 - Starlight, plus one stylesheet (`src/styles/site.css`) and Astro components of the site's own in `src/components/` (ADR 0004, which supersedes ADR 0001). The site's components hold no `<style>`, no `style` attribute and no `<script>`, and no other CSS file goes in `src/`; `tests/design_rules_test.py` fails otherwise. No layout replacing Starlight's, no UI or CSS framework, no font files and nothing loaded from another address without the owner's agreement.
 - Every colour, size and spacing value in `src/styles/site.css` is a custom property declared in its `:root` blocks.
 - A breakpoint is a plain media query, `@media (max-width: 40rem)`: a custom property cannot stand in one, and the owner decided against named breakpoints (`@custom-media` through Lightning CSS), so do not ask for or add them.

@@ -31,12 +31,13 @@ const kinds = {
 const kindOf = (type) => kinds[type] ?? { label: "Other", key: "other" };
 const legend = ["Agent run", "Command", "Checks", "Review", "Owner", "Escalation", "Friction note"];
 
-/** The Approach's table of stories' status labels, in AC2's order of the stories. */
+/** The Approach's table of stories' status labels, in AC2's order of the stories; three are now AC44's
+ * (docs/specs/fresh-data.md). */
 const statuses = {
   "/stories/the-proposal-that-was-built/": "Fixed",
-  "/stories/the-file-the-harness-would-not-write/": "Partly fixed",
-  "/stories/guessed-event-values/": "Partly fixed",
-  "/stories/adrs-that-piled-up/": "Open",
+  "/stories/the-file-the-harness-would-not-write/": "Fixed",
+  "/stories/guessed-event-values/": "Fixed",
+  "/stories/adrs-that-piled-up/": "Fixed",
 };
 const labels = ["Fixed", "Partly fixed", "Open"];
 

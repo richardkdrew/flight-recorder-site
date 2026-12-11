@@ -20,8 +20,9 @@ import { visitor } from "./visitor.mjs";
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
-const approvedSize = 46_895;
-const approvedDigest = "d6cbf37e439c5242869ee596c0d75bb1e9f16030104fffc70d236c4baecfd727";
+// AC36 of docs/specs/fresh-data.md: the approved file's size and digest.
+const approvedSize = 48_673;
+const approvedDigest = "7dbd3c2c03c517c4c39781c627eb76d4171e898011d6fa6b961ae5eabcced1a2";
 const notice =
   "A model wrote these answers and the retro from the published data. No model runs on this site: they are shown as " +
   "the model wrote them, and may be wrong, so check each one against the events it cites.";
@@ -480,7 +481,7 @@ const broken = [
   },
   {
     problem: "a note's id is not an event",
-    alter: (copy) => (copy.retro.changes[0].notes[2].id = unknown),
+    alter: (copy) => (copy.retro.changes[1].notes[2].id = unknown),
     names: [unknown],
   },
   {
@@ -518,7 +519,7 @@ for (const { problem, alter, names } of broken) {
 
 // --- AC23: the links land ---
 
-test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 237 events", async () => {
+test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 353 events", async () => {
   const page = await open(answers);
   const ids = page.siteLinks().filter((link) => link.path === timeline && link.hash).map((link) => link.hash);
   assert.ok(ids.length > 0, "/answers/ links to no /timeline/#<id>");
@@ -526,7 +527,7 @@ test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and 
   const broken = [...new Set(ids)].filter((id) => timelinePage.byId(id).length === 0);
   assert.deepEqual(broken, [], "links on /answers/ to the timeline that land on no element");
   const events = readEvents();
-  assert.equal(events.length, 237, "the number of lines in data/events.jsonl");
+  assert.equal(events.length, 353, "the number of lines in data/events.jsonl");
   const notOnce = events.filter((event) => timelinePage.byId(event.id).length !== 1).map((event) => event.id);
   assert.deepEqual(notOnce, [], "events that do not have exactly one element on /timeline/");
 });

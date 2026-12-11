@@ -54,7 +54,7 @@ test("AC4 the timeline answers 200 and holds the cost sentences", async () => {
   assert.ok(page.text().includes(costSentences), `the timeline does not hold: ${costSentences}`);
 });
 
-test("AC4 the timeline has five sections, one per delivery, in order, each linking to its pull request", async () => {
+test("AC4 the timeline has seven sections, one per delivery, in order, each linking to its pull request", async () => {
   const page = await openTimeline();
   const found = sections(page);
   const headings = found.map((section) => section.heading);
@@ -70,7 +70,7 @@ test("AC4 the timeline has five sections, one per delivery, in order, each linki
 
 test("AC5 each event appears exactly once, in its delivery's section, in the file's order, showing its time, type and data", async () => {
   const events = readEvents();
-  assert.equal(events.length, 237, "the number of events in data/events.jsonl");
+  assert.equal(events.length, 353, "the number of events in data/events.jsonl");
   const page = await openTimeline();
   const found = sections(page);
   const problems = [];

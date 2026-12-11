@@ -1,7 +1,7 @@
 ---
 title: The file the harness would not write
 description: A spec required a file the engineering agent's harness refused to write, and the review blocked on it.
-status: partly-fixed
+status: fixed
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -21,12 +21,13 @@ That fixed Flight Recorder, but it made a second problem: the factory builds a r
 
 > A one-file fix merged by hand (.npmrc, PR #19, CI green) blocks every release: release-show says "main's latest commit c792f41 was not merged by orc, so there is no build to release", and orc has no command to build a hand-merged commit, though its release skill says a release may hold one.
 
-## Still open
+## The factory's fix
 
-The root of it is still in the factory: a spec can require a file that no agent may write, and nothing tells the design agent which files those are.
-The factory needs a list of the files agents may not write, so a spec never asks for one.
+The root of it was in the factory: a spec could require a file that no agent may write, and nothing told the design agent which files those are.
+The factory's pull request #81 unlocked nothing: agents still may not write such files, and the design agent is now told to list any file its design needs from that list as a job for the owner.
+The factory now has the list of files agents may not write, and the design agent is told to prefer a design that needs none of them; where one is needed, the job it lists for the owner holds the file's contents.
 This site's own spec chose not to add an `.npmrc` for the same reason.
 
-<Aside type="caution" title="Status">
-  Fixed in Flight Recorder by pull request #19; still open in the factory: its list of files agents may not write.
+<Aside type="tip" title="Status">
+  Fixed in Flight Recorder by pull request #19, and in the factory by its pull request #81: agents still may not write such files, and the design agent is now told to list them as jobs for the owner.
 </Aside>
