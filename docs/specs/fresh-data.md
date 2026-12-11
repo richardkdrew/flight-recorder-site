@@ -1,6 +1,6 @@
 ---
 title: Fresh data
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC35
