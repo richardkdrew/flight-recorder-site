@@ -80,19 +80,12 @@ const headings = [
   <h2 id="retro">Retro</h2>
   {/* The note is about this one file: a change that replaces data/prepared-answers.json writes it again or removes it. */}
   <Aside type="caution" title="Checked against the log">
-    <p>The model's retro is shown below unedited, and it has three errors:</p>
-    <ul>
-      <li>It says prepared-answers was sent back four times. The owner sent it back five times.</li>
-      <li>
-        It says every change ended with a passing code review. Front-door's <a
-          href={event("93d29171ba314df89ad522d619ccec0e")}>last review</a
-        > asked for changes, and the owner <a href={event("b71c0b5b36184606a08dc7af45930f3e")}>allowed it past</a>.
-      </li>
-      <li>
-        It ties a <a href={event("f26ce564b8514b8b87f860dd2cfb2fe3")}>note</a> about the design agent citing docs the project
-        can't see to flight-propose. The note is about prepared-answers.
-      </li>
-    </ul>
+    <p>The model's retro is shown below unedited, and it has one error.</p>
+    <p>
+      It says only retro-private-detail passed review on its first run. Flight-propose's <a
+        href={event("5611ea56bbca4833b03a2c05271c5fb3")}>first code review</a
+      > passed too.
+    </p>
   </Aside>
   <h3 id="what-went-well">What went well</h3>
   {
