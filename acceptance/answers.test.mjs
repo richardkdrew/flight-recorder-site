@@ -2,7 +2,7 @@
 // the running site. AC14 to AC23 of docs/specs/prepared-answers.md.
 //
 // The expected values come from acceptance/prepared-answers.json, a copy of the file the owner approved, checked here
-// against the approved size and digest; AC14 checks that data/prepared-answers.json is the same file.
+// against the approved digest; AC14 checks that data/prepared-answers.json is the same file.
 // AC16's expected elements are worked out from each answer's text by this file's own reading of the owner's four rules,
 // not by the site's renderer.
 import assert from "node:assert/strict";
@@ -20,9 +20,8 @@ import { visitor } from "./visitor.mjs";
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
-// AC36 of docs/specs/fresh-data.md: the approved file's size and digest.
-const approvedSize = 48_673;
-const approvedDigest = "7dbd3c2c03c517c4c39781c627eb76d4171e898011d6fa6b961ae5eabcced1a2";
+// AC49 of docs/specs/retro-facts-data.md: the approved file's digest, which replaces AC14's and AC36's (and AC14's size check).
+const approvedDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
 const notice =
   "A model wrote these answers and the retro from the published data. No model runs on this site: they are shown as " +
   "the model wrote them, and may be wrong, so check each one against the events it cites.";
@@ -214,7 +213,6 @@ function retroItems(page, heading, items) {
 test("AC14 data/prepared-answers.json is the approved file byte for byte, written from data/events.jsonl", () => {
   assert.ok(existsSync(preparedFile), "data/prepared-answers.json does not exist");
   const bytes = readFileSync(preparedFile);
-  assert.equal(bytes.length, approvedSize, "the file's size in bytes");
   assert.equal(sha256(bytes), approvedDigest, "the file's SHA-256 digest");
   const prepared = JSON.parse(bytes.toString("utf8"));
   const events = eventBytes();
