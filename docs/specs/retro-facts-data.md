@@ -1,7 +1,7 @@
 ---
 title: Retro facts data
 status: approved
-size: small
+size: full
 criteria:
   - id: AC49
     kind: new
