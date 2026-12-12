@@ -1,6 +1,6 @@
 ---
 title: Retro facts data
-status: draft
+status: approved
 size: small
 criteria:
   - id: AC49
