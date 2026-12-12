@@ -2,8 +2,9 @@
 // have overtaken: the two data files read from disk, and the site's pages fetched from the running site.
 // AC35 to AC45 of docs/specs/fresh-data.md.
 //
-// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC36's digest.
-// Text is compared after decoding HTML entities and turning curly quotes into straight ones, as AC39 asks.
+// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC49's digest
+// (docs/specs/retro-facts-data.md), which replaces AC36's; AC39's tests are gone, since AC50 replaces AC39.
+// Text is compared after decoding HTML entities and turning curly quotes into straight ones.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,7 +17,8 @@ import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
 
 const eventsDigest = "6dffca538ca5d458d3c565bd08c3f62479d5525f7f205bc380238e2d25a56f94";
-const answersDigest = "7dbd3c2c03c517c4c39781c627eb76d4171e898011d6fa6b961ae5eabcced1a2";
+// AC49 of docs/specs/retro-facts-data.md replaces AC36's digest.
+const answersDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
 const eventCount = 353;
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
@@ -51,7 +53,7 @@ function escape(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Text as AC39 compares it: entities already decoded by the reader, whitespace collapsed, quotes straight. */
+/** Text as compared here: entities already decoded by the reader, whitespace collapsed, quotes straight. */
 const plain = (text) => straight(collapse(text));
 
 /** Whether `text` holds `phrase` as whole words, matching case. */
@@ -270,70 +272,7 @@ test("AC38 every link on /answers/ to /timeline/#<id> lands on an element of /ti
   assert.deepEqual(broken, [], "links on /answers/ to the timeline that land on no element");
 });
 
-// --- AC39 and AC40: the note on the retro ---
-
-const errors = [
-  "It says prepared-answers was sent back four times. The owner sent it back five times.",
-  "It says every change ended with a passing code review. Front-door's last review asked for changes, and the owner allowed it past.",
-  "It ties a note about the design agent citing docs the project can't see to flight-propose. The note is about prepared-answers.",
-];
-const errorLinks = [
-  [],
-  ["93d29171ba314df89ad522d619ccec0e", "b71c0b5b36184606a08dc7af45930f3e"],
-  ["f26ce564b8514b8b87f860dd2cfb2fe3"],
-];
-
-/** The <aside>s on /answers/ between the <h2> Retro and the <h3> What went well. */
-async function retroAsides() {
-  const page = await open(answers);
-  const retro = headingNamed(page, "Retro", "h2");
-  const wentWell = headingNamed(page, "What went well", "h3");
-  assert.ok(wentWell.index > retro.end, "the <h3> What went well does not come after the <h2> Retro");
-  const asides = page.elements("aside").filter((aside) => aside.index > retro.end && aside.end < wentWell.index);
-  return { page, asides };
-}
-
-/** A list's items, each with its element and its text as AC39 compares it. */
-function listItems(page, list) {
-  return list.children.filter((child) => child.tag === "li").map((item) => ({ element: item, text: plain(page.text(item)) }));
-}
-
-test("AC39 /answers/ has an <aside> between Retro and What went well holding Checked against the log, three errors and the three items", async () => {
-  const { page, asides } = await retroAsides();
-  assert.ok(asides.length > 0, "there is no <aside> between the <h2> Retro and the <h3> What went well");
-  const reasons = [];
-  for (const aside of asides) {
-    const lists = page.elements(undefined, aside).filter((element) => element.tag === "ul" || element.tag === "ol");
-    const list = lists.find((candidate) => JSON.stringify(listItems(page, candidate).map((item) => item.text)) === JSON.stringify(errors));
-    if (!list) {
-      reasons.push(`an <aside> has no list whose items read ${JSON.stringify(errors)}; its lists read ` +
-        JSON.stringify(lists.map((candidate) => listItems(page, candidate).map((item) => item.text))));
-      continue;
-    }
-    const lead = plain(page.rangeText(aside.index, list.index - 1));
-    const title = lead.indexOf("Checked against the log");
-    const three = title === -1 ? -1 : lead.indexOf("three errors", title + "Checked against the log".length);
-    if (three === -1) {
-      reasons.push(`an <aside> does not hold Checked against the log and then three errors before its list; before the list it reads ${JSON.stringify(lead)}`);
-      continue;
-    }
-    return;
-  }
-  assert.fail(reasons.join("\n"));
-});
-
-test("AC39 the note's second item links to front-door's last review and the owner's decision, and its third to the note", async () => {
-  const { page, asides } = await retroAsides();
-  const items = asides
-    .flatMap((aside) => page.elements(undefined, aside).filter((element) => element.tag === "ul" || element.tag === "ol"))
-    .map((list) => listItems(page, list))
-    .find((found) => JSON.stringify(found.map((item) => item.text)) === JSON.stringify(errors));
-  assert.ok(items, `no <aside> between Retro and What went well has a list whose items read ${JSON.stringify(errors)}`);
-  errorLinks.forEach((ids, i) => {
-    const linked = timelineIds(page, items[i].element);
-    for (const id of ids) assert.ok(linked.has(id), `the note's item ${i + 1} does not link to ${timeline}#${id}`);
-  });
-});
+// --- AC40: the answers page ---
 
 test("AC40 /answers/'s On this page list is still Overview, Answers, the five questions, Retro and its three headings, with no entry for the note", async () => {
   const page = await open(answers);

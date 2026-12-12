@@ -11,12 +11,16 @@
           "id": "f2d8d0bd982e4686a80feadfeb84dbde"
         },
         {
-          "href": "/timeline/#454f8bbba9a84c26aedcf61d97cd8cf7",
-          "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
+          "href": "/timeline/#bf025546db514d088eeab3f492cb0bb0",
+          "id": "bf025546db514d088eeab3f492cb0bb0"
         },
         {
           "href": "/timeline/#f916522166e54e5a9e2105ad762b4449",
           "id": "f916522166e54e5a9e2105ad762b4449"
+        },
+        {
+          "href": "/timeline/#454f8bbba9a84c26aedcf61d97cd8cf7",
+          "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
         },
         {
           "href": "/timeline/#900d9fe2cc034b95a5015c59c51cc796",
@@ -29,6 +33,26 @@
         {
           "href": "/timeline/#a45b9f16173e44f8bf4ec42908f86b48",
           "id": "a45b9f16173e44f8bf4ec42908f86b48"
+        },
+        {
+          "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
+          "id": "9444cce75f994ed9bbdc61a6a876b777"
+        },
+        {
+          "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
+          "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
+        },
+        {
+          "href": "/timeline/#88ef9a7dfb6d450ba9412b28392d691e",
+          "id": "88ef9a7dfb6d450ba9412b28392d691e"
+        },
+        {
+          "href": "/timeline/#5ca4fe1d580b42d49e8c3ad3639f8f31",
+          "id": "5ca4fe1d580b42d49e8c3ad3639f8f31"
+        },
+        {
+          "href": "/timeline/#00147e5eea504288a6ae450dc0862f87",
+          "id": "00147e5eea504288a6ae450dc0862f87"
         },
         {
           "href": "/timeline/#97bdd443c73940e48cf307dd4bbf73ea",
@@ -51,53 +75,13 @@
           "id": "36292dc4328b4f5abd92666dddd822d2"
         },
         {
-          "href": "/timeline/#bf025546db514d088eeab3f492cb0bb0",
-          "id": "bf025546db514d088eeab3f492cb0bb0"
-        },
-        {
-          "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
-          "id": "9444cce75f994ed9bbdc61a6a876b777"
-        },
-        {
-          "href": "/timeline/#3fdbc9e697ec41fe8035abb09dd06ff6",
-          "id": "3fdbc9e697ec41fe8035abb09dd06ff6"
-        },
-        {
-          "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
-          "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
-        },
-        {
-          "href": "/timeline/#88ef9a7dfb6d450ba9412b28392d691e",
-          "id": "88ef9a7dfb6d450ba9412b28392d691e"
-        },
-        {
-          "href": "/timeline/#5ca4fe1d580b42d49e8c3ad3639f8f31",
-          "id": "5ca4fe1d580b42d49e8c3ad3639f8f31"
-        },
-        {
-          "href": "/timeline/#89379b64fe4c4b8d9c4b1679c63a9896",
-          "id": "89379b64fe4c4b8d9c4b1679c63a9896"
-        },
-        {
-          "href": "/timeline/#00147e5eea504288a6ae450dc0862f87",
-          "id": "00147e5eea504288a6ae450dc0862f87"
-        },
-        {
-          "href": "/timeline/#2814cac1f9e34194842376988be756fe",
-          "id": "2814cac1f9e34194842376988be756fe"
-        },
-        {
-          "href": "/timeline/#351a14e0a73e4eb5a280505dfa409aad",
-          "id": "351a14e0a73e4eb5a280505dfa409aad"
-        },
-        {
           "href": "/timeline/#5e9c082169db4a4bb3ea025f2f8ea409",
           "id": "5e9c082169db4a4bb3ea025f2f8ea409"
         }
       ],
       "kind": "answer",
       "question": "Which change took the most build attempts, and what stopped it?",
-      "text": "The change with the most build attempts was \"prepared-answers\", with 11 attempts. The next highest was flight-retro with 6. Of the 11 attempts, 10 succeeded and one (run f2d8d0bd982e4686a80feadfeb84dbde) failed. No single event stopped the change. It was set back repeatedly:\n- Code review sent it back 5 times, in the runs with events 454f8bbb…, f9165221…, 900d9fe2…, eaf28055… and a45b9f16…. It passed 6 times.\n- The owner sent it back 5 times, at 97bdd443…, 4a28640f…, 2176b0e1…, 59c4062b… and 36292dc4….\n- The failed run (f2d8d0bd…) stopped at a send-back (bf025546…) and was then sent back by code review (f9165221…).\n- The review-rounds escalation (count 3, 9444cce7…) stopped the run (3fdbc9e6…). The owner answered \"allowed past review\" (18ca6fc0…) and then \"corrected tests\" (88ef9a7d…).\n- After the corrected tests, the checks failed twice (5ca4fe1d…, 00147e5e…), with a send-back stop (89379b64…) in between.\n- The final attempt (2814cac1…) passed code review (351a14e0…), and the owner accepted it (5e9c0821…)."
+      "text": "The change with the most build attempts was \"prepared-answers\" (delivery 61fc81b1f0da449fab63034e86c0bb8a), with 11 attempts. No other change came close: the next highest, flight-retro, had 6.\n\nNothing single stopped it. It was set back repeatedly before it was finally accepted:\n- Code review sent it back 5 times, in runs 1, 5, 6, 7 and 8 (events 454f8bbba9a84c26aedcf61d97cd8cf7, f916522166e54e5a9e2105ad762b4449, 900d9fe2cc034b95a5015c59c51cc796, eaf2805500a2487887874486b91813eb, a45b9f16173e44f8bf4ec42908f86b48).\n- The owner sent it back 5 times, after runs 2, 3, 4, 9 and 10 (97bdd443c73940e48cf307dd4bbf73ea, 4a28640fe38e49d0a6827e852dabd546, 2176b0e1bf0f4288a95c3b197bd9b70a, 59c4062b59df44b7b03b67e87b915762, 36292dc4328b4f5abd92666dddd822d2). In each of those runs the code review had passed.\n- Run 5 (f2d8d0bd982e4686a80feadfeb84dbde) is the only attempt recorded as failed. It stopped for a send-back (bf025546db514d088eeab3f492cb0bb0) and was then sent back by code review.\n- Run 7 ended in a review-rounds escalation (count 3, 9444cce75f994ed9bbdc61a6a876b777). The owner allowed it past review (18ca6fc0e7f540d9abe4262eeb8cc61e) and then corrected the tests (88ef9a7dfb6d450ba9412b28392d691e). Checks then failed twice (5ca4fe1d580b42d49e8c3ad3639f8f31, 00147e5eea504288a6ae450dc0862f87).\n- The 11th run passed code review, and the owner accepted it (5e9c082169db4a4bb3ea025f2f8ea409)."
     },
     {
       "cites": [
@@ -120,19 +104,11 @@
         {
           "href": "/timeline/#6a3b31d582bc4b7eb3604ba3d5eb3b67",
           "id": "6a3b31d582bc4b7eb3604ba3d5eb3b67"
-        },
-        {
-          "href": "/timeline/#d6884a8876404c68bc7d077fd6efe35f",
-          "id": "d6884a8876404c68bc7d077fd6efe35f"
-        },
-        {
-          "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
-          "id": "ea18f7e7b1be4146a5931ca3b5340137"
         }
       ],
       "kind": "answer",
       "question": "Which change waited longest on the owner, and at which step?",
-      "text": "The change that waited longest on the owner was retro-private-detail. It waited 27 h 50 min (1,670 minutes) at the `run` step, meaning the run command had stopped and the owner then answered \"accepted\". The next longest waits were flight-propose, at 27 h 12 min at the `run` step before the owner sent it back, and curated-export, at 23 h 40 min at `run` before the owner accepted it."
+      "text": "The change that waited longest on the owner was retro-private-detail. It waited 27 h 50 min (1670 minutes) at the `run` step. The run stopped, and the owner then accepted the change. The next longest wait was flight-propose, at 27 h 12 min, also at the `run` step. It ended when the owner sent the change back."
     },
     {
       "cites": [
@@ -215,7 +191,7 @@
       ],
       "kind": "answer",
       "question": "How often did code review send a change back, and which changes?",
-      "text": "Code review sent a change back in 18 rounds. 15 other rounds passed, so 33 rounds in all across 7 deliveries. Owner send-backs (10) are a separate thing and are not counted here. Six of the seven changes were sent back at least once, and one was never sent back.\n\n- prepared-answers: 5 sent back (6 passed). Ids: 454f8bbba9a84c26aedcf61d97cd8cf7, f916522166e54e5a9e2105ad762b4449, 900d9fe2cc034b95a5015c59c51cc796, eaf2805500a2487887874486b91813eb, a45b9f16173e44f8bf4ec42908f86b48.\n- flight-ask: 3 sent back (1 passed). Ids: 4ca8dbe9e7bb4153baed3a5bd7a981eb, 9b9024233c2c47cabc0041c9f7bebdfa, 017fe1b0715a4d51b7b7843c75f0f33f.\n- flight-retro: 3 sent back (3 passed). Ids: b4707ad2ab0642a2b865680b3766a130, d4752d350f88433c8f89e7c238ac7604, 9861b660e3394d0595039b19a7183983.\n- front-door: 3 sent back (1 passed). Ids: 6c751292030b4d9baf789d64e1122644, 63116326eb004b998a02eebc78d019aa, 93d29171ba314df89ad522d619ccec0e.\n- flight-propose: 2 sent back (2 passed). Ids: 439fd939be144414847688f3016ae32e, fbdf3c751ccd4d97bdfab58f273f528a.\n- curated-export: 2 sent back (1 passed). Ids: e3424491598946858341446c2833c307, e1e326aaf5834ce8b36f91a3ea22f7b5.\n- retro-private-detail: 0 sent back (its single review passed)."
+      "text": "Code review sent a change back in 18 rounds and passed it in 15 rounds, across 7 deliveries. Six of the 7 changes were sent back at least once. Only retro-private-detail was never sent back; it passed on its one round.\n\n- prepared-answers: 5 sent back (454f8bbba9a84c26aedcf61d97cd8cf7, f916522166e54e5a9e2105ad762b4449, 900d9fe2cc034b95a5015c59c51cc796, eaf2805500a2487887874486b91813eb, a45b9f16173e44f8bf4ec42908f86b48). 6 rounds passed.\n- flight-ask: 3 sent back (4ca8dbe9e7bb4153baed3a5bd7a981eb, 9b9024233c2c47cabc0041c9f7bebdfa, 017fe1b0715a4d51b7b7843c75f0f33f). 1 round passed.\n- flight-retro: 3 sent back (b4707ad2ab0642a2b865680b3766a130, d4752d350f88433c8f89e7c238ac7604, 9861b660e3394d0595039b19a7183983). 3 rounds passed.\n- front-door: 3 sent back (6c751292030b4d9baf789d64e1122644, 63116326eb004b998a02eebc78d019aa, 93d29171ba314df89ad522d619ccec0e). 1 round passed.\n- flight-propose: 2 sent back (439fd939be144414847688f3016ae32e, fbdf3c751ccd4d97bdfab58f273f528a). 2 rounds passed.\n- curated-export: 2 sent back (e3424491598946858341446c2833c307, e1e326aaf5834ce8b36f91a3ea22f7b5). 1 round passed.\n- retro-private-detail: 0 sent back, 1 round passed.\n\nThese counts cover code review only. The owner's separate send-backs are not included."
     },
     {
       "cites": [
@@ -256,21 +232,21 @@
           "id": "b8f527d4d6ad482f8aa287596ab874e3"
         },
         {
+          "href": "/timeline/#f563f9f094de44aeb4353c1b8aa3b90b",
+          "id": "f563f9f094de44aeb4353c1b8aa3b90b"
+        },
+        {
           "href": "/timeline/#88ef9a7dfb6d450ba9412b28392d691e",
           "id": "88ef9a7dfb6d450ba9412b28392d691e"
         },
         {
-          "href": "/timeline/#5ca4fe1d580b42d49e8c3ad3639f8f31",
-          "id": "5ca4fe1d580b42d49e8c3ad3639f8f31"
-        },
-        {
-          "href": "/timeline/#00147e5eea504288a6ae450dc0862f87",
-          "id": "00147e5eea504288a6ae450dc0862f87"
+          "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
+          "id": "0fef90fb097e49cf8952e202be6cbac2"
         }
       ],
       "kind": "answer",
       "question": "What did the factory escalate for, and how did the owner answer?",
-      "text": "The log shows 4 escalations, across 3 of the 7 deliveries. The other 4 deliveries had none.\n\n- **flight-ask: review rounds (count 3).** The code review ran out of rounds. The owner answered \"allowed past review\". Escalation b553b5e12c9a441d9321fd848fffcf4e, answer 93afe46694e74c95b20c0d028150ec62. The owner waited 2 h 49 min to answer.\n- **prepared-answers: review rounds (count 3).** The code review ran out of rounds again. The owner answered \"allowed past review\". Escalation 9444cce75f994ed9bbdc61a6a876b777, answer 18ca6fc0e7f540d9abe4262eeb8cc61e. The wait was 1 h 36 min.\n- **front-door: rules (count 3).** This was a rule stop. The owner answered \"allowed\". Escalation 502034be8b794d9a8abb6a7e5b94a3cf, answer 9b972ead2772486a863b4e0d43e30ce2. The wait was 53 min.\n- **front-door: frozen tests (count 2).** The frozen acceptance tests looked wrong. The owner answered \"allowed past review\". Escalation 51ffe626bad74acaa3202604b547dd6f, answer b71c0b5b36184606a08dc7af45930f3e. The wait was 47 min.\n\nSo the owner let all 4 escalations through and sent none back. Three were \"allowed past review\" and one was a plain \"allowed\". After the review-rounds escalation, flight-ask was sent back by the owner. It was accepted after a later build passed review. prepared-answers had the owner correct the tests after its escalation. Its checks then failed twice."
+      "text": "The log records 4 escalations, across 3 of the 7 deliveries. The owner let every one through; none were sent back.\n\n- **flight-ask: review rounds (count 3).** The code review ran out of rounds. The owner answered \"allowed past review\" (the stop waited 2 h 49 min). The owner later sent the change back, and it was accepted after a further build and a passing review.\n- **prepared-answers: review rounds (count 3).** The owner answered \"allowed past review\" (1 h 36 min wait). The owner then recorded \"corrected tests\", and the checks failed twice afterwards.\n- **front-door: rules (count 3).** This was a rule stop. The owner answered \"allowed\" (53 min wait).\n- **front-door: frozen tests (count 2).** The owner answered \"allowed past review\" (47 min wait), and then accepted the change.\n\nBy kind, that is two review-rounds escalations, one rules and one frozen tests. The log records no build-attempts escalations."
     },
     {
       "cites": [
@@ -295,22 +271,6 @@
           "id": "2c0018865a144cb3b479dbd1a6489b94"
         },
         {
-          "href": "/timeline/#8c461ce65c9347feadd08f25c40da53a",
-          "id": "8c461ce65c9347feadd08f25c40da53a"
-        },
-        {
-          "href": "/timeline/#d054584b0fe24ab39cb3fc9dac1b5aa7",
-          "id": "d054584b0fe24ab39cb3fc9dac1b5aa7"
-        },
-        {
-          "href": "/timeline/#363e4286772a4247b703e03fa98b0f84",
-          "id": "363e4286772a4247b703e03fa98b0f84"
-        },
-        {
-          "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
-          "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
-        },
-        {
           "href": "/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c",
           "id": "ec0bc2dcdc5d4b8cb879952029d0745c"
         },
@@ -323,14 +283,6 @@
           "id": "f26ce564b8514b8b87f860dd2cfb2fe3"
         },
         {
-          "href": "/timeline/#ef7a12f9d729459a9ac3319ac25779b0",
-          "id": "d2f733617a3b448cbd994a935cc2afbd"
-        },
-        {
-          "href": "/timeline/#abc92f1269e94cf19832d7c4b495e43c",
-          "id": "2d8870ce6c8c4f2183d2dfb636c54c80"
-        },
-        {
           "href": "/timeline/#53e1958818f34c6488293719fc42458f",
           "id": "5d54f7f25afb4750b63d0aeb319baccd"
         },
@@ -339,13 +291,25 @@
           "id": "6447a51263a44c3eb7fccab9538f2e6e"
         },
         {
+          "href": "/timeline/#ef7a12f9d729459a9ac3319ac25779b0",
+          "id": "d2f733617a3b448cbd994a935cc2afbd"
+        },
+        {
+          "href": "/timeline/#abc92f1269e94cf19832d7c4b495e43c",
+          "id": "2d8870ce6c8c4f2183d2dfb636c54c80"
+        },
+        {
+          "href": "/timeline/#33c24315ab574f539f0e6df96da44212",
+          "id": "40605f8598514d228795048c1b1a861b"
+        },
+        {
           "href": "/timeline/#9da8bb74ad7e44669c3ff1061e896b90",
           "id": "61fc81b1f0da449fab63034e86c0bb8a"
         }
       ],
       "kind": "answer",
       "question": "Which friction notes repeat across changes?",
-      "text": "Two kinds of friction note clearly repeat across changes. The log does not link notes to deliveries, so I matched each note to a change by the change it names or by timing, and some matches are my inference.\n\n1. **Merged changes leaving their issues open** (front-door and retro-private-detail).\n   - The front-door note says its spec closes #4 and came from #15, but orc's merge left both open, because nothing carries a change's issues into the PR as \"Closes #n\" (6ca17749…).\n   - The retro-private-detail note says \"Again\": PR #22 says it closes #13, but #13 is still open, \"as #15 and #4 were after front-door\" (f8eba9ff…).\n\n2. **An agent harness hitting a usage limit and blocking the run** (flight-ask and flight-retro).\n   - In flight-ask, the test agent hit a usage limit. The rerun that orc suggested then stopped on half-written, uncommitted files, and no orc command clears them (788ff2b7…).\n   - In flight-retro, spec-review failed with a misleading error. The real cause was Codex's usage limit, and with no fallback harness every review step was blocked (e2e0bd75…).\n   - In flight-retro, the same limit meant `spec-approve --despite-review` could not be used, because it demands a fresh spec-review that cannot run (2c001886…).\n\nA looser pattern is that the owner had no orc path to act on a decision. This touched three changes:\n- In flight-retro, there was no way to approve the spec anyway (2c001886…).\n- A hand-merged `.npmrc` fix blocked every release because orc has no command to build it. This note comes just after front-door's events (8c461ce6…).\n- In prepared-answers, `send-back` was refused after `tests-fix`, so the owner's instructions could not go with the corrected tests (d054584b…).\n\nA second loose pattern is the review blocking on something the build could not fix. In flight-ask, the `.npmrc` file could not be written by the engineering agent, so the review blocked for 3 rounds (363e4286…). In front-door, the code review blocked on the strength of the frozen tests for a two-sentence README change (18bac6c7…).\n\nSome notes that look similar repeat within one change only, so they don't count. The design agent being unable to delete files appears twice, both times in flight-propose (ec0bc2dc…, cecd157a…). The design agent citing owner-only docs in a project spec has a single note, in prepared-answers (f26ce564…). That note says the owner has asked for the reasons in the spec's own words \"in several changes now\", but the log has no other note about it."
+      "text": "Two themes clearly repeat across changes. A third is a looser pattern. I matched notes to changes by their timestamps, because notes carry no delivery id.\n\n1. **Merged changes leave their issues open (front-door and retro-private-detail).** The front-door note says the spec closes #4 and came from #15, but orc's merge left both open. The note says nothing carries a change's issues into the PR as \"Closes #n\". The later retro-private-detail note says \"Again\": PR #22 says it closes #13, but #13 is still open, \"as #15 and #4 were after front-door\".\n   Cites: 6ca17749e6a54785a1df2afca6b84e60, f8eba9ff268a4b969f0f7e325a8ca63e, deliveries 5d54f7f25afb4750b63d0aeb319baccd and 6447a51263a44c3eb7fccab9538f2e6e.\n\n2. **An agent's usage limit stops the run and orc gives no way forward (flight-ask and flight-retro).**\n   - On flight-ask, the test agent hit a usage limit. Orc said to rerun, but the rerun stopped on the half-written files the agent left behind, and no orc command clears them.\n   - On flight-retro, spec-review failed with a misleading message. The real cause was Codex's usage limit. A second note says `spec-approve --despite-review` was then refused, so the owner had no path to approve anyway.\n   Cites: 788ff2b71b1e434381f668a79f02c6e4, e2e0bd759c5d42f894dbb14f25390742, 2c0018865a144cb3b479dbd1a6489b94, deliveries d2f733617a3b448cbd994a935cc2afbd and 2d8870ce6c8c4f2183d2dfb636c54c80.\n\n3. **Design-agent limits (looser pattern).**\n   - Two flight-propose notes say the design agent cannot delete files. That left superseded ADRs 0005, 0006 and 0007 in one unmerged change. Both notes are about the same change.\n   - A prepared-answers note says the design agent again cited the owner's factory docs, which the project cannot see. It says the owner has had to ask for the reasons in the spec's own words \"in several changes now\". This is the only note on it, so I cannot name the other changes.\n   Cites: ec0bc2dcdc5d4b8cb879952029d0745c, cecd157a8dd54ae3b5b94e7ba2d4d4e1, f26ce564b8514b8b87f860dd2cfb2fe3, deliveries 40605f8598514d228795048c1b1a861b and 61fc81b1f0da449fab63034e86c0bb8a.\n\nThe other notes each describe a one-off problem."
     }
   ],
   "dataSet": {
@@ -356,7 +320,7 @@
   "model": "claude-sonnet-5-5",
   "prompts": {
     "ask": "53c33e334d04a6439bcaf3fd950fdba933cd82211d2d3714bea2abcfc53a40e1",
-    "retro": "c8ad48570403dd262e7093011560e078803487f2a8f579ea099c5f5bc2f067d5"
+    "retro": "2210c4b5febcf9da6f444a017c0ca061ad47184fb117d93de0b2a84a2ca5b732"
   },
   "retro": {
     "causes": [
@@ -392,59 +356,39 @@
             "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
           },
           {
-            "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
-            "id": "9444cce75f994ed9bbdc61a6a876b777"
-          },
-          {
-            "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
-            "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
+            "href": "/timeline/#f916522166e54e5a9e2105ad762b4449",
+            "id": "f916522166e54e5a9e2105ad762b4449"
           }
         ],
-        "events": 9,
-        "text": "Code review asked for changes in several rounds before it passed, in four of the five changes. Each round meant another engineering run, checks and review. The review ran out of rounds in prepared-answers, where the owner let findings through."
+        "events": 8,
+        "text": "The code review sent builds back for another engineering run in several changes, so they went through extra build rounds before a pass. Only retro-private-detail passed review on its first run."
       },
       {
         "changes": 4,
         "cites": [
           {
-            "href": "/timeline/#a35c012faf6443788cf61a56fe0b96dd",
-            "id": "a35c012faf6443788cf61a56fe0b96dd"
+            "href": "/timeline/#07052f27f91b48589e2fd36f7c80780e",
+            "id": "07052f27f91b48589e2fd36f7c80780e"
           },
           {
-            "href": "/timeline/#1442299eb34644de8715d5f31756906d",
-            "id": "1442299eb34644de8715d5f31756906d"
+            "href": "/timeline/#75267191a1bb4b099e35b3ab04d058ef",
+            "id": "75267191a1bb4b099e35b3ab04d058ef"
           },
           {
-            "href": "/timeline/#27ee8104b5a5461993dec6a2b9e33276",
-            "id": "27ee8104b5a5461993dec6a2b9e33276"
+            "href": "/timeline/#d6884a8876404c68bc7d077fd6efe35f",
+            "id": "d6884a8876404c68bc7d077fd6efe35f"
           },
           {
-            "href": "/timeline/#16227df2fb2a46209987dd1fa3ab87a7",
-            "id": "16227df2fb2a46209987dd1fa3ab87a7"
+            "href": "/timeline/#46bdc93a4ff54d5c8b7b11c26fbb686c",
+            "id": "46bdc93a4ff54d5c8b7b11c26fbb686c"
           },
           {
-            "href": "/timeline/#4e7a660424de42fdaea82e9bbcad5b68",
-            "id": "4e7a660424de42fdaea82e9bbcad5b68"
-          },
-          {
-            "href": "/timeline/#52978561e0074a05be5b5d61032faddc",
-            "id": "52978561e0074a05be5b5d61032faddc"
-          },
-          {
-            "href": "/timeline/#ce7a2457b02f49698576111c76fac72e",
-            "id": "ce7a2457b02f49698576111c76fac72e"
-          },
-          {
-            "href": "/timeline/#cecd157a8dd54ae3b5b94e7ba2d4d4e1",
-            "id": "cecd157a8dd54ae3b5b94e7ba2d4d4e1"
-          },
-          {
-            "href": "/timeline/#f26ce564b8514b8b87f860dd2cfb2fe3",
-            "id": "f26ce564b8514b8b87f860dd2cfb2fe3"
+            "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
+            "id": "0fef90fb097e49cf8952e202be6cbac2"
           }
         ],
-        "events": 9,
-        "text": "Spec review asked for changes in four of the five changes, and the owner approved flight-propose and front-door despite the open findings. flight-propose needed several design revisions, and the owner's notes say the design agent could not delete files and kept citing docs the project cannot see."
+        "events": 5,
+        "text": "The longest waits on the owner came after the build reached the preview: about 27 h, 15 h, 23 h and 27 h in four changes."
       },
       {
         "changes": 3,
@@ -460,10 +404,6 @@
           {
             "href": "/timeline/#97bdd443c73940e48cf307dd4bbf73ea",
             "id": "97bdd443c73940e48cf307dd4bbf73ea"
-          },
-          {
-            "href": "/timeline/#4a28640fe38e49d0a6827e852dabd546",
-            "id": "4a28640fe38e49d0a6827e852dabd546"
           },
           {
             "href": "/timeline/#2176b0e1bf0f4288a95c3b197bd9b70a",
@@ -482,8 +422,8 @@
             "id": "896b79bfb342494bb6048789cc2b7836"
           }
         ],
-        "events": 8,
-        "text": "The owner sent changes back after the preview in three changes. prepared-answers was sent back four times and each send-back cost a further build and review cycle. The owner wrote that it took five previews because only the owner could run the live model."
+        "events": 7,
+        "text": "The owner sent changes back from the preview even after code review had passed, so review did not catch what the preview showed. In prepared-answers the owner's note says only the owner could run the live model, which led to repeated send-backs."
       },
       {
         "changes": 2,
@@ -493,24 +433,24 @@
             "id": "51ffe626bad74acaa3202604b547dd6f"
           },
           {
+            "href": "/timeline/#b71c0b5b36184606a08dc7af45930f3e",
+            "id": "b71c0b5b36184606a08dc7af45930f3e"
+          },
+          {
+            "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
+            "id": "9444cce75f994ed9bbdc61a6a876b777"
+          },
+          {
+            "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
+            "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
+          },
+          {
             "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
             "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
-          },
-          {
-            "href": "/timeline/#88ef9a7dfb6d450ba9412b28392d691e",
-            "id": "88ef9a7dfb6d450ba9412b28392d691e"
-          },
-          {
-            "href": "/timeline/#89379b64fe4c4b8d9c4b1679c63a9896",
-            "id": "89379b64fe4c4b8d9c4b1679c63a9896"
-          },
-          {
-            "href": "/timeline/#d054584b0fe24ab39cb3fc9dac1b5aa7",
-            "id": "d054584b0fe24ab39cb3fc9dac1b5aa7"
           }
         ],
         "events": 5,
-        "text": "Frozen acceptance tests caused stops and rework in front-door and prepared-answers. In front-door the run stopped on frozen tests after review findings about the tests' strength, and the owner noted the change itself held no fault. In prepared-answers the owner corrected the tests, and send-back was then refused, so the owner's other instructions had to wait."
+        "text": "Review loops ended in escalations that the owner let through past review: frozen tests in front-door and review rounds in prepared-answers. The owner's note on front-door says the blocking findings were about the frozen tests' strength, not a fault in the change."
       },
       {
         "changes": 2,
@@ -524,16 +464,16 @@
             "id": "f8eba9ff268a4b969f0f7e325a8ca63e"
           },
           {
-            "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
-            "id": "0fef90fb097e49cf8952e202be6cbac2"
+            "href": "/timeline/#53e1958818f34c6488293719fc42458f",
+            "id": "5d54f7f25afb4750b63d0aeb319baccd"
           },
           {
-            "href": "/timeline/#45e4fe6810b646499283077901a8d48c",
-            "id": "45e4fe6810b646499283077901a8d48c"
+            "href": "/timeline/#5a13d900360a45dabca0ecc762da896a",
+            "id": "6447a51263a44c3eb7fccab9538f2e6e"
           }
         ],
-        "events": 4,
-        "text": "Merged changes left the issues their specs say they close still open, in front-door and retro-private-detail. The owner's notes say nothing carries a change's issues into the PR as a close reference."
+        "events": 2,
+        "text": "The merge left the issues each spec said it closed still open, so the owner had to notice and close them by hand. Nothing carries a change's issues into the PR as a close reference."
       }
     ],
     "changes": [
@@ -610,7 +550,7 @@
             "waitedMinutes": 94
           },
           {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "6a3b31d582bc4b7eb3604ba3d5eb3b67",
             "stop": {
               "command": "run",
@@ -621,30 +561,8 @@
             "waitedMinutes": 1632
           },
           {
-            "answer": "problems",
-            "answerId": "6dab940895bb413189ee35d4eb8987ec",
-            "stop": {
-              "command": "run",
-              "id": "07052f27f91b48589e2fd36f7c80780e",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1632
-          },
-          {
-            "answer": "accepted",
+            "answer": "accepted (works)",
             "answerId": "c15c5346cbb340819f112fef9fbc04dd",
-            "stop": {
-              "command": "send-back",
-              "id": "bd7a5f8d446a40e4aadb5a0ea80df693",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 784
-          },
-          {
-            "answer": "works",
-            "answerId": "a889d0f102634c5bb0922fa809e0e333",
             "stop": {
               "command": "send-back",
               "id": "bd7a5f8d446a40e4aadb5a0ea80df693",
@@ -722,19 +640,8 @@
             "waitedMinutes": 53
           },
           {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "42091fe0df3e42c9b7d0f45ab2f114b5",
-            "stop": {
-              "command": "allow",
-              "id": "65162e41fc4440faa8889e348c2e9210",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 12
-          },
-          {
-            "answer": "problems",
-            "answerId": "cca5c14ffae74ac194d2aaba51e5188f",
             "stop": {
               "command": "allow",
               "id": "65162e41fc4440faa8889e348c2e9210",
@@ -755,19 +662,8 @@
             "waitedMinutes": 47
           },
           {
-            "answer": "accepted",
+            "answer": "accepted (works)",
             "answerId": "0fef90fb097e49cf8952e202be6cbac2",
-            "stop": {
-              "command": "allow",
-              "id": "75267191a1bb4b099e35b3ab04d058ef",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 934
-          },
-          {
-            "answer": "works",
-            "answerId": "00e8db01fcf743d6a6464c8ed2d26037",
             "stop": {
               "command": "allow",
               "id": "75267191a1bb4b099e35b3ab04d058ef",
@@ -818,19 +714,8 @@
             "waitedMinutes": 14
           },
           {
-            "answer": "accepted",
+            "answer": "accepted (works)",
             "answerId": "ea18f7e7b1be4146a5931ca3b5340137",
-            "stop": {
-              "command": "run",
-              "id": "d6884a8876404c68bc7d077fd6efe35f",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1420
-          },
-          {
-            "answer": "works",
-            "answerId": "79d56703209542c7b13265363a5a0a87",
             "stop": {
               "command": "run",
               "id": "d6884a8876404c68bc7d077fd6efe35f",
@@ -887,19 +772,8 @@
             "waitedMinutes": 1
           },
           {
-            "answer": "accepted",
+            "answer": "accepted (works)",
             "answerId": "45e4fe6810b646499283077901a8d48c",
-            "stop": {
-              "command": "run",
-              "id": "46bdc93a4ff54d5c8b7b11c26fbb686c",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1670
-          },
-          {
-            "answer": "works",
-            "answerId": "10cf9d27644044329f0db1447d041be0",
             "stop": {
               "command": "run",
               "id": "46bdc93a4ff54d5c8b7b11c26fbb686c",
@@ -982,7 +856,7 @@
             "waitedMinutes": 16
           },
           {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "97bdd443c73940e48cf307dd4bbf73ea",
             "stop": {
               "command": "run",
@@ -993,18 +867,7 @@
             "waitedMinutes": 8
           },
           {
-            "answer": "problems",
-            "answerId": "c9b46a0f853c4c01bc2ab8fd230e7268",
-            "stop": {
-              "command": "run",
-              "id": "e7e05a9d39cc487c98c6c5f3b1954b36",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 8
-          },
-          {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "4a28640fe38e49d0a6827e852dabd546",
             "stop": {
               "command": "send-back",
@@ -1015,30 +878,8 @@
             "waitedMinutes": 32
           },
           {
-            "answer": "problems",
-            "answerId": "1beb65bd75ef4ca8bdba52d24afb95a7",
-            "stop": {
-              "command": "send-back",
-              "id": "e1163086ad8944acb2a5d3d103fd320a",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 32
-          },
-          {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "2176b0e1bf0f4288a95c3b197bd9b70a",
-            "stop": {
-              "command": "send-back",
-              "id": "0c1bde84f25a4694b9fdb8c79e31bb94",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 9
-          },
-          {
-            "answer": "problems",
-            "answerId": "930834d4cddc453e882ace5e6d0ebb26",
             "stop": {
               "command": "send-back",
               "id": "0c1bde84f25a4694b9fdb8c79e31bb94",
@@ -1070,7 +911,7 @@
             "waitedMinutes": 15
           },
           {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "59c4062b59df44b7b03b67e87b915762",
             "stop": {
               "command": "run",
@@ -1081,18 +922,7 @@
             "waitedMinutes": 0
           },
           {
-            "answer": "problems",
-            "answerId": "d69442dfecd34abb8b8e31aac69591b7",
-            "stop": {
-              "command": "run",
-              "id": "b2bddef170594fc6a5e243d651c80bcc",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 0
-          },
-          {
-            "answer": "sent back",
+            "answer": "sent back (problems)",
             "answerId": "36292dc4328b4f5abd92666dddd822d2",
             "stop": {
               "command": "send-back",
@@ -1103,30 +933,8 @@
             "waitedMinutes": 189
           },
           {
-            "answer": "problems",
-            "answerId": "1469e2aac23147c397317e7324691da5",
-            "stop": {
-              "command": "send-back",
-              "id": "770be33265f14aaf8fa73b0e32ea93e2",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 189
-          },
-          {
-            "answer": "accepted",
+            "answer": "accepted (works)",
             "answerId": "5e9c082169db4a4bb3ea025f2f8ea409",
-            "stop": {
-              "command": "send-back",
-              "id": "2b349c94d6774591aa6c8bfe21323782",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 193
-          },
-          {
-            "answer": "works",
-            "answerId": "cbe9f2124ebb48e88676d446c2ad4429",
             "stop": {
               "command": "send-back",
               "id": "2b349c94d6774591aa6c8bfe21323782",
@@ -1146,56 +954,65 @@
       {
         "cites": [
           {
-            "href": "/timeline/#c15c5346cbb340819f112fef9fbc04dd",
-            "id": "c15c5346cbb340819f112fef9fbc04dd"
+            "href": "/timeline/#a889d0f102634c5bb0922fa809e0e333",
+            "id": "a889d0f102634c5bb0922fa809e0e333"
           },
           {
-            "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
-            "id": "0fef90fb097e49cf8952e202be6cbac2"
+            "href": "/timeline/#00e8db01fcf743d6a6464c8ed2d26037",
+            "id": "00e8db01fcf743d6a6464c8ed2d26037"
           },
           {
-            "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
-            "id": "ea18f7e7b1be4146a5931ca3b5340137"
+            "href": "/timeline/#79d56703209542c7b13265363a5a0a87",
+            "id": "79d56703209542c7b13265363a5a0a87"
           },
           {
-            "href": "/timeline/#45e4fe6810b646499283077901a8d48c",
-            "id": "45e4fe6810b646499283077901a8d48c"
+            "href": "/timeline/#10cf9d27644044329f0db1447d041be0",
+            "id": "10cf9d27644044329f0db1447d041be0"
           },
           {
-            "href": "/timeline/#5e9c082169db4a4bb3ea025f2f8ea409",
-            "id": "5e9c082169db4a4bb3ea025f2f8ea409"
+            "href": "/timeline/#cbe9f2124ebb48e88676d446c2ad4429",
+            "id": "cbe9f2124ebb48e88676d446c2ad4429"
           }
         ],
-        "text": "All five changes were accepted and the owner judged each as working. curated-export and retro-private-detail were accepted without being sent back."
+        "text": "Every change ended with the owner accepting it and judging it as working."
       },
       {
         "cites": [
           {
-            "href": "/timeline/#4162dd4c30f6431986cadae9fd3b4358",
-            "id": "4162dd4c30f6431986cadae9fd3b4358"
-          },
-          {
-            "href": "/timeline/#5a8916db7e49401eb7531e7c8684c555",
-            "id": "5a8916db7e49401eb7531e7c8684c555"
-          },
-          {
-            "href": "/timeline/#b1eebaabb49745c0ba07f93d68323b46",
-            "id": "b1eebaabb49745c0ba07f93d68323b46"
+            "href": "/timeline/#6cadacb80e2243e4bb05dd0d743a72c0",
+            "id": "6cadacb80e2243e4bb05dd0d743a72c0"
           },
           {
             "href": "/timeline/#c8bf8a4993cc49a299f09fc2d9962772",
             "id": "c8bf8a4993cc49a299f09fc2d9962772"
           },
           {
-            "href": "/timeline/#6cadacb80e2243e4bb05dd0d743a72c0",
-            "id": "6cadacb80e2243e4bb05dd0d743a72c0"
-          },
-          {
-            "href": "/timeline/#360945f7fb2d4d4a9f3d59c586bab3e7",
-            "id": "360945f7fb2d4d4a9f3d59c586bab3e7"
+            "href": "/timeline/#45e4fe6810b646499283077901a8d48c",
+            "id": "45e4fe6810b646499283077901a8d48c"
           }
         ],
-        "text": "Every change ended with a passing code review of the final build, and checks passed on each build that went to review. retro-private-detail passed spec review and code review on the first try."
+        "text": "retro-private-detail went through with one build attempt, a spec review pass and a code review pass, and was accepted without being sent back."
+      },
+      {
+        "cites": [
+          {
+            "href": "/timeline/#e3424491598946858341446c2833c307",
+            "id": "e3424491598946858341446c2833c307"
+          },
+          {
+            "href": "/timeline/#e1e326aaf5834ce8b36f91a3ea22f7b5",
+            "id": "e1e326aaf5834ce8b36f91a3ea22f7b5"
+          },
+          {
+            "href": "/timeline/#b1eebaabb49745c0ba07f93d68323b46",
+            "id": "b1eebaabb49745c0ba07f93d68323b46"
+          },
+          {
+            "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
+            "id": "ea18f7e7b1be4146a5931ca3b5340137"
+          }
+        ],
+        "text": "curated-export was accepted without the owner sending it back. Code review sent it back twice and then passed it."
       }
     ]
   }
