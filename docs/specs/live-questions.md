@@ -32,7 +32,7 @@ criteria:
     text: "Every HTML page in `dist/` except `live/index.html` loads nothing from another address, as AC30 checks; on `live/index.html` the one address on another origin is the `src` of one `<script>`, which starts with `https://challenges.cloudflare.com/turnstile/v0/api.js`; and no CSS in `dist/` loads anything from another address."
   - id: AC61
     kind: new
-    text: "`wrangler.json` binds `LEDGER` in `d1_databases` and in `previews.d1_databases` to the same `database_id`, which is the one Q1's answer gives, so production and every preview spend from one 1-dollar day."
+    text: "`wrangler.json` binds `LEDGER` in `d1_databases` and in `previews.d1_databases` to the same `database_id`, `3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99`, so production and every preview spend from one 1-dollar day."
   - id: AC62
     kind: new
     text: "Given the address of a server whose front page holds an `<h1>`, whose `GET /api/live/status` answers 200 JSON with a boolean `live`, and whose `POST /api/live/ask` and `POST /api/live/retro` with no `token` answer 403 `application/problem+json` with `type` `turnstile-failed`, `acceptance/smoke <address>` exits 0 and prints a line starting `PASS`; when either `POST` answers anything else, such as 200, or the status is not that JSON, it exits 1 and prints a line starting `FAIL` that names the route; no request it sends has a `token`."
@@ -43,7 +43,7 @@ questions:
   - id: Q1
     question: "Cloudflare's Worker Previews give each preview its own Durable Objects, so a ledger kept in a Durable Object, as the outline has it, cannot be shared: each preview would get a fresh 1-dollar day. Shall the ledger (spending and the hourly counts) go in one D1 database that production and every preview bind to, while the events stay in a Durable Object as the outline has them? If yes, create it (Owner setup, step 2) and give its id in your answer."
     recommendation: "Yes: D1 is shared by binding the same database id in production and in `previews`, which Cloudflare documents, costs nothing extra on Workers Paid, and the Worker creates its own tables, so the deploy still needs no database step; the alternative, a separate ledger Worker, needs a second deploy that the deploy workflow, run from `main`, cannot do before this change's first preview."
-    answer: null
+    answer: "Yes, the ledger goes in D1; the database id is 3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99. Also: add type checking for the Worker, with typescript and wrangler types accepted as new dev packages and a type check in make check; in Owner setup, say the concierge holds orc run until the owner says the setup is done, since orc has no stop before the first preview; and confirm that wrangler preview base-config sets the secrets once for all future previews, never per preview."
 ---
 
 # Live questions
@@ -57,21 +57,29 @@ The prepared answers on `/answers/` stay as they are and cost nothing; no test o
 
 ## Approach
 
-This follows the outline in Flight Recorder's `docs/specs/live-questions.md` (Later), with one departure that Q1 asks about: the ledger is in D1, not in a Durable Object, because a preview gets Durable Objects of its own.
-It follows `AGENT-APPS.md` (checked citations from the core, a spending cap in the app's own code before each call, a per-visitor limit, recorded replies in tests, a plain message on every failure), `TYPESCRIPT.md` sections 1, 5 and 6 where the site's toolchain allows, and `DEPLOY.md` section 8 (the owner's one-time setup is listed below).
+This follows the outline in Flight Recorder's `docs/specs/live-questions.md` (Later), with one departure, settled by Q1: the ledger is in D1, not in a Durable Object, because a preview gets Durable Objects of its own.
+It follows `AGENT-APPS.md` (checked citations from the core, a spending cap in the app's own code before each call, a per-visitor limit, recorded replies in tests, a plain message on every failure), `TYPESCRIPT.md` sections 1, 4, 5 and 6 for the Worker (with no linter or Vitest, below), and `DEPLOY.md` section 8 (the owner's one-time setup is listed below).
 ADR 0005 supersedes ADR 0004 (the page scripts and Turnstile's); ADR 0006 records the live part's runtime, provider, storage and cap.
 
 **Packages** (`package.json`, `package-lock.json`).
 `dependencies` gain `@flight/core` at `https://github.com/richardkdrew/flight-recorder/releases/download/v0.7.0/flight-core-0.7.0.tgz`, with `package-lock.json` holding its `resolved` URL and `integrity`, which `npm ci` checks; `@anthropic-ai/sdk` `1.12.0`, the version Flight Recorder's CLI pins, for its tool runner; and `zod` `4.6.7`, the core's own exact dependency, for parsing at the Worker's edges.
-`scripts/check_packages.py` allows exactly these with `astro` and `@astrojs/starlight` in `dependencies`, and `wrangler` in `devDependencies`, each at an exact version, and `@flight/core` only at a URL of the form above whose two versions match.
-No test or type package is added (see Assumptions).
+`devDependencies` gain `typescript`, at the exact version of its newest stable release when built, for the Worker's type check (Q1's answer).
+`scripts/check_packages.py` allows exactly these with `astro` and `@astrojs/starlight` in `dependencies`, and `wrangler` and `typescript` in `devDependencies`, each at an exact version, and `@flight/core` only at a URL of the form above whose two versions match.
+No linter or test package is added (see Assumptions).
+
+**Type checking** (Q1's answer; follows `TYPESCRIPT.md` sections 4, 6 and 11).
+The Worker's types come from `wrangler types`, Wrangler's own command, not a separate types package: it writes `src/worker/worker-configuration.d.ts` from `wrangler.json` (the bindings and the runtime's types for its compatibility date), which is committed.
+A new `src/worker/tsconfig.json` sets `TYPESCRIPT.md` section 4's settings for code a bundler builds (`module` `preserve`, `moduleResolution` `bundler`, the strictness and module-syntax settings in full, `skipLibCheck`, `resolveJsonModule`, `noEmit`, `types: []`), and includes `src/worker/` and the generated file, so `src/live/ledger.ts` is checked through the Worker's import of it.
+The root `tsconfig.json`, Astro's, gains `src/worker` in `exclude`, so the Workers runtime's globals do not mix with the pages' DOM.
+`make setup` also runs `npx --no-install wrangler types src/worker/worker-configuration.d.ts`; a new `make check-types` runs the same command and fails if `git diff --exit-code -- src/worker/worker-configuration.d.ts` shows a difference, then runs `npx --no-install tsc --noEmit -p src/worker`.
+`make check` runs it after `check-audit` and before `test`, so CI's `make check` job runs it with no change to `.github/`.
 
 **The Worker** (`src/worker/`, TypeScript, bundled by Wrangler).
 `wrangler.json` gains:
 
 - `main` `./dist/_worker/index.js`; `assets.run_worker_first` `["/api/*"]`, so only `/api/` reaches the Worker and every page is served as today, with `not_found_handling` `404-page` unchanged;
 - `durable_objects.bindings` `EVENTS` to class `EventLog`, with a `migrations` entry `{tag: "v1", new_sqlite_classes: ["EventLog"]}`;
-- `d1_databases` `LEDGER`, database name `flight-recorder-site-ledger`, with the id Q1's answer gives;
+- `d1_databases` `LEDGER`, database name `flight-recorder-site-ledger`, `database_id` `3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99` (Q1's answer);
 - `previews` with the same `durable_objects.bindings` and the same `d1_databases` entry (AC61): each preview gets its own `EventLog` objects, as Cloudflare does for every preview, and shares the one ledger, as you asked.
 
 `make build` (`Makefile`) runs `astro build`, then bundles `src/worker/index.ts` with Wrangler into `dist/_worker/` (`wrangler deploy src/worker/index.ts --dry-run --outdir dist/_worker`, through `npx --no-install`), with the core, its prompts, the SDK, zod and `data/events.jsonl` inside the bundle, and writes `dist/.assetsignore` listing `_worker`, so the bundle is never served.
@@ -160,16 +168,16 @@ The scripts call only `/api/live/*`, and show model text, ids and messages throu
 
 | Earlier criterion | What changes | Now |
 |---|---|---|
-| AC10 | the allowed packages: `dependencies` also allow `@anthropic-ai/sdk` and `zod` at exact versions and `@flight/core` at its release URL; its tests hold unchanged | this Approach |
+| AC10 | the allowed packages: `dependencies` also allow `@anthropic-ai/sdk` and `zod` at exact versions and `@flight/core` at its release URL, and `devDependencies` also allow `typescript` at an exact version; its test's example of a refused development package changes from `typescript` to `eslint`, and the rest of its tests hold unchanged | this Approach |
 | AC15 | the notice's first paragraph, which said no model runs on the site | AC59 |
 | AC30 | `/live/` may load Turnstile's script | AC60 |
 | AC33 | its test server also answers the live routes as production does | AC62 |
 
-The earlier acceptance files this changes are `acceptance/answers.test.mjs` (AC15's notice), `acceptance/design.test.mjs` (AC30's test, which becomes AC60's), `acceptance/smoke.test.mjs` (AC33's and AC34's servers gain the live routes) and `acceptance/smoke`.
+The earlier acceptance files this changes are `acceptance/packages.test.mjs` (AC10's refused example, `typescript`, becomes `eslint`), `acceptance/answers.test.mjs` (AC15's notice), `acceptance/design.test.mjs` (AC30's test, which becomes AC60's), `acceptance/smoke.test.mjs` (AC33's and AC34's servers gain the live routes) and `acceptance/smoke`.
 The new tests go in new files, with a new helper `acceptance/live.mjs`.
 
-**Other files the build changes that orc watches:** `package.json`, `package-lock.json`, `wrangler.json`, `Makefile`, `scripts/check_packages.py`, `tests/design_rules_test.py`, and `scripts/bootstrap-cloudflare`, whose comment gains the D1 permission (Owner setup, step 3).
-`AGENTS.md` is updated by the build: the packages, the script rule, the Worker's files, the rule that no test calls the model, and that the Worker's secrets are the owner's.
+**Other files the build changes that orc watches:** `package.json`, `package-lock.json`, `wrangler.json`, `Makefile`, `tsconfig.json`, `src/worker/tsconfig.json`, `src/worker/worker-configuration.d.ts`, `scripts/check_packages.py`, `tests/design_rules_test.py`, and `scripts/bootstrap-cloudflare`, whose comment gains the D1 permission (Owner setup, step 3).
+`AGENTS.md` is updated by the build: the packages, the Worker's type check and its generated types, the script rule, the Worker's files, the rule that no test calls the model, and that the Worker's secrets are the owner's.
 
 **Test seams.**
 
@@ -185,13 +193,14 @@ The new tests go in new files, with a new helper `acceptance/live.mjs`.
 
 ## Owner setup
 
-Do these once, before this change's first preview; orc stops before that preview until you say they are done.
-Steps 1 and 2 can be done now, since Q1's answer needs the database's id.
+Do these once, before this change's first preview; none is repeated for later previews.
+orc has no stop of its own before a preview, so the concierge holds `orc run` for this change until you say the setup is done.
+Step 2 is done: its id is in your answer to Q1.
 
 **Cloudflare** (https://dash.cloudflare.com, the account the site deploys to)
 
 1. Workers & Pages > Plans > Workers Paid, if the account is not on it yet (5 US dollars a month, accepted in part 1).
-2. Storage & databases > D1 > Create database. Name: `flight-recorder-site-ledger`; location: automatic. Copy its database ID into your answer to Q1.
+2. Storage & databases > D1 > Create database. Name: `flight-recorder-site-ledger`; location: automatic. (Done: `3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99`.)
 3. My Profile > API Tokens > the token the deploy uses (made from the "Edit Cloudflare Workers" template) > Edit > add Account · D1 · Edit > Continue > Update token. The token's value does not change, so `scripts/bootstrap-cloudflare` need not be run again.
 4. AI > AI Gateway > Create gateway. Name: `flight-recorder-site`. In its settings: Cache responses on, with a TTL of 1 day; Logs on; Authenticated Gateway on, then Create authentication token, and copy it (shown once).
 5. Turnstile > Add widget. Name: `flight-recorder-site`. Hostname: `richardkdrew.workers.dev`, which covers production's address and every preview's. Widget mode: Managed. Pre-clearance: No. Copy the Site Key and the Secret Key.
@@ -209,8 +218,11 @@ Steps 1 and 2 can be done now, since Q1's answer needs the database's id.
    - `npx --no-install wrangler secret put AI_GATEWAY_URL --name flight-recorder-site`: `https://gateway.ai.cloudflare.com/v1/<your account ID>/flight-recorder-site/anthropic`
    - `npx --no-install wrangler secret put TURNSTILE_SECRET_KEY --name flight-recorder-site` (step 5)
    - `npx --no-install wrangler secret put TURNSTILE_SITE_KEY --name flight-recorder-site` (step 5)
-9. Previews do not inherit production's secrets, so set the same five for every new preview: `npx --no-install wrangler preview base-config secret put <NAME> --worker-name flight-recorder-site`, for each name in step 8, with the same value.
-   A preview made before this step would lack them, which is why the first preview waits.
+9. Previews do not inherit production's secrets; instead each new preview receives the Worker's base secrets when it is created. Set them once, in the same checkout, where `wrangler.json` names the Worker: `npx --no-install wrangler preview base-config secret put <NAME>` for each of the five names in step 8, with the same value.
+   This is done once, never per preview: every preview made afterwards receives them.
+   A preview made before this step lacks them, which is why the first preview waits; a later change to a base secret reaches only previews made after it, and previews already running keep their values.
+   Add `--worker-name` (or any flag naming the Worker) only if `npx --no-install wrangler preview base-config secret put --help` lists it.
+   Overriding one preview's secret (`wrangler preview secret put <NAME> --name <preview>`) is not needed.
 
 ## Out of scope
 
@@ -222,15 +234,17 @@ Steps 1 and 2 can be done now, since Q1's answer needs the database's id.
 
 ## Assumptions
 
-- The ledger is in D1 rather than a Durable Object, pending Q1: Cloudflare's Worker Previews documentation (read 2026-12-14) says each preview gets its own Durable Object namespace and storage, which would give each preview its own dollar; the events stay in a Durable Object, where that isolation is what the outline wanted.
-- The same documentation says previews do not inherit production's secrets and gives `wrangler preview base-config secret put`; the flag naming the Worker (`--worker-name`, as `remove-preview.yml` uses for `preview delete`) is my reading, not checked. Part 1 assumed previews use production's secrets, which this corrects.
+- The ledger is in D1 rather than a Durable Object, as Q1's answer settles: Cloudflare's Worker Previews documentation (read 2026-12-14) says each preview gets its own Durable Object namespace and storage, which would give each preview its own dollar; the events stay in a Durable Object, where that isolation is what the outline wanted.
+- Previews' secrets (step 9), as the concierge checked against Cloudflare's Worker Previews configuration page: `wrangler preview base-config secret put <NAME>` sets a base secret once, each new preview receives the base secrets when it is created, and a change reaches only previews made after it. The page names no flag for the Worker, so the command runs in the checkout, where `wrangler.json` names it. Part 1 assumed previews use production's secrets, which this corrects.
+- Only the Worker is type-checked, as Q1's answer asks: the pages' scripts are bundled by Astro unchecked, and `astro check` would need `@astrojs/check`, a package not agreed. No ESLint or Vitest is added, departing from `TYPESCRIPT.md` section 11: neither was agreed, the pure modules are tested with Node's own runner as `src/timeline.ts` is, and the Worker's routes by the acceptance tests against `wrangler dev`.
+- `typescript`'s version is the newest stable on npm when built, pinned exactly; I could not check which that is, nor that `tsc` and Wrangler 4.162.0's generated types agree with it.
+- `wrangler types` with `main` at the built `./dist/_worker/index.js` may type `EVENTS` from a file that does not exist when `make check-types` runs; if so, the Worker's configuration module narrows that one binding to `DurableObjectNamespace<EventLog>` itself, without a cast, and the generated file stays as Wrangler writes it. Not checked against Wrangler 4.162.0, nor whether it types secrets, which the configuration module parses with zod either way.
 - I could not check against the pinned Wrangler 4.162.0: `assets.run_worker_first` as a list of patterns, `dist/.assetsignore`, `wrangler dev --var` and `--persist-to`, and `wrangler deploy <script> --dry-run --outdir`; if one differs, the builder uses the equivalent, and AC63 checks the deploy still works from `dist/` and `wrangler.json` alone.
 - The deploy token needs D1 permission to deploy a Worker bound to a D1 database, as part 1's Owner setup said; not checked.
 - `cf-aig-cache-status` is `HIT` or `MISS`, as AI Gateway's caching documentation says for every provider; I found no page that confirms it for the Anthropic route.
 - `@anthropic-ai/sdk` 1.12.0 runs in a Worker without `nodejs_compat`, as the SDK documents Workers support; if it needs the flag, the builder adds it to `wrangler.json` and says why.
 - The v0.7.0 release carries `flight-core-0.7.0.tgz` and v0.7.0's core exports what part 1's spec describes (`ask`, `propose`, `costUsd`, `onProgress`, `spending`, `modelId`, the prompts under `@flight/core/prompts/`).
 - Recorded replies are written by hand in the tests, shaped as Anthropic's messages, since nothing in this change may call the model; recording them from the live model (`make record`) is left out, as it spends money.
-- No `typescript`, ESLint or Vitest is added, departing from `TYPESCRIPT.md`: the site has none today, a new package is your decision, and the pure modules are tested with Node's own runner as `src/timeline.ts` is; the Worker's routes are covered by the acceptance tests against `wrangler dev`.
 - Progressive enhancement departs from `UI.md` section 5 on `/live/`: Turnstile needs JavaScript, so without it the page says so and points to the prepared answers.
 - A started run counts toward the 10 whatever its outcome, and a budget refusal takes no slot.
 - The hourly count starts again at 00:00 UTC because the salt changes, so a visitor could run up to 20 around midnight; the dollar still caps the day.
@@ -246,7 +260,7 @@ Steps 1 and 2 can be done now, since Q1's answer needs the database's id.
 ## Later
 
 - A `make record` that refreshes the recorded replies from the live model, and evals of `claude-haiku-5-5` on the site's questions, each run by you since they spend.
-- Type checking and linting of the Worker (`typescript` and `wrangler types`), if you agree to the packages.
+- Linting (ESLint) of the Worker, and type checking of the pages' scripts (`astro check`), if you agree to the packages.
 - Browser-driven tests of the page scripts.
 - A content security policy for `/live/`.
 - An hourly count that carries across midnight, by keeping the previous day's salt for an hour.

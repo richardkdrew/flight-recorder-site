@@ -20,7 +20,8 @@ The site's visitors are the public, and the data the model reads is the publishe
 - The ledger (each run's cost, the day's spending, and the hourly counts) is in one D1 database, `flight-recorder-site-ledger`, bound by the same id in production and in `previews`, so every version spends from one 1-dollar UTC day. The Worker creates its tables, so the deploy has no database step.
 - Before each model call the core asks the ledger, which refuses once the UTC day's spending is 1 US dollar; a reply AI Gateway served from its cache (`cf-aig-cache-status: HIT`) is recorded as costing nothing.
 - A visitor's address is never stored: the hourly count is kept under an HMAC of it with a random salt made for each UTC day and deleted the next.
-- The Worker's keys are Worker secrets the owner sets, for production and for previews; with any missing, live questions are off.
+- The Worker's keys are Worker secrets the owner sets once, for production and as the base secrets every new preview receives; with any missing, live questions are off.
+- The Worker is TypeScript, type-checked with `tsc` against the types `wrangler types` generates from `wrangler.json`, in `make check`.
 - The Worker is bundled into `dist/_worker/` by `make build` and never served as a file.
 
 ## Alternatives
@@ -44,4 +45,4 @@ The site's visitors are the public, and the data the model reads is the publishe
 
 ## What enforces it
 
-`scripts/check_packages.py` (the allowed packages, and `@flight/core` only at a release URL); the acceptance tests of `docs/specs/live-questions.md`: AC52 to AC57 (refusals, the model, the ledger's limits, the address, the cache, the retro's stream), AC61 (the shared ledger) and AC63 (the deploy from `dist/` and `wrangler.json`); `AGENTS.md`'s rules that no test calls the model and that the Worker's secrets are the owner's; the owner, at review.
+`scripts/check_packages.py` (the allowed packages, and `@flight/core` only at a release URL); `make check-types`, run by `make check` (the generated types are current, and the Worker type-checks); the acceptance tests of `docs/specs/live-questions.md`: AC52 to AC57 (refusals, the model, the ledger's limits, the address, the cache, the retro's stream), AC61 (the shared ledger) and AC63 (the deploy from `dist/` and `wrangler.json`); `AGENTS.md`'s rules that no test calls the model and that the Worker's secrets are the owner's; the owner, at review.
