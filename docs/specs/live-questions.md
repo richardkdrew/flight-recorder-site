@@ -8,13 +8,13 @@ criteria:
     text: "On the site started by `startLiveSite()`, `POST /api/live/ask` and `POST /api/live/retro` refuse with an `application/problem+json` body whose `type` and `status` are, in turn: `bad-request` 400 for an ask whose `question` is missing, blank, or longer than 500 characters; `turnstile-failed` 403 with no `token`, or with a token the fake `siteverify` answers `success: false`; `visitor-limit` 429 with a `retryAt` later than now and at most an hour from now, once 10 asks or retros by the same visitor were accepted in the past hour; and `budget-spent` 503 with `resetsAt` the next UTC midnight, once the UTC day's spending is 1 US dollar. In each case the fake gateway gets no request, and after a 400 or 403 `GET /api/live/status` still gives the same `left`."
   - id: AC53
     kind: new
-    text: "With the fake `siteverify` accepting and the fake gateway answering with recorded replies that call a tool and then answer, citing an event id the tool returned, `POST /api/live/ask` answers 200 JSON `{kind: \"answer\", text, cites}` equal to the recorded answer's text and cited ids; every request the fake gateway got was a `POST` to `<AI_GATEWAY_URL>/v1/messages` whose JSON `model` is `claude-haiku-5-5`, with the `x-api-key` header set to the configured key and `cf-aig-authorization` to `Bearer ` plus the configured gateway token; and `left` from `GET /api/live/status` is one lower than before. When the first reply's usage is 2,000,000 input tokens (1 US dollar by `costUsd`), the same request instead answers 503 problem `budget-stopped`, and its body holds neither the recorded answer's text nor a `cites` field."
+    text: "With the fake `siteverify` accepting and the fake gateway answering with recorded replies that call a tool and then answer, citing an event id the tool returned, `POST /api/live/ask` answers 200 JSON `{kind: \"answer\", text, cites}` equal to the recorded answer's text and cited ids; every request the fake gateway got was a `POST` to `<AI_GATEWAY_URL>/v1/messages` whose JSON `model` is `claude-haiku-5-5`, with the `x-api-key` header set to the configured key and `cf-aig-authorization` to `Bearer ` plus the configured gateway token; and `left` from `GET /api/live/status` is one lower than before. When the first reply's usage is 2,000,000 input tokens (1 US dollar by `costUsd`), the same request instead answers 503 problem `budget-stopped`, and its body holds neither the recorded answer's text nor a `cites` field. When every recorded reply calls a tool, the same request makes exactly 10 requests to the fake gateway and answers 502 problem `answer-failed`, whose body holds neither a `text` nor a `cites` field, and `spentTodayUsd` from `GET /api/live/spending` rises by the sum of `costUsd(\"claude-haiku-5-5\", usage)` over all 10 replies, within 0.000001."
   - id: AC54
     kind: new
     text: "With `openLedger` from `src/live/ledger.ts` over an empty in-memory `node:sqlite` database, on one UTC day D: `begin(a, \"ask\", t)` for one address `a` succeeds at 10:00, 10:05, ... 10:45 UTC (ten times), and at 10:50 returns `{ok: false, reason: \"visitor_limit\", retryAt: \"<D>T11:00:00.000Z\"}` while `begin` for another address at 10:50 succeeds; at 11:00 `begin(a)` succeeds again; `status(a, t).left` is always 10 minus a's successful begins in the hour before `t`. While that day's `spend` calls total less than 1 US dollar, `allow(t)` is true; once they total 1 or more, `allow(t)` is false and `begin` for any address returns `{ok: false, reason: \"budget_spent\", resetsAt: \"<D+1>T00:00:00.000Z\"}`; at 00:00 UTC on D+1, `allow` is true again."
   - id: AC55
     kind: new
-    text: "With `openLedger` over an in-memory `node:sqlite` database, after `begin` and `status` calls for the address `203.0.113.7` on two UTC days, no value in any table of the database holds `203.0.113.7`, nor the lowercase hex SHA-256 of that text; and after ten successful `begin`s for that address between 23:30 and 23:55 UTC on day D, `begin` for it at 00:10 UTC on D+1 succeeds, since the key its count is kept under changes with the day."
+    text: "With `openLedger` over an in-memory `node:sqlite` database and a fixed `random` that returns 32 bytes of `0x01` on its first call and 32 bytes of `0x02` on its second, so day D's salt is the first and D+1's the second: after `status` and ten successful `begin`s for the address `203.0.113.7` between 23:30 and 23:55 UTC on day D, `visits` holds those ten rows under `key` equal to the lowercase hex HMAC-SHA-256 of `203.0.113.7` keyed with day D's salt; `begin` for it at 00:10 UTC on D+1 succeeds, since the key its count is kept under changes with the day; after that, `salts` has no row for D, `visits` has no row whose `at` is on D, and no value in any table is day D's salt, as bytes or as lowercase hex, nor day D's key; and at every point, no value in any table holds `203.0.113.7`, nor the lowercase hex SHA-256 of that text."
   - id: AC56
     kind: new
     text: "After two `POST /api/live/ask` with the same question, whose replies the fake gateway sends first with `cf-aig-cache-status: MISS` and then, identical, with `cf-aig-cache-status: HIT`, `GET /api/live/spending` answers 200 JSON with `capUsd` 1, `questionsToday` 2, `questions` 2, `cachedReplies` equal to the number of HIT replies, `spentTodayUsd` equal to the sum of `costUsd(\"claude-haiku-5-5\", usage)` over the MISS replies only, and `averageQuestionUsd` equal to `spentTodayUsd` divided by 2, each amount within 0.000001."
@@ -100,6 +100,9 @@ A `POST` is checked in this order, and each step that refuses stops it: the body
 A started run counts toward the 10 whatever its outcome.
 The run calls `ask(question, deps)` or `propose(deps)` from `@flight/core` with `modelId` `claude-haiku-5-5`, the core's prompts, the Worker's clock, the request's `signal`, `log` (the events, below), `spending` (the ledger, below) and `model`, a runner like the CLI's `anthropicRunner`: `client.beta.messages.toolRunner` with `baseURL` `AI_GATEWAY_URL`, `defaultHeaders` `cf-aig-authorization: Bearer <AI_GATEWAY_TOKEN>` and `cf-aig-cache-ttl: 86400`, 2 retries, and a `fetch` that notes the `cf-aig-cache-status` of each response for that run only.
 A core failure `budget_spent` answers `budget-stopped` 503 with `resetsAt`, and shows no part of the answer; any other failure answers `answer-failed` 502.
+Every live run keeps the core's default limits, `DEFAULT_LIMITS` from `@flight/core`: at most 10 model calls, 120 seconds, and 4,096 output tokens for a question (the retro keeps its own output cap); the Worker passes no limits of its own.
+A run that ends at the call cap, the timeout or the output cap answers `answer-failed` 502 with no part of the answer (AC53); for a retro, whose 200 has already begun, its last line is `{kind: "stopped", problem}` with that problem and no proposal.
+Every reply such a run received is still spent in the ledger.
 Each run writes one JSON log line (model, prompt hash, calls, tokens, cost, cached replies, seconds, outcome), never the question, the reply or the address.
 
 **The events** (`src/worker/event-log.ts`). A SQLite-backed Durable Object, `EventLog`, reached by `idFromName(<SHA-256 of the bundled data/events.jsonl>)`, which on first use creates the same `events` table and indexes as Flight Recorder's `apps/cli/src/seed.ts` and inserts each line in the file's order.
@@ -119,7 +122,9 @@ The Worker adapts it to the core's `Spending` for each run: `allow()` asks `allo
 The core checks before each call, so a run can pass the dollar by the calls already in flight, a few cents at most, as part 1 says; Anthropic's 35-dollar workspace limit is the backstop.
 
 **A visitor's address** (AC55). The address (`CF-Connecting-IP`) is never stored: the hourly count is kept under the HMAC-SHA-256 of the address keyed with a random 32-byte salt made by the ledger for each UTC day, kept only in the ledger, and deleted, with every earlier day's visits, when the next day's salt is made.
-The runs table, which the spending figures come from, has no visitor column.
+The ledger's tables are `salts (day, salt)`, with `day` as `YYYY-MM-DD` and `salt` as lowercase hex; `visits (key, at)`, with `key` the lowercase hex HMAC-SHA-256 whose key is the salt's 32 bytes and whose message is the address's UTF-8 bytes, and `at` milliseconds since the epoch; and `runs`, which the spending figures come from and which has no visitor column.
+A day's salt is made by one call to `random(32)` on that day's first `begin` or `status`; the ledger calls `random` for nothing else, so a test with a fixed `random` knows each day's salt.
+The HMAC is computed with the Web Crypto `crypto.subtle` global, which Workers and Node both provide, so the module still imports nothing.
 So the count starts again at 00:00 UTC, since the key changes then.
 
 **The pages** (`src/pages/live.astro`, `src/content/docs/live/paid-for.mdx`).
@@ -183,7 +188,7 @@ The new tests go in new files, with a new helper `acceptance/live.mjs`.
 
 - `startLiveSite()` in a new `acceptance/live.mjs`: `npx wrangler dev --port <free port> --persist-to <new temporary folder>`, with `--var` for the five secrets and `TURNSTILE_VERIFY_URL`, pointing at a `node:http` fake in the test, on `127.0.0.1`: `POST /siteverify` answers `{success}` as the test sets it, and `POST /gateway/v1/messages` answers from a queue of recorded replies (Anthropic message JSON written by hand, with chosen `usage` and an optional `cf-aig-cache-status` header), records every request with its headers and body, and can hold a reply until the test releases it (AC52, AC53, AC56, AC57).
 - The routes above, fetched as a browser would (AC52, AC53, AC56, AC57, AC63).
-- `openLedger` from `src/live/ledger.ts`, over `node:sqlite`'s `DatabaseSync(":memory:")` wrapped as `run`, with a fixed `random` (AC54, AC55).
+- `openLedger` from `src/live/ledger.ts`, over `node:sqlite`'s `DatabaseSync(":memory:")` wrapped as `run`, with a fixed `random` (AC54, AC55); AC55 also reads the `salts` and `visits` tables and every table's values directly, and computes the expected key with `node:crypto`'s `createHmac`.
 - `liveMessage` from `src/live/messages.ts` (AC58).
 - `costUsd` from `@flight/core` for expected amounts (AC53, AC56).
 - The site served by `startSite()` from `acceptance/site.mjs`, and the HTML and CSS in `dist/` after `make build` (AC59, AC60, AC63).
@@ -250,6 +255,7 @@ Step 2 is done: its id is in your answer to Q1.
 - The hourly count starts again at 00:00 UTC because the salt changes, so a visitor could run up to 20 around midnight; the dollar still caps the day.
 - AI Gateway's logs, which part 1's setup turns on, keep visitors' questions; `/live/` says so. No address is in a prompt or a log line.
 - A question is at most 500 characters.
+- `DEFAULT_LIMITS`'s values (10 calls, 120 seconds, 4,096 output tokens for a question) are as the owner gave them; I could not check them against v0.7.0's core. The timeout is covered by the core's own tests, so no test here waits 120 seconds; the output cap is likewise left to the core's tests.
 - Anthropic's commercial API terms (no training on API inputs by default) cover the questions and the published events sent; ADR 0006 records it, not checked against the current terms.
 - The new pages are `/live/` and `/live/paid-for/` in a new `Live questions` group, so no earlier page's place changes.
 - ADR 0004's status line is changed to `superseded by 0005`, the one edit an earlier record may get.
@@ -261,6 +267,6 @@ Step 2 is done: its id is in your answer to Q1.
 
 - A `make record` that refreshes the recorded replies from the live model, and evals of `claude-haiku-5-5` on the site's questions, each run by you since they spend.
 - Linting (ESLint) of the Worker, and type checking of the pages' scripts (`astro check`), if you agree to the packages.
-- Browser-driven tests of the page scripts.
+- Browser-driven tests of the page scripts; until then, the owner tries the preview before anything merges.
 - A content security policy for `/live/`.
 - An hourly count that carries across midnight, by keeping the previous day's salt for an hour.

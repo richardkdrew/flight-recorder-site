@@ -19,6 +19,7 @@ The site's visitors are the public, and the data the model reads is the publishe
 - The published events are in a SQLite-backed Durable Object, `EventLog`, named by the SHA-256 of the bundled `data/events.jsonl` and built from it on first use; each preview gets its own, so no preview's data reaches production's.
 - The ledger (each run's cost, the day's spending, and the hourly counts) is in one D1 database, `flight-recorder-site-ledger`, bound by the same id in production and in `previews`, so every version spends from one 1-dollar UTC day. The Worker creates its tables, so the deploy has no database step.
 - Before each model call the core asks the ledger, which refuses once the UTC day's spending is 1 US dollar; a reply AI Gateway served from its cache (`cf-aig-cache-status: HIT`) is recorded as costing nothing.
+- Every run keeps the core's `DEFAULT_LIMITS` (at most 10 model calls, 120 seconds, and 4,096 output tokens for a question); the Worker passes no limits of its own, and a run stopped by one shows no part of its answer.
 - A visitor's address is never stored: the hourly count is kept under an HMAC of it with a random salt made for each UTC day and deleted the next.
 - The Worker's keys are Worker secrets the owner sets once, for production and as the base secrets every new preview receives; with any missing, live questions are off.
 - The Worker is TypeScript, type-checked with `tsc` against the types `wrangler types` generates from `wrangler.json`, in `make check`.
