@@ -1,6 +1,6 @@
 # 0004: The site is Astro Starlight with one stylesheet and components of its own, in its own repository
 
-Status: proposed
+Status: superseded by 0005
 Date: 2026-12-08
 Supersedes: 0001
 Revisit when: the live part's spec needs interaction that Starlight and plain Astro components cannot give, or decides how the site shares Flight Recorder's core
