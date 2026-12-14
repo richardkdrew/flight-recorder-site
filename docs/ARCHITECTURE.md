@@ -48,7 +48,9 @@ Set as tokens in `src/styles/site.css` by `docs/specs/front-door-and-map.md`, fo
 - **Numbers are figures or tables:** a number a visitor should take in is a figure (the number large in tabular numerals, its label small beneath) or a cell of a table, never inside a sentence.
   Ids, times, versions, names, quoted data, the model's text and a page's place (`1 of 9`) are not figures.
   The front page and `/architecture/` follow it; the other pages follow it as they are restyled.
-- **Colour:** flight-recorder orange as the accent, with text in it at least 4.5:1 against the page in both themes; one colour per kind of event (`kindOf` in `src/timeline.ts`) for the trace, the timeline, the legend and the architecture diagram, always beside a label.
+- **Colour:** flight-recorder orange as the accent, with text in it at least 4.5:1 against the page in both themes; one colour per kind of event (`kindOf` in `src/timeline.ts`) for the trace, the timeline, the legend and the architecture diagram's parts, always beside a label.
+  Orange is for actions only (buttons, links' focus and hover), since the friction note's kind is orange too: no new frame, path, rule, bar or decoration is drawn in it, so nothing can be read as a friction note. Emphasis without an action is weight and the text colour, as in the diagram's two heavier paths.
+  The front page and `/architecture/` follow it, checked by `tests/design_rules_test.py`; the other pages follow it as they are restyled.
 - **The menu** is grouped by what a visitor wants to do, in `src/menu.mjs`; a new page joins a group there, and its place above its title follows.
 
 ## Build, test, deploy

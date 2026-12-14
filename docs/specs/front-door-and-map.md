@@ -11,10 +11,10 @@ criteria:
     text: "Each of AC64's 17 pages shows, inside `<main>` before its `<h1>`, its group's label and its place in that group as `<n> of <count>`, numbered in AC64's order (so `/live/` shows `See it run` and `1 of 2`, `/timeline/` `See it run` and `2 of 2`, `/architecture/` `How it works` and `1 of 9`, `/concepts/evals/` `How it works` and `9 of 9`, `/answers/` `What happened` and `5 of 5`, and `/live/paid-for/` `What it costs` and `1 of 1`); and the first element after its `<h1>` is a `<p>` whose text is the `content` of the page's `<meta name=\"description\">`."
   - id: AC66
     kind: new
-    text: "`/architecture/` answers 200 with `Architecture` as its `<h1>`, and inside its `<main>` a `<figure>` holds exactly one `<svg>` written into the page, whose text, whitespace collapsed, holds each of the 13 names in the Approach's table of parts, and whose `<a>` elements are exactly one for each part the table gives an address, each holding that part's name and linking to that address; the front page's `Architecture` section holds a `<figure>` with the same `<svg>` names and links."
+    text: "`/architecture/` answers 200 with `Architecture` as its `<h1>`, and inside its `<main>` a `<figure>` holds exactly one `<svg>` written into the page, whose text, whitespace collapsed, holds each of the 13 names in the Approach's table of parts and the arrow label `approve · judge · release`, and whose `<a>` elements are exactly one for each part the table gives an address, each holding that part's name and linking to that address; the front page's `Architecture` section holds a `<figure>` with the same `<svg>` names and links."
   - id: AC67
     kind: new
-    text: "In the architecture `<figure>` on `/architecture/` and on `/`, outside the `<svg>`, an `<ol>` names each of the 13 parts and links each part the table gives an address to that address; and the `<svg>` has a `<title>`, holds no `<image>`, `<foreignObject>`, `<script>` or `<style>` element, no `href` or `xlink:href` that is not a path on the site or a `#` fragment, and no `fill`, `stroke`, `color` or `style` attribute."
+    text: "In the architecture `<figure>` on `/architecture/` and on `/`, outside the `<svg>`, an `<ol>` names each of the 13 parts and links each part the table gives an address to that address, and one of its items holds the words `approve`, `judge` and `release`; and the `<svg>` has a `<title>`, holds no `<image>`, `<foreignObject>`, `<script>` or `<style>` element, no `href` or `xlink:href` that is not a path on the site or a `#` fragment, and no `fill`, `stroke`, `color` or `style` attribute."
   - id: AC68
     kind: new
     text: "On `/`, the text from the end of the `<h1>` `Flight Recorder` to the start of the first `<h2>`, whitespace collapsed, is exactly `A software factory of AI agents that turns approved specs into merged pull requests, records every step, and built Flight Recorder to read that record back. Ask a live question See how it works`, and the only links there are, in order, `Ask a live question` to `/live/` and `See how it works` to `/architecture/`."
@@ -34,15 +34,15 @@ questions:
   - id: Q1
     question: "The type scale below keeps the system's fonts, as ADR 0004 has them, with every number in tabular figures. A self-hosted typeface for headings and figures (a grotesque such as Inter, served from the site) would give the site a face of its own, at the cost of a font file on every page and a new ADR superseding ADR 0004's \"fonts are the system's\". Keep the system's fonts?"
     recommendation: "Yes: the scale, weights and tabular figures give the look most of its character, the pages stay light, nothing changes in ADR 0004, and a typeface can be its own change later if the preview reads too plain."
-    answer: null
+    answer: "Take the recommendation: keep the system's fonts."
   - id: Q2
     question: "On the front page, should each of the four group cards list its pages as links (stories with their status badge), or be one link to its group's first page with a one-line summary?"
     recommendation: "List the pages: every page stays one click from the front door, the stories keep their status on the front page, and no earlier test changes for it; the one-link card is shorter, but it would replace parts of AC2, AC21, AC28 and AC44 and hide the stories behind a click."
-    answer: null
+    answer: "Take the recommendation: each group card lists its pages as links, stories with their status badge."
   - id: Q3
     question: "In the architecture diagram, should each part carry the colour of the kind of event it writes (the owner yellow, the builders blue, the reviewers violet, GitHub and CI green), with the path a change takes drawn in orange, or should the diagram be grey with only the orange path?"
     recommendation: "The kind colours: the diagram then reads with the trace and the timeline above and below it, a visitor learns the legend once, and each colour sits beside its part's name, so colour is never the only signal."
-    answer: null
+    answer: "Take the kind colours for the parts, with one change: the path a change takes and the path of the record are heavier lines in the text colour, not orange, and orc, the event log, the export and this site are not drawn in the accent either. On the site, orange is for actions only, so nothing in the diagram can be read as a friction note. One addition: an arrow from orc back to the owner, labelled \"approve · judge · release\", so the owner's decisions at the gates are visible in the picture; and the same step in \"The diagram in words\"."
 ---
 
 # Front door and map
@@ -83,32 +83,37 @@ The front page uses the same component.
 
 The table of parts, each with the text the diagram shows and the page it links to:
 
-| Part | Kind colour (Q3) | Links to |
+| Part | Colour bar (Q3) | Links to |
 |---|---|---|
 | `The owner` | `owner` | `/concepts/stages-and-gates/` |
 | `The concierge` | `command` | none |
-| `orc` | accent | `/concepts/escalations/` |
+| `orc` | the text colour | `/concepts/escalations/` |
 | `Design agent` | `agent` | `/concepts/different-vendors/` |
 | `Test agent` | `agent` | `/concepts/frozen-tests/` |
 | `Engineering agent` | `agent` | `/concepts/different-vendors/` |
 | `Spec review agent` | `review` | `/concepts/different-vendors/` |
 | `Code review agent` | `review` | `/concepts/breaking-reviews/` |
 | `GitHub pull request and CI` | `checks` | `/concepts/pull-request-record/` |
-| `Event log` | accent | `/concepts/event-log/` |
-| `Flight Recorder export` | accent | `/concepts/event-log/` |
-| `This site` | accent | none |
+| `Event log` | the text colour | `/concepts/event-log/` |
+| `Flight Recorder export` | the text colour | `/concepts/event-log/` |
+| `This site` | the text colour | none |
 | `AI Gateway` | `other` | none |
+
+A part with a kind carries that kind's colour (`data-kind`), the same colour the trace, the timeline and the legend give it; orc, the event log, the export and this site write or carry every kind, so they take the text colour, as the two paths through them do.
+Nothing in the diagram is orange, the accent or the friction note's kind colour (Q3).
 
 How it is drawn:
 
 - One `<svg>` with a `viewBox` about the content column's width (about 720 by 440 units), so its labels render near the type scale's sizes on a wide screen; the parts' positions are constants in the component, written as SVG attributes.
 - Five frames, labelled in small capitals: `You` (the owner above the concierge), `The factory` (orc, then two lanes of agents: `Builders` with the design, test and engineering agents, and `Reviewers · a different vendor` with the spec review and code review agents), `GitHub` (the pull request and CI), `The record` (the event log, then Flight Recorder's export) and `This site` (this site, with `timeline · stories · answers · live questions` beneath its name, then AI Gateway).
-- Each part is a card like the site's other cards: the page's panel colour, a thin grey border, rounded corners, and a bar down its left edge in its kind's colour; its name in the text colour at `--fr-text-sm`, bold; a muted line beneath it where it helps (`approves, accepts, releases`, `runs the stages`, `writes the spec`, ...).
-- Arrows: thin grey lines with small heads; the path a change takes (owner, concierge, orc, the builders, the pull request) and the path of the record (orc, event log, export, this site) in orange; short arrow labels in `--fr-text-xs` muted (`asks`, `runs`, `opens`, `checks`, `every step`, `exports`, `built from`, `live questions`).
-- Each linked part is an SVG `<a>` around its card, with a visible orange focus ring and a hover that lifts its border to the accent; decorative frames and arrows are `aria-hidden="true"`.
-- No colour is an attribute: every fill and stroke comes from the stylesheet through classes and `data-kind`, so the diagram follows the theme.
+- Each part is a card like the site's other cards: the page's panel colour, a thin grey border, rounded corners, and a bar down its left edge in the colour the table gives it; its name in the text colour at `--fr-text-sm`, bold; a muted line beneath it where it helps (`runs orc`, `runs the stages`, `writes the spec`, ...).
+- Arrows: thin grey lines with small heads; the path a change takes (owner, concierge, orc, the builders, the pull request) and the path of the record (orc, event log, export, this site) are heavier lines, about twice as thick, in the text colour, so they stand out from the grey arrows by weight and contrast, not by hue (Q3).
+- An arrow from orc back to the owner, a thin grey line like the others, labelled `approve · judge · release`: the owner's decisions at the gates, drawn in the picture as well as in its text version.
+- Arrow labels are short, in `--fr-text-xs`, muted: `asks`, `runs`, `approve · judge · release`, `opens`, `checks`, `every step`, `exports`, `built from`, `live questions`.
+- Each linked part is an SVG `<a>` around its card, with the site's visible focus ring and a hover that lifts its border to the text colour; decorative frames and arrows are `aria-hidden="true"`.
+- No colour is an attribute: every fill and stroke comes from the stylesheet through the diagram's `fr-arch` classes and `data-kind`, so the diagram follows the theme.
 - On a screen narrower than 40rem, the figure keeps a minimum width and scrolls sideways, as the tables do; the text version below it reflows.
-- The `<figure>` holds, after the `<svg>`, its text version: a `<details>` `The diagram in words` (open on `/architecture/`, closed on the front page) holding an `<ol>`, one item per step of the flow, naming each part with its links: the owner asks the concierge, which runs orc; orc runs each change through its stages and stops for the owner when it must; the builders write the spec, the tests and the code; the reviewers, from a different vendor, review the spec and the code; each change is one GitHub pull request whose CI checks orc reads; orc writes every step to the event log; Flight Recorder exports its own events once the owner approves them; this site is built from that export, and its live questions reach the model through AI Gateway.
+- The `<figure>` holds, after the `<svg>`, its text version: a `<details>` `The diagram in words` (open on `/architecture/`, closed on the front page) holding an `<ol>`, one item per step of the flow, naming each part with its links: the owner asks the concierge, which runs orc; orc runs each change through its stages; orc stops at each gate for the owner to approve the spec, judge the preview and release the change (`approve · judge · release`), and when a run needs the owner's decision; the builders write the spec, the tests and the code; the reviewers, from a different vendor, review the spec and the code; each change is one GitHub pull request whose CI checks orc reads; orc writes every step to the event log; Flight Recorder exports its own events once the owner approves them; this site is built from that export, and its live questions reach the model through AI Gateway.
 
 **The front page** (AC68 to AC71).
 `src/content/docs/index.mdx` keeps Starlight's splash template and its `Flight Recorder` `<h1>`.
@@ -141,8 +146,10 @@ Then, in order:
   The front page and `/architecture/` follow it now (AC71); the other pages as the later changes restyle them.
 - **The front page's figures**: the five tiles become a row of figures with no card around each, divided by thin vertical rules, like a panel of read-outs; on a phone they wrap two or three to a row.
   Their markup does not change (AC26 still reads `353 events`), only the stylesheet.
-- **Cards** keep today's style; the group cards have an orange rule along the top.
-- `tests/design_rules_test.py` gains two checks, run by `make test`: every `font-size` in `src/styles/site.css` outside its `:root` blocks is a `var(--fr-text-…)` token or `inherit`, and every `margin`, `padding` and `gap` value (and their `-block`, `-inline` and side forms) is made of `var(--fr-space-…)` tokens, `0` or `auto`.
+- **Orange is for actions only** (Q3): the buttons, and links' focus and hover where the site already colours them; the friction note's kind keeps its own orange in the trace, the timeline and the legend, so nothing else new is drawn in orange, no frame, path, rule, bar or decoration, and nothing can be read as a friction note.
+  The front page and `/architecture/` follow it now; the other pages' non-action orange (such as the notices' border) is left to the changes that restyle them, and the event chips stay as they are.
+- **Cards** keep today's style, with no orange; the group cards have no top rule, their `<h3>` carries them.
+- `tests/design_rules_test.py` gains three checks, run by `make test`: every `font-size` in `src/styles/site.css` outside its `:root` blocks is a `var(--fr-text-…)` token or `inherit`; every `margin`, `padding` and `gap` value (and their `-block`, `-inline` and side forms) is made of `var(--fr-space-…)` tokens, `0` or `auto`; and no rule whose selector names a class starting `fr-arch` (the diagram) or `fr-menu-card` (the group cards) uses `--fr-accent`, `--sl-color-accent`, `--sl-color-text-accent` or `--fr-kind-friction`.
   Existing rules move to the nearest token; apart from the headings, no page other than the front page is meant to look different.
 
 **Mocks.**
@@ -177,40 +184,47 @@ The front page:
 │   ▸ The diagram in words                                  ← folded <details>        │
 │                                                                                    │
 │   Explore                                                                          │
-│   ┏━ See it run ━━━━━━━━━━━━━━━━━━━┓  ┏━ How it works ━━━━━━━━━━━━━━━━━┓  ← orange  │
-│   ┃ Ask the record a question, or  ┃  ┃ The whole system in one        ┃    top rule │
-│   ┃ read every event as it happened┃  ┃ picture, then each idea …      ┃            │
-│   ┃ · Live questions               ┃  ┃ · Architecture                 ┃            │
-│   ┃ · Timeline                     ┃  ┃ · Stages and gates             ┃            │
-│   ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ┃ · … the other seven            ┃            │
-│   ┏━ What happened ━━━━━━━━━━━━━━━━┓  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛            │
-│   ┃ Problems the factory found …   ┃  ┏━ What it costs ━━━━━━━━━━━━━━━━┓            │
-│   ┃ · [Fixed] The proposal that …  ┃  ┃ How live questions are paid …  ┃            │
-│   ┃ · [Fixed] … three more stories ┃  ┃ · How live questions are paid  ┃            │
-│   ┃ · Prepared answers             ┃  ┃   for                          ┃            │
-│   ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛            │
+│   ┌──────────────────────────────────┐  ┌──────────────────────────────────┐       │
+│   │ See it run          ← <h3>, lg   │  │ How it works                     │       │
+│   │ Ask the record a question, or    │  │ The whole system in one          │       │
+│   │ read every event as it happened. │  │ picture, then each idea …        │       │
+│   │ · Live questions                 │  │ · Architecture                   │       │
+│   │ · Timeline                       │  │ · Stages and gates               │       │
+│   └──────────────────────────────────┘  │ · … the other seven              │       │
+│   ┌──────────────────────────────────┐  └──────────────────────────────────┘       │
+│   │ What happened                    │  ┌──────────────────────────────────┐       │
+│   │ Problems the factory found …     │  │ What it costs                    │       │
+│   │ · [Fixed] The proposal that …    │  │ How live questions are paid …    │       │
+│   │ · [Fixed] … three more stories   │  │ · How live questions are paid    │       │
+│   │ · Prepared answers               │  │   for                            │       │
+│   └──────────────────────────────────┘  └──────────────────────────────────┘       │
+│                                  ← today's cards: panel colour, thin grey border,  │
+│                                    no orange                                       │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The diagram (orange arrows `══▶`, grey arrows `──▶`):
+The diagram (heavier lines in the text colour `━━▶` for the path of a change and the path of the record, thin grey lines `──▶` for the rest; nothing orange):
 
 ```
-┌ YOU ──────────────┐  ┌ THE FACTORY ───────────────────────────────────────┐  ┌ GITHUB ─────────┐
-│ ▌The owner        │  │              ┌ BUILDERS ───────────────────────────┐│  │ ▌GitHub pull    │
-│  approves,        │  │              │ ▌Design   ▌Test     ▌Engineering    ││  │  request and CI │
-│  accepts, releases│  │ ▌orc  ══════▶│  agent     agent     agent      ════╪╪═▶│  one change,    │
-│     ║ asks        │  │  runs the    └─────────────────────────────────────┘│  │  one pull       │
-│     ▼             │  │  stages      ┌ REVIEWERS · A DIFFERENT VENDOR ─────┐│  │  request        │
-│ ▌The concierge ═══╪═▶│      ◀───────│ ▌Spec review agent ▌Code review agent│◀─┼── checks        │
-│  runs orc         │  │              └─────────────────────────────────────┘│  │                 │
-└───────────────────┘  └──────║──────────────────────────────────────────────┘  └─────────────────┘
-                              ║ every step
-┌ THE RECORD ─────────────────▼───────────────┐   ┌ THIS SITE ──────────────────────────────────┐
-│ ▌Event log  ═════ exports ══▶ ▌Flight       │═══▶ ▌This site          ── live questions ──▶   │
-│                               Recorder      │   │  timeline · stories   ▌AI Gateway            │
-│                               export        │   │  answers · live …                            │
-└─────────────────────────────────────────────┘   └─────────────────────────────────────────────┘
+┌ YOU ───────────────┐  ┌ THE FACTORY ───────────────────────────────────────────┐  ┌ GITHUB ──────────┐
+│ ▌The owner ◀───────┼──┼──┐  approve · judge · release                          │  │                  │
+│      ┃ asks        │  │  │          ┌ BUILDERS ─────────────────────────────┐  │  │ ▌GitHub pull     │
+│      ▼             │  │  │          │ ▌Design    ▌Test      ▌Engineering    │  │  │  request and CI  │
+│ ▌The concierge ━━━━┿━━┿▶▌orc ━━━━━━▶│  agent      agent      agent ━━━━━━━━━┿━━┿━▶│  one change,     │
+│  runs orc          │  │  runs the   └───────────────────────────────────────┘  │  │  one pull request│
+│                    │  │  stages     ┌ REVIEWERS · A DIFFERENT VENDOR ───────┐  │  │                  │
+│                    │  │    ◀────────│ ▌Spec review agent  ▌Code review agent│◀─┼──┼── checks         │
+└────────────────────┘  └──┃─────────────────────────────────────────────────────┘  └──────────────────┘
+                           ┃ every step
+┌ THE RECORD ──────────────▼─────────────────┐   ┌ THIS SITE ──────────────────────────────────────────┐
+│ ▌Event log ━━ exports ━━▶ ▌Flight ━━━━━━━━━┿━━▶│ ▌This site  ── live questions ──▶ ▌AI Gateway       │
+│                            Recorder        │   │  timeline · stories                                 │
+│                            export          │   │  answers · live questions                           │
+└────────────────────────────────────────────┘   └─────────────────────────────────────────────────────┘
 ```
+
+The owner's bar is yellow, the concierge's grey, the builders' blue, the reviewers' violet, GitHub's green and AI Gateway's dark grey, their kinds' colours; orc's, the event log's, the export's and this site's bars are the text colour.
+The arrow from orc to the owner, `approve · judge · release`, is a thin grey line like the others, its label in the same small muted type.
 
 The Architecture page: the place line `HOW IT WORKS · 1 OF 9`, the `<h1>` `Architecture`, the lede, the diagram, and `The diagram in words` open beneath it; Starlight's sidebar on the left with the four groups, and its previous and next links (`Timeline`, `Stages and gates`) at the foot.
 
@@ -228,9 +242,9 @@ The earlier acceptance files this changes are `acceptance/pages.test.mjs` (AC2's
 The new tests go in a new `acceptance/front-door.test.mjs`.
 
 **Files this change touches beyond the pages and components.**
-`astro.config.mjs` (the sidebar from `src/menu.mjs`, and its header comment), `src/styles/site.css`, and `tests/design_rules_test.py` (the two checks above).
+`astro.config.mjs` (the sidebar from `src/menu.mjs`, and its header comment), `src/styles/site.css`, and `tests/design_rules_test.py` (the three checks above).
 No package, lock file, CI, deploy, lint or type setting changes: `package.json`, `package-lock.json`, `tsconfig.json`, `Makefile`, `wrangler.json` and `.github/` stay as they are.
-`AGENTS.md` is updated by the build: the new files in "Where things are", and rules for the menu module, the type and spacing tokens, and numbers as figures.
+`AGENTS.md` is updated by the build: the new files in "Where things are", and rules for the menu module, the type and spacing tokens, numbers as figures, and orange for actions only.
 
 **Test seams.**
 
@@ -251,7 +265,10 @@ No package, lock file, CI, deploy, lint or type setting changes: `package.json`,
 
 ## Assumptions
 
-- No new ADR: the type and spacing scales are tokens in the one stylesheet and the diagram is an Astro component with no style or script, all of which ADR 0004 already allows, so nothing in it is superseded; the look is recorded in `docs/ARCHITECTURE.md`, as you asked. If Q1's answer is a typeface, that supersedes ADR 0004's fonts and gets a new ADR.
+- No new ADR: the type and spacing scales are tokens in the one stylesheet and the diagram is an Astro component with no style or script, all of which ADR 0004 already allows, and the system's fonts stay (Q1), so nothing in it is superseded; the look is recorded in `docs/ARCHITECTURE.md`, as you asked.
+- I read your rule that orange is for actions only as holding for everything this change draws: the diagram, its arrows, the group cards (whose orange top rule I removed) and the front page's figures; the buttons and the site's link focus and hover stay orange, and the friction note's kind keeps its orange in the trace and the legend. The other pages' non-action orange is under Later, since restyling them is out of scope.
+- The orc-to-owner arrow is a thin grey line, not a heavy one, since it is neither the path of a change nor of the record; its label makes it visible. The owner's card loses its muted line (`approves, accepts, releases`), which the arrow now says.
+- The diagram's no-orange rule is checked in `tests/design_rules_test.py` by the classes `fr-arch…` and `fr-menu-card…`, the names the build gives the diagram's and the group cards' elements; the criteria cannot check a colour, since the tests read HTML.
 - The front page keeps `Flight Recorder` as its `<h1>` (AC2), with the factory in the one sentence beneath it; the sentence is my wording, a one-line correction.
 - The group cards' lines, the Architecture page's description, the diagram's sub-labels and arrow labels, and the text version's wording are mine; only the part names and links are checked.
 - The front page's section headings are `At a glance` (kept, so AC26 and AC27 hold unchanged), `Architecture` and `Explore`.
@@ -270,4 +287,5 @@ No package, lock file, CI, deploy, lint or type setting changes: `package.json`,
 - The paid-for page as figures.
 - Restyling the concept pages and the stories in the shared look, with their numbers as figures or tables.
 - A check that no page's prose holds a number outside a figure or table, once every page follows the rule.
-- A typeface of the site's own, if Q1's answer leaves it for later.
+- Orange for actions only on the other pages, such as the notices' border, as those pages are restyled; the event chips, which you asked to keep, would need your say.
+- A typeface of the site's own, if the preview reads too plain with the system's fonts.
