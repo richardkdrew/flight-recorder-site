@@ -1,0 +1,35 @@
+---
+// The live page (docs/specs/live-questions.md): a visitor asks their own question about the published data, or runs a
+// retro and watches it arrive, answered live by claude-haiku-5-5 through the site's Worker. The form and the script are
+// in src/components/LiveQuestions.astro, one of the two components allowed a script (ADR 0005); without JavaScript
+// the page says so and points to the prepared answers.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import LiveQuestions from "../components/LiveQuestions.astro";
+
+const headings = [
+  { depth: 2, slug: "ask-a-question", text: "Ask a question" },
+  { depth: 2, slug: "run-a-retro", text: "Run a retro" },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Live questions",
+    description: "Ask your own question about the published data, or run a retro and watch it arrive, answered live by a model.",
+  }}
+  headings={headings}
+>
+  <p>
+    A model, <code>claude-haiku-5-5</code>, answers live questions from the published data as you ask them. Its answers
+    may be wrong, so check each one against the events it cites.
+  </p>
+  <p>
+    Your question is sent to the model through Cloudflare's AI Gateway, which keeps it in the site's logs, so do not type
+    anything private.
+  </p>
+  <p>
+    What it spends is capped, and <a href="/live/paid-for/">how live questions are paid for</a> shows what they have cost
+    so far.
+  </p>
+  <LiveQuestions />
+</StarlightPage>

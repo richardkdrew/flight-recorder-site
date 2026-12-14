@@ -1,5 +1,6 @@
 // The site: Astro with Starlight, built to static files in dist/. Starlight's settings, plus one stylesheet of the site's
-// own (src/styles/site.css) and an override of Starlight's PageTitle (src/components/PageTitle.astro) (ADR 0004).
+// own (src/styles/site.css) and an override of Starlight's PageTitle (src/components/PageTitle.astro) (ADR 0005, which
+// supersedes ADR 0004 only for the live pages' scripts).
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
@@ -43,6 +44,11 @@ export default defineConfig({
             { label: "Timeline", link: "/timeline/" },
             { label: "Prepared answers", link: "/answers/" },
           ],
+        },
+        {
+          // After The record, so no earlier page's group or place changes (docs/specs/live-questions.md).
+          label: "Live questions",
+          items: [{ label: "Live questions", link: "/live/" }, "live/paid-for"],
         },
       ],
     }),

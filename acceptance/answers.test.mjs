@@ -22,9 +22,10 @@ const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
 // AC49 of docs/specs/retro-facts-data.md: the approved file's digest, which replaces AC14's and AC36's (and AC14's size check).
 const approvedDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
+// AC59 of docs/specs/live-questions.md replaces the notice's first paragraph, which said no model runs on the site.
 const notice =
-  "A model wrote these answers and the retro from the published data. No model runs on this site: they are shown as " +
-  "the model wrote them, and may be wrong, so check each one against the events it cites.";
+  "A model wrote these answers and the retro from the published data, once, ahead of time. They are shown as the model " +
+  "wrote them, and may be wrong, so check each one against the events it cites.";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 

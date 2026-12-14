@@ -1,0 +1,21 @@
+---
+title: How live questions are paid for
+description: What a live question costs, the limits that keep the cost small, and what the site has spent so far.
+---
+
+import LiveSpending from "../../../components/LiveSpending.astro";
+
+Live questions are answered by claude-haiku-5-5, through Cloudflare's AI Gateway.
+Cloudflare's Turnstile checks that each live question comes from a person's browser.
+Each visitor can ask 10 live questions or retros an hour.
+A question asked again word for word within a day is answered from AI Gateway's cache, which costs nothing.
+
+The site spends at most 0.50 US dollars a day on live answers, counted by UTC day, and its previews spend from the same 0.50 US dollars.
+Anthropic stops the site's key at 16 US dollars a month, whatever the site's own code does.
+
+The prepared answers cost nothing to show: a model wrote them once, ahead of time, and they are served as files.
+You can [ask a live question](/live/), or read the [prepared answers](/answers/).
+
+## Measured from the ledger
+
+<LiveSpending />

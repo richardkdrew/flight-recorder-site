@@ -1,22 +1,76 @@
 #!/usr/bin/env bash
 # Starts the site with `make dev`, exactly as the owner would (no arguments, nothing set beforehand), waits for the
-# front page on http://localhost:8787, then stops it.
-# Given an address, it checks the front page at that address instead and starts nothing.
+# front page on http://localhost:8787, checks the live routes, then stops it.
+# Given an address, it checks the front page and the live routes at that address instead and starts nothing.
+# The live routes (docs/specs/live-questions.md, AC62): GET /api/live/status answers 200 JSON with a boolean `live`,
+# and POST /api/live/ask and POST /api/live/retro, sent with no token, answer 403 application/problem+json of type
+# turnstile-failed. It never sends a token, so it never reaches Turnstile's check, the ledger or the model.
 # Prints what it checked, and why it failed if it did.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 address="${1:-http://localhost:8787}"
 limit=120
+work="$(mktemp -d)"
 
 opens() {
   curl --fail --silent --max-time 10 "$address/" | grep -E "<h1[ >]" > /dev/null
 }
 
+# request <method> <path> [<json body>]: sets `code` and `type`, and leaves the body in $work/body.
+request() {
+  local answer
+  local args=(--silent --max-time 30 --output "$work/body" --write-out '%{http_code} %{content_type}' -X "$1")
+  if [ $# -gt 2 ]; then
+    args+=(-H 'Content-Type: application/json' --data "$3")
+  fi
+  answer="$(curl "${args[@]}" "$address$2" 2> /dev/null)" || answer="000 "
+  code="${answer%% *}"
+  type="${answer#* }"
+  type="${type%%;*}"
+  type="$(printf '%s' "$type" | tr '[:upper:]' '[:lower:]' | tr -d ' ')"
+}
+
+# json_holds <JavaScript test of j>: whether $work/body is JSON for which the test holds.
+json_holds() {
+  node -e '
+    const fs = require("fs");
+    let j;
+    try { j = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); } catch { process.exit(1); }
+    process.exit(j !== null && typeof j === "object" && ('"$1"') ? 0 : 1);
+  ' "$work/body" 2> /dev/null
+}
+
+body_excerpt() {
+  head -c 300 "$work/body" 2> /dev/null | tr '\n' ' ' || true
+}
+
+# Prints a FAIL line naming the route that failed, and returns 1, or returns 0 when all three answer as they should.
+routes() {
+  request GET /api/live/status
+  if [ "$code" != 200 ] || ! json_holds 'typeof j.live === "boolean"'; then
+    echo "FAIL GET /api/live/status at $address answered $code ${type:-(no content-type)}, not 200 JSON with a boolean live: $(body_excerpt)" >&2
+    return 1
+  fi
+  local route body
+  for route in /api/live/ask /api/live/retro; do
+    if [ "$route" = /api/live/ask ]; then body='{"question":"smoke check"}'; else body='{}'; fi
+    request POST "$route" "$body"
+    if [ "$code" != 403 ] || [ "$type" != application/problem+json ] || ! json_holds 'j.type === "turnstile-failed"'; then
+      echo "FAIL POST $route at $address with no token answered $code ${type:-(no content-type)}, not 403 application/problem+json of type turnstile-failed: $(body_excerpt)" >&2
+      return 1
+    fi
+  done
+}
+
+checked="GET /api/live/status answers with a boolean live, and POST /api/live/ask and /api/live/retro refuse a request with no token"
+
 if [ $# -gt 0 ]; then
+  trap 'rm -rf "$work"' EXIT
   for _ in $(seq 30); do
     if opens; then
-      echo "PASS the front page at $address opens"
+      routes || exit 1
+      echo "PASS the front page at $address opens; $checked"
       exit 0
     fi
     sleep 2
@@ -26,11 +80,12 @@ if [ $# -gt 0 ]; then
 fi
 
 if curl --silent --max-time 2 "$address/" > /dev/null 2>&1; then
+  rm -rf "$work"
   echo "FAIL $address already answers: the owner's own copy of the site may be running; stop it and run again." >&2
   exit 1
 fi
 
-log="$(mktemp)"
+log="$work/make-dev.log"
 set -m
 make -C "$root" dev > "$log" 2>&1 &
 app=$!
@@ -38,13 +93,14 @@ set +m
 stop() {
   kill -TERM -- "-$app" 2> /dev/null || true
   wait "$app" 2> /dev/null || true
-  rm -f "$log"
+  rm -rf "$work"
 }
 trap stop EXIT
 
 for _ in $(seq "$limit"); do
   if opens; then
-    echo "PASS make dev started the site, and the front page at $address opens"
+    routes || exit 1
+    echo "PASS make dev started the site, and the front page at $address opens; $checked"
     exit 0
   fi
   if ! kill -0 "$app" 2> /dev/null; then

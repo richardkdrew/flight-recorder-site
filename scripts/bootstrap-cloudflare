@@ -6,8 +6,12 @@
 #   1. Workers & Pages: open it once, so the account has its workers.dev address.
 #   2. Copy the Account ID (Workers & Pages, in the right-hand column).
 #   3. My Profile > API Tokens > Create Token > the "Edit Cloudflare Workers" template,
-#      limited to this account. Copy the token; Cloudflare shows it once.
-# Cloudflare's free plan charges nothing, so there is no spending alert to set.
+#      limited to this account, with Account · D1 · Edit added, since the Worker is bound to the ledger's D1
+#      database (docs/specs/live-questions.md). Copy the token; Cloudflare shows it once.
+#      A token made before that change needs only the permission added (Edit > Continue > Update token); its value
+#      stays the same, so this script need not be run again.
+# The site's spending limits are set in Cloudflare's dashboard and Anthropic's console (docs/specs/live-questions.md,
+# Owner setup); this script sets none.
 set -euo pipefail
 
 # gh shows its output in a pager when it can, which would hide the questions below.

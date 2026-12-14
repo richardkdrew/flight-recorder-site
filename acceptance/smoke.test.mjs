@@ -1,5 +1,7 @@
 // AC33 and AC34: `acceptance/smoke <address>` reads the whole front page before it decides whether the page opened.
-// Each test serves a front page of its own on a free port, and runs the check against it.
+// Each test serves a front page of its own on a free port, and runs the check against it. The servers also answer the
+// live routes as production does with no token (AC62 of docs/specs/live-questions.md), since the check now asks them
+// after the front page.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -28,10 +30,28 @@ function frontPage(line) {
   return Buffer.from(top + lines + "\n".repeat(space - lines.length) + end);
 }
 
-/** Serve a page made of these pieces, sent pieceGap apart, calling onRequest with the number of requests so far. */
+/** Answer a live route as production does to a request with no token; true when the request was for one. */
+function liveRoute(request, response) {
+  const path = new URL(request.url, "http://127.0.0.1").pathname;
+  if (request.method === "GET" && path === "/api/live/status") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ live: false, reason: "not_configured" }));
+    return true;
+  }
+  if (request.method === "POST" && (path === "/api/live/ask" || path === "/api/live/retro")) {
+    request.resume();
+    response.writeHead(403, { "Content-Type": "application/problem+json" });
+    response.end(JSON.stringify({ type: "turnstile-failed", title: "The check that you are a person did not pass", status: 403 }));
+    return true;
+  }
+  return false;
+}
+
+/** Serve a page made of these pieces, sent pieceGap apart, calling onRequest with the number of requests for it so far. */
 async function serve(pieces, onRequest = () => {}) {
   const served = { requests: 0 };
-  const server = createServer(async (_, response) => {
+  const server = createServer(async (request, response) => {
+    if (liveRoute(request, response)) return;
     served.requests += 1;
     onRequest(served.requests);
     // The check may close the connection early.

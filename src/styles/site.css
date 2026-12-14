@@ -63,6 +63,10 @@
   --fr-time-column: 14rem;
   --fr-type-column: 13rem;
   --fr-timeline-min: 44rem;
+  /* The live page's question box: the whole column wide, and about four lines high. */
+  --fr-fill: 100%;
+  --fr-question-height: 7rem;
+  --fr-disabled-opacity: 0.6;
 }
 
 /* --- Tokens: the light theme --- */
@@ -556,4 +560,55 @@ h1#_top,
   font-size: var(--sl-text-lg);
   font-weight: var(--fr-heading-weight);
   color: var(--sl-color-white);
+}
+
+/* --- Live questions: the status line, the form, the buttons and what the model answers --- */
+.fr-live-status {
+  border-inline-start: var(--fr-rule) solid var(--fr-accent);
+  padding-inline-start: var(--fr-space-sm);
+  font-weight: var(--fr-strong-weight);
+}
+
+.sl-markdown-content .fr-live-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fr-space-xs);
+  max-inline-size: var(--fr-measure);
+}
+
+/* The hidden attribute wins over the form's display, so the form stays hidden until the script shows it. */
+.sl-markdown-content .fr-live-form[hidden] {
+  display: none;
+}
+
+.fr-live-form textarea {
+  inline-size: var(--fr-fill);
+  min-block-size: var(--fr-question-height);
+  border: var(--fr-border) solid var(--sl-color-gray-4);
+  border-radius: var(--fr-radius);
+  padding: var(--fr-space-xs);
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font: inherit;
+}
+
+.fr-live-button {
+  align-self: flex-start;
+  border: var(--fr-border) solid var(--fr-accent);
+  border-radius: var(--fr-radius);
+  padding: var(--fr-space-2xs) var(--fr-space-md);
+  background: var(--fr-accent);
+  color: var(--fr-on-accent);
+  font: inherit;
+  font-weight: var(--fr-strong-weight);
+  cursor: pointer;
+}
+
+.fr-live-button:disabled {
+  opacity: var(--fr-disabled-opacity);
+  cursor: progress;
+}
+
+.sl-markdown-content .fr-live-output:empty {
+  display: none;
 }
