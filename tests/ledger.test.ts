@@ -1,9 +1,11 @@
 // Unit tests of src/live/ledger.ts, run by Node's own test runner (make test) over an in-memory node:sqlite database,
-// with a fixed random, so each day's salt is known.
+// with a fixed random, so each day's salt is known; the last drives the core's own `ask` through a fake gateway that
+// holds every request until each run in flight has sent one, so calls are as concurrent as they can be.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { dayOf, nextMidnight, openLedger, type Sql } from "../src/live/ledger.ts";
+import { ask, costUsd, type ModelRunner } from "@flight/core";
+import { CALL_HOLD_USD, CAP_USD, dayOf, nextMidnight, openLedger, runSpending, type Sql } from "../src/live/ledger.ts";
 
 const HOUR = 3_600_000;
 const at = (iso: string): number => Date.parse(iso);
@@ -157,4 +159,143 @@ test("spending gives today's figures, the runs since the first, and averages onl
   assert.ok(Math.abs(figures.spentTodayUsd - 0.05) < 1e-12);
   assert.ok(Math.abs((figures.averageQuestionUsd ?? 0) - 0.02) < 1e-12);
   assert.ok(Math.abs((figures.averageRetroUsd ?? 0) - 0.02) < 1e-12);
+});
+
+const held = (db: DatabaseSync): number => Number(db.prepare("SELECT COUNT(*) AS n FROM holds").get()?.["n"]);
+
+test("a call's hold fits only beside the day's spending and the other holds, and its reply's cost replaces it", async () => {
+  const { db, sql } = memory();
+  const ledger = await openLedger(sql, counting().random);
+  const now = at("2026-12-14T12:00:00Z");
+  const begun = await ledger.begin("198.51.100.10", "ask", now);
+  assert.ok(begun.ok);
+  await ledger.spend(begun.run, CAP_USD - 3 * CALL_HOLD_USD, false, now);
+  const holds = [await ledger.hold(now), await ledger.hold(now), await ledger.hold(now)];
+  assert.ok(holds.every((hold) => hold !== null), "three holds fit in the last three holds' worth");
+  assert.equal(await ledger.hold(now), null, "a fourth does not fit while three are in flight");
+  assert.equal((await ledger.spending(now)).spentTodayUsd, CAP_USD - 3 * CALL_HOLD_USD, "a hold is not spending");
+
+  await ledger.settle(holds[0] ?? 0, begun.run, 0.001, false, now);
+  await ledger.release(holds[1] ?? 0);
+  assert.equal(held(db), 1);
+  assert.ok(Math.abs((await ledger.spending(now)).spentTodayUsd - (CAP_USD - 3 * CALL_HOLD_USD + 0.001)) < 1e-12);
+  assert.notEqual(await ledger.hold(now), null, "the released hold's room can be held again");
+  assert.equal(await ledger.hold(now), null, "the settled call's 0.001 left too little room for another");
+  assert.equal(await ledger.allow(now), true, "allow still reads the day's spending alone");
+});
+
+test("a hold its call never settled or released lapses after ten minutes, and holds count toward their own day", async () => {
+  const { sql } = memory();
+  const ledger = await openLedger(sql, counting().random);
+  const now = at("2026-12-14T12:00:00Z");
+  const count = CAP_USD / CALL_HOLD_USD;
+  for (let i = 0; i < count; i += 1) assert.notEqual(await ledger.hold(now), null);
+  assert.equal(await ledger.hold(now + 9 * 60_000), null, "the day's budget is all held");
+  assert.notEqual(await ledger.hold(now + 10 * 60_000), null, "the holds have lapsed after ten minutes");
+
+  const late = at("2026-12-14T23:59:00Z");
+  for (let i = 0; i < count; i += 1) await ledger.hold(late);
+  assert.equal(await ledger.hold(late), null, "the day's budget is all held at 23:59");
+  assert.notEqual(await ledger.hold(at("2026-12-15T00:00:00Z")), null, "the next day's budget is not");
+});
+
+test("runSpending holds before each call, settles with the reply's cost, and release gives back a call's hold that got no reply", async () => {
+  const { db, sql } = memory();
+  const ledger = await openLedger(sql, counting().random);
+  const now = at("2026-12-14T12:00:00Z");
+  const begun = await ledger.begin("198.51.100.11", "ask", now);
+  assert.ok(begun.ok);
+  let hit = false;
+  const spending = runSpending(ledger, begun.run, () => now, () => hit);
+  assert.equal(await spending.allow(), true);
+  assert.equal(await spending.allow(), true, "asking again before a reply keeps the one hold");
+  assert.equal(held(db), 1);
+  await spending.spend(0.003);
+  assert.equal(held(db), 0);
+  assert.equal(await spending.allow(), true);
+  hit = true;
+  await spending.spend(0.25);
+  assert.equal(await spending.allow(), true);
+  await spending.release();
+  await spending.release();
+  assert.equal(held(db), 0);
+  const figures = await ledger.spending(now);
+  assert.deepEqual({ spent: figures.spentTodayUsd, cached: figures.cachedReplies }, { spent: 0.003, cached: 1 });
+});
+
+/**
+ * A fake AI Gateway for the core's `ask`: every request waits until each run still going has sent one, then all are
+ * answered at once with a reply that calls a tool, so each run goes on to its next call; it keeps the replies' costs.
+ */
+function heldGateway(runs: number, usage: { input_tokens: number; output_tokens: number }) {
+  let going = runs;
+  let waiting: (() => void)[] = [];
+  const costs: number[] = [];
+  const answerIfAllWaiting = (): void => {
+    if (waiting.length === 0 || waiting.length < going) return;
+    const answering = waiting;
+    waiting = [];
+    for (const answer of answering) answer();
+  };
+  const model: ModelRunner = () => ({
+    [Symbol.asyncIterator]: () => ({
+      next: async () => {
+        await new Promise<void>((answer) => {
+          waiting.push(answer);
+          answerIfAllWaiting();
+        });
+        costs.push(costUsd("claude-haiku-5-5", usage));
+        const reply = { content: [{ type: "tool_use", id: "t", name: "events", input: {} }], stop_reason: "tool_use", usage };
+        return { done: false, value: reply };
+      },
+      return: async () => ({ done: true, value: undefined }),
+    }),
+  });
+  const ended = (): void => {
+    going -= 1;
+    answerIfAllWaiting();
+  };
+  return { model, costs, ended };
+}
+
+test("runs at once, through a gateway that holds every request, cannot together take the day past 0.50 US dollars", async () => {
+  const { db, sql } = memory();
+  const ledger = await openLedger(sql, counting().random);
+  const now = at("2026-12-14T12:00:00Z");
+  const runs = 40;
+  // Each call costs 0.012 US dollars, less than its hold: forty runs whose calls were all let through at once would
+  // spend 0.48 on their first calls and 0.96 by their second.
+  const usage = { input_tokens: 100_000, output_tokens: 4_000 };
+  assert.ok(costUsd("claude-haiku-5-5", usage) < CALL_HOLD_USD);
+  const gateway = heldGateway(runs, usage);
+
+  const results = await Promise.all(
+    Array.from({ length: runs }, async (_, i) => {
+      const begun = await ledger.begin(`198.51.100.${100 + i}`, "ask", now);
+      assert.ok(begun.ok);
+      const spending = runSpending(ledger, begun.run, () => now, () => false);
+      try {
+        return await ask("What went wrong?", {
+          log: { all: () => Promise.resolve([]) },
+          model: gateway.model,
+          modelId: "claude-haiku-5-5",
+          spending,
+          prompt: "Answer from the log.",
+          clock: () => now,
+        });
+      } finally {
+        await spending.release();
+        gateway.ended();
+      }
+    }),
+  );
+
+  const sent = gateway.costs.reduce((sum, cost) => sum + cost, 0);
+  const spent = (await ledger.spending(now)).spentTodayUsd;
+  assert.ok(Math.abs(spent - sent) < 1e-9, `the ledger holds ${spent} US dollars, and the gateway's replies cost ${sent}`);
+  assert.ok(spent <= CAP_USD, `the runs spent ${spent} US dollars, more than the day's ${CAP_USD}`);
+  assert.ok(spent > CAP_USD - CALL_HOLD_USD, `the runs stopped at ${spent} US dollars, with room for another call`);
+  assert.ok(gateway.costs.length > runs / 2, `only ${gateway.costs.length} calls were sent`);
+  assert.ok(results.every((result) => !result.ok && result.error.kind === "budget_spent"), "every run ends budget_spent");
+  assert.equal(held(db), 0, "no hold is left once the runs end");
 });

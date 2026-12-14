@@ -4,6 +4,11 @@
 //
 // A visitor's address is never stored: the hourly count is kept under the HMAC-SHA-256 of the address, keyed with a
 // random 32-byte salt made for each UTC day and deleted, with every earlier day's visits, when the next day's is made.
+//
+// A model call's cost is known only once its reply arrives, so each call first holds CALL_HOLD_USD of the day's budget,
+// in the one statement that checks it fits beside what is spent and already held; the reply's cost then replaces the
+// hold. Calls in flight at once therefore cannot together take the day past the cap, as long as none costs more than
+// its hold.
 
 /** A value a statement binds. */
 export type SqlValue = string | number | null;
@@ -23,9 +28,20 @@ export type RunKind = "ask" | "retro";
 export const VISITOR_LIMIT = 10;
 /** What the site may spend on live answers in one UTC day, in US dollars, previews included. */
 export const CAP_USD = 0.5;
+/**
+ * What one model call holds of the day's budget until its reply's cost is known, in US dollars: more than a call of
+ * 100,000 input tokens (the core's long-context threshold) and 8,192 output tokens (the retro's output cap, the larger)
+ * costs at claude-haiku-5-5's prices, 0.014096 US dollars.
+ */
+export const CALL_HOLD_USD = 0.02;
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
+/**
+ * How long a hold counts if its call never settles or releases it, as when the Worker is stopped mid-call: far longer
+ * than a call can run, since the core stops every call within 120 seconds.
+ */
+const HOLD_MS = 10 * 60_000;
 /**
  * Amounts are kept as whole billionths of a dollar. The spec's whole millionths would round a reply's cost, such as
  * 0.0004985 US dollars, by up to half a millionth each, and ten replies could then miss their sum by more than the
@@ -33,6 +49,7 @@ const DAY = 24 * HOUR;
  */
 const UNITS = 1_000_000_000;
 const CAP = CAP_USD * UNITS;
+const CALL_HOLD = CALL_HOLD_USD * UNITS;
 
 export interface Status {
   /** Runs the visitor may still begin this hour. */
@@ -74,6 +91,15 @@ export interface Ledger {
   allow(now: number): Promise<boolean>;
   /** Records one reply's cost against `run`; a reply served from the cache costs nothing. */
   spend(run: number, usd: number, cached: boolean, now: number): Promise<void>;
+  /**
+   * Holds CALL_HOLD_USD of the UTC day's budget for one model call, in one statement, when it fits beside the day's
+   * spending and the holds of the calls in flight; resolves the hold's id, or null when it does not fit.
+   */
+  hold(now: number): Promise<number | null>;
+  /** Records the reply's cost against `run`, as `spend` does, then gives back the hold its call took. */
+  settle(hold: number, run: number, usd: number, cached: boolean, now: number): Promise<void>;
+  /** Gives back a hold whose call sent no reply to settle it. */
+  release(hold: number): Promise<void>;
   spending(now: number): Promise<Figures>;
 }
 
@@ -92,6 +118,14 @@ const TABLES = [
     cached INTEGER NOT NULL DEFAULT 0
   )`,
   "CREATE INDEX IF NOT EXISTS runs_by_day ON runs (day)",
+  // The budget held by model calls in flight, each given back when its reply is recorded or the call ends.
+  `CREATE TABLE IF NOT EXISTS holds (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    amount INTEGER NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS holds_by_day ON holds (day, at)",
 ];
 
 /** The UTC day of `ms`, as YYYY-MM-DD. */
@@ -181,6 +215,15 @@ export async function openLedger(sql: Sql, random: Random): Promise<Ledger> {
 
   const retryAt = (oldest: number | null, now: number): string => new Date((oldest ?? now) + HOUR).toISOString();
 
+  const spend = async (run: number, amount: number, cached: boolean, _now: number): Promise<void> => {
+    const units = cached ? 0 : Math.max(0, Math.round(amount * UNITS));
+    await sql.run("UPDATE runs SET spent = spent + ?, replies = replies + 1, cached = cached + ? WHERE id = ?", [
+      units,
+      cached ? 1 : 0,
+      run,
+    ]);
+  };
+
   return {
     async status(address, now) {
       const key = await keyOf(address, now);
@@ -217,13 +260,30 @@ export async function openLedger(sql: Sql, random: Random): Promise<Ledger> {
     },
 
     // A run's spending counts toward the UTC day it began on.
-    async spend(run, amount, cached, _now) {
-      const units = cached ? 0 : Math.max(0, Math.round(amount * UNITS));
-      await sql.run("UPDATE runs SET spent = spent + ?, replies = replies + 1, cached = cached + ? WHERE id = ?", [
-        units,
-        cached ? 1 : 0,
-        run,
-      ]);
+    spend,
+
+    async hold(now) {
+      const day = dayOf(now);
+      await sql.run("DELETE FROM holds WHERE at <= ?", [now - HOLD_MS]);
+      // The check and the hold are one statement, so two calls at once cannot both take the budget's last hold.
+      const held = await first(
+        `INSERT INTO holds (day, at, amount) SELECT ?, ?, ? WHERE
+          (SELECT COALESCE(SUM(spent), 0) FROM runs WHERE day = ?) +
+          (SELECT COALESCE(SUM(amount), 0) FROM holds WHERE day = ? AND at > ?) + ? <= ?
+        RETURNING id`,
+        [day, now, CALL_HOLD, day, day, now - HOLD_MS, CALL_HOLD, CAP],
+      );
+      return held === undefined ? null : numberOf(held["id"]);
+    },
+
+    // The cost is recorded before the hold goes, so for a moment the call counts twice, and never not at all.
+    async settle(hold, run, amount, cached, now) {
+      await spend(run, amount, cached, now);
+      await sql.run("DELETE FROM holds WHERE id = ?", [hold]);
+    },
+
+    async release(hold) {
+      await sql.run("DELETE FROM holds WHERE id = ?", [hold]);
     },
 
     async spending(now) {
@@ -257,6 +317,41 @@ export async function openLedger(sql: Sql, random: Random): Promise<Ledger> {
         averageRetroUsd: retros > 0 ? usd(numberOf(row?.["retrosSpent"])) / retros : null,
         cachedReplies: numberOf(row?.["cached"]),
       };
+    },
+  };
+}
+
+/** The core's `Spending` for one run, with `release` for when the run ends. */
+export interface RunSpending {
+  /** Holds the next call's share of the budget; false, so the core sends no call, when the day's budget cannot hold it. */
+  allow(): Promise<boolean>;
+  /** Records the reply's cost in place of its call's hold; `cached()` says whether it came from AI Gateway's cache. */
+  spend(usd: number): Promise<void>;
+  /** Gives back the hold of a call that ended with no reply; the Worker calls it once the run is over. */
+  release(): Promise<void>;
+}
+
+/**
+ * The ledger as the core's `Spending` for `run`: the core asks `allow()` before each call and tells `spend(usd)` each
+ * reply's cost before asking again, so a run has at most one hold at a time.
+ */
+export function runSpending(ledger: Ledger, run: number, clock: () => number, cached: () => boolean): RunSpending {
+  let held: number | null = null;
+  return {
+    async allow() {
+      if (held === null) held = await ledger.hold(clock());
+      return held !== null;
+    },
+    async spend(amount) {
+      const hold = held;
+      held = null;
+      if (hold === null) await ledger.spend(run, amount, cached(), clock());
+      else await ledger.settle(hold, run, amount, cached(), clock());
+    },
+    async release() {
+      const hold = held;
+      held = null;
+      if (hold !== null) await ledger.release(hold);
     },
   };
 }

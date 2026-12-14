@@ -39,7 +39,7 @@ The site's visitors are the public, and the data the model reads is the publishe
 
 - The site is no longer only static files: it has a Worker, a Durable Object, a D1 database, five secrets and outside calls to Turnstile and AI Gateway, and costs the Workers Paid plan plus at most about 0.50 US dollars a day.
 - Trying a preview spends from production's 0.50 US dollars, as the owner asked.
-- A run can pass the 0.50 US dollars by the calls already in flight, a few cents at most; Anthropic's 16-dollar monthly limit is the backstop.
+- Each model call holds 0.02 US dollars of the day's budget before it is sent, so the calls in flight cannot together pass the 0.50 US dollars; only a call that costs more than its hold, one with over 100,000 input tokens, could pass it, by that call's excess. Anthropic's 16-dollar monthly limit is the backstop.
 - D1 keeps 30 days of Time Travel on the paid plan, so the ledger can be restored to any point in that window; the events need no backup, since they are rebuilt from the bundle.
 - A new core is a new release URL and lock entry, a change of its own.
 - The hourly count starts again at 00:00 UTC, when the salt changes.

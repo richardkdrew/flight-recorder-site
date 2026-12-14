@@ -4,12 +4,12 @@
 // or the visitor has begun 10 runs this hour; only then does the core run, through AI Gateway.
 //
 // This is the entry point: it alone reads the clock and the runtime's randomness, and passes them in.
-import { ask, propose, type LogReader, type ProposeResult, type RetroProgress, type Spending } from "@flight/core";
+import { ask, propose, type LogReader, type ProposeResult, type RetroProgress } from "@flight/core";
 import askPrompt from "@flight/core/prompts/ask.md";
 import proposePrompt from "@flight/core/prompts/propose.md";
 import retroPrompt from "@flight/core/prompts/retro.md";
 import * as z from "zod";
-import { nextMidnight, openLedger, type Ledger, type RunKind, type Sql } from "../live/ledger";
+import { nextMidnight, openLedger, runSpending, type Ledger, type RunKind, type RunSpending, type Sql } from "../live/ledger";
 import { bindings, readConfig, type Config } from "./config";
 import { EVENTS_TEXT, sha256 } from "./event-log";
 import { gatewayRunner, MODEL_ID } from "./model";
@@ -95,17 +95,30 @@ interface Tally {
   cached: number;
 }
 
-/** The ledger as the core's Spending for one run: a reply that came from AI Gateway's cache costs nothing. */
-function runSpending(ledger: Ledger, run: number, lastWasHit: () => boolean, tally: Tally): Spending {
+/**
+ * The ledger as the core's Spending for one run: each call holds its share of the day's budget before it is sent,
+ * and a reply that came from AI Gateway's cache costs nothing.
+ */
+function tallied(ledger: Ledger, run: number, lastWasHit: () => boolean, tally: Tally): RunSpending {
+  const spending = runSpending(ledger, run, clock, lastWasHit);
   return {
-    allow: () => ledger.allow(clock()),
+    allow: spending.allow,
+    release: spending.release,
     spend: async (usd) => {
-      const cached = lastWasHit();
-      if (cached) tally.cached += 1;
+      if (lastWasHit()) tally.cached += 1;
       else tally.usd += usd;
-      await ledger.spend(run, usd, cached, clock());
+      await spending.spend(usd);
     },
   };
+}
+
+/** Gives back a hold left by a call that ended with no reply; one not given back lapses on its own. */
+async function release(spending: RunSpending): Promise<void> {
+  try {
+    await spending.release();
+  } catch (error) {
+    console.error(JSON.stringify({ level: "error", message: "live hold not released", error: String(error) }));
+  }
 }
 
 /** One JSON log line for a run: never the question, the reply or the address. */
@@ -177,12 +190,13 @@ async function askRoute(request: Request, env: Env): Promise<Response> {
   const started = clock();
   const tally: Tally = { usd: 0, cached: 0 };
   const { model, cache } = gatewayRunner(config);
+  const spending = tallied(ledger, run, cache.lastWasHit, tally);
   try {
     const result = await ask(body.question, {
       log: await eventLog(env),
       model,
       modelId: MODEL_ID,
-      spending: runSpending(ledger, run, cache.lastWasHit, tally),
+      spending,
       prompt: askPrompt,
       clock,
       signal: request.signal,
@@ -198,6 +212,8 @@ async function askRoute(request: Request, env: Env): Promise<Response> {
     logRun({ route: "ask", promptHash: null, calls: 0, inputTokens: 0, outputTokens: 0, tally, started, outcome: "error" });
     console.error(JSON.stringify({ level: "error", message: "live ask failed", error: String(error) }));
     return problemResponse(problem("answer-failed"));
+  } finally {
+    await release(spending);
   }
 }
 
@@ -225,6 +241,7 @@ async function retroRoute(request: Request, env: Env, ctx: ExecutionContext): Pr
   const started = clock();
   const tally: Tally = { usd: 0, cached: 0 };
   const { model, cache } = gatewayRunner(config);
+  const spending = tallied(ledger, run, cache.lastWasHit, tally);
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -237,7 +254,7 @@ async function retroRoute(request: Request, env: Env, ctx: ExecutionContext): Pr
         log: await eventLog(env),
         model,
         modelId: MODEL_ID,
-        spending: runSpending(ledger, run, cache.lastWasHit, tally),
+        spending,
         prompt: retroPrompt,
         proposePrompt,
         clock,
@@ -265,6 +282,7 @@ async function retroRoute(request: Request, env: Env, ctx: ExecutionContext): Pr
       console.error(JSON.stringify({ level: "error", message: "live retro failed", error: String(error) }));
       await send({ kind: "stopped", problem: problem("answer-failed") });
     } finally {
+      await release(spending);
       await writer.close().catch(() => undefined);
     }
   })();
