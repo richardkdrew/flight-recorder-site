@@ -76,3 +76,28 @@ test("the event log runs only a single SELECT or WITH statement", () => {
     assert.equal(isOneQuery(sql), false, sql);
   }
 });
+
+test("the event log reads through a WITH clause but rejects a write after one", () => {
+  for (const sql of [
+    "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3) SELECT i FROM n",
+    "WITH a AS MATERIALIZED (SELECT ')' AS p), \"b c\" AS NOT MATERIALIZED (SELECT 2) SELECT * FROM a, \"b c\"",
+    "WITH a AS (SELECT 1) -- a comment ( DELETE\nSELECT * FROM a",
+    "WITH a AS (SELECT replace(type, 'x', 'y') AS t FROM events) SELECT t FROM a",
+  ]) {
+    assert.equal(isOneQuery(sql), true, sql);
+  }
+  for (const sql of [
+    "WITH selected AS (SELECT id FROM events) DELETE FROM events WHERE id IN (SELECT id FROM selected)",
+    "WITH selected AS (SELECT id FROM events) INSERT INTO events (id) SELECT id || 'x' FROM selected",
+    "WITH selected AS (SELECT id FROM events) UPDATE events SET type = 'x' WHERE id IN (SELECT id FROM selected)",
+    "WITH selected AS (SELECT id FROM events) REPLACE INTO events (id) SELECT id FROM selected",
+    "with a(x) as (select 1), b as (select 2) delete from events",
+    "WITH a AS (SELECT ')') /* ( */ DELETE FROM events",
+    "WITH a AS (SELECT 1",
+    "WITH a AS (SELECT 1)) SELECT 1",
+    "WITH a AS (SELECT 1) SELECT 'open",
+    "WITH SELECT 1",
+  ]) {
+    assert.equal(isOneQuery(sql), false, sql);
+  }
+});

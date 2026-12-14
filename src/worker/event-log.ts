@@ -1,7 +1,7 @@
 // The published events, for the core's queries (ADR 0006): a SQLite-backed Durable Object, reached by the SHA-256 of
 // the bundled data/events.jsonl, which on first use creates the same events table and indexes as Flight Recorder's
 // apps/cli/src/seed.ts and inserts each line in the file's order. Its one RPC method is the core's LogReader, and it
-// refuses any statement but a single SELECT or WITH; only the core's own fixed queries reach it, and no route exposes it.
+// refuses any statement but a single read-only SELECT, which may begin with WITH; only the core's own fixed queries reach it, and no route exposes it.
 import { DurableObject } from "cloudflare:workers";
 import * as z from "zod";
 import published from "../../data/events.jsonl";
@@ -83,7 +83,7 @@ export class EventLog extends DurableObject {
 
   /** The core's LogReader: one of its fixed, parameterised queries, and its rows. */
   all(query: string, params: SqlValue[]): Record<string, SqlValue>[] {
-    if (!isOneQuery(query)) throw new Error("the event log runs only a single SELECT or WITH statement");
+    if (!isOneQuery(query)) throw new Error("the event log runs only a single read-only SELECT statement");
     const rows = this.ctx.storage.sql.exec(query, ...params).toArray();
     // Every column of the events table is text or a whole number, so no row holds bytes.
     return rows.map((row) =>
