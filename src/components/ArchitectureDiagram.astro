@@ -1,0 +1,245 @@
+---
+// The architecture diagram (AC66, AC67 and AC73 of docs/specs/front-door-and-map.md): every part of the factory and of
+// this site in one inline <svg>, then its text version, "The diagram in words". Used by /architecture/ (open) and the
+// front page (folded).
+//
+// The parts' and arrows' positions are constants here, written as SVG attributes, in a viewBox about the content
+// column's width, so the labels render near the type scale's sizes on a wide screen. No colour is an attribute: every
+// fill and stroke comes from src/styles/site.css through the fr-arch classes and data-kind (a part's colour bar is its
+// kind's colour, as in the trace and the legend; orc, the record and this site take the text colour). Nothing here is
+// orange: on the site, orange is for actions only. Frames and arrows are hidden from screen readers; the parts' names
+// and links are not, and the text version says how the parts connect.
+
+interface Props {
+  /** Whether the text version starts open: on /architecture/, not on the front page. */
+  open?: boolean;
+}
+
+const { open = false } = Astro.props;
+
+type Kind = "owner" | "command" | "agent" | "review" | "checks" | "other";
+
+interface Part {
+  /** The part's name, one entry per line; joined with spaces, it is the name the arrows' data-from and data-to use. */
+  name: string[];
+  /** Muted lines beneath the name. */
+  note?: string[];
+  /** The kind whose colour its bar takes; none for the text colour. */
+  kind?: Kind;
+  link?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const parts: Part[] = [
+  { name: ["The owner"], kind: "owner", link: "/concepts/stages-and-gates/", x: 14, y: 31, w: 98, h: 36 },
+  { name: ["The concierge"], note: ["runs orc"], kind: "command", x: 180, y: 24, w: 124, h: 50 },
+  { name: ["orc"], note: ["runs the stages"], link: "/concepts/escalations/", x: 190, y: 156, w: 120, h: 50 },
+  { name: ["Design", "agent"], kind: "agent", link: "/concepts/different-vendors/", x: 360, y: 156, w: 72, h: 50 },
+  { name: ["Test", "agent"], kind: "agent", link: "/concepts/frozen-tests/", x: 480, y: 156, w: 64, h: 50 },
+  { name: ["Engineering", "agent"], kind: "agent", link: "/concepts/different-vendors/", x: 592, y: 156, w: 104, h: 50 },
+  { name: ["Spec review", "agent"], kind: "review", link: "/concepts/different-vendors/", x: 344, y: 276, w: 104, h: 50 },
+  { name: ["Code review", "agent"], kind: "review", link: "/concepts/breaking-reviews/", x: 592, y: 276, w: 104, h: 50 },
+  { name: ["GitHub pull", "request and CI"], kind: "checks", link: "/concepts/pull-request-record/", x: 574, y: 24, w: 132, h: 50 },
+  { name: ["Event log"], link: "/concepts/event-log/", x: 14, y: 163, w: 86, h: 36 },
+  { name: ["Flight Recorder", "export"], link: "/concepts/event-log/", x: 14, y: 395, w: 132, h: 50 },
+  { name: ["This site"], note: ["timeline · stories", "answers · live questions"], x: 214, y: 388, w: 190, h: 65 },
+  { name: ["AI Gateway"], kind: "other", x: 516, y: 402, w: 100, h: 36 },
+];
+
+/** The frames around the parts, each labelled on its top edge, 12 units in unless a line crosses the edge there. */
+const frames: { label: string; x: number; y: number; w: number; h: number; labelAt?: number }[] = [
+  { label: "You", x: 0, y: 8, w: 316, h: 74 },
+  { label: "GitHub", x: 558, y: 8, w: 162, h: 74 },
+  { label: "The factory", x: 176, y: 118, w: 544, h: 238, labelAt: 176 },
+  { label: "Builders", x: 330, y: 136, w: 378, h: 88 },
+  { label: "Reviewers · a different vendor", x: 330, y: 256, w: 378, h: 86 },
+  { label: "The record", x: 0, y: 118, w: 160, h: 344 },
+  { label: "This site", x: 190, y: 374, w: 230, h: 88 },
+  { label: "Cloudflare", x: 500, y: 374, w: 132, h: 88 },
+];
+
+type Point = [number, number];
+
+interface Arrow {
+  from: string;
+  to: string;
+  label: string;
+  /** The path of a change or of the record: a heavier line in the text colour. */
+  heavy: boolean;
+  /** The line's corners, from its start to the tip of its head. */
+  points: Point[];
+  /** Where its label sits, and which end of the label is there. */
+  at: Point;
+  anchor: "start" | "middle";
+}
+
+const arrows: Arrow[] = [
+  { from: "The owner", to: "The concierge", label: "asks", heavy: true, points: [[112, 49], [180, 49]], at: [146, 43], anchor: "middle" },
+  { from: "The concierge", to: "orc", label: "runs", heavy: true, points: [[242, 74], [242, 156]], at: [248, 100], anchor: "start" },
+  { from: "orc", to: "Design agent", label: "starts", heavy: true, points: [[310, 181], [360, 181]], at: [335, 175], anchor: "middle" },
+  { from: "Design agent", to: "Test agent", label: "spec", heavy: true, points: [[432, 181], [480, 181]], at: [456, 175], anchor: "middle" },
+  { from: "Test agent", to: "Engineering agent", label: "tests", heavy: true, points: [[544, 181], [592, 181]], at: [568, 175], anchor: "middle" },
+  { from: "Engineering agent", to: "GitHub pull request and CI", label: "opens", heavy: true, points: [[644, 156], [644, 74]], at: [650, 104], anchor: "start" },
+  { from: "Spec review agent", to: "Design agent", label: "reviews", heavy: false, points: [[396, 276], [396, 206]], at: [402, 243], anchor: "start" },
+  { from: "Code review agent", to: "Engineering agent", label: "reviews", heavy: false, points: [[644, 276], [644, 206]], at: [650, 243], anchor: "start" },
+  { from: "GitHub pull request and CI", to: "orc", label: "checks", heavy: false, points: [[574, 49], [340, 49], [340, 104], [290, 104], [290, 156]], at: [457, 43], anchor: "middle" },
+  { from: "orc", to: "Event log", label: "every step", heavy: true, points: [[190, 181], [100, 181]], at: [145, 175], anchor: "middle" },
+  { from: "Event log", to: "Flight Recorder export", label: "exports", heavy: true, points: [[57, 199], [57, 395]], at: [63, 300], anchor: "start" },
+  { from: "Flight Recorder export", to: "This site", label: "built from", heavy: true, points: [[146, 420], [214, 420]], at: [180, 414], anchor: "middle" },
+  { from: "This site", to: "AI Gateway", label: "live questions", heavy: false, points: [[404, 420], [516, 420]], at: [460, 414], anchor: "middle" },
+  { from: "orc", to: "The owner", label: "approve · judge · release", heavy: false, points: [[210, 156], [210, 104], [62, 104], [62, 67]], at: [140, 98], anchor: "middle" },
+];
+
+const fullName = (part: Part) => part.name.join(" ");
+
+// Fail the build if an arrow names a part the diagram does not draw.
+const names = new Set(parts.map(fullName));
+for (const arrow of arrows) {
+  for (const end of [arrow.from, arrow.to]) {
+    if (!names.has(end)) throw new Error(`ArchitectureDiagram: an arrow names ${end}, which is not one of its parts`);
+  }
+}
+
+/** The arrow's head: a small triangle whose tip is the last point, pointing along the last segment. */
+const head = 7;
+const wing = 4;
+function heads(points: Point[]) {
+  const [x1, y1] = points[points.length - 2];
+  const [x2, y2] = points[points.length - 1];
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const [dx, dy] = [(x2 - x1) / length, (y2 - y1) / length];
+  const [bx, by] = [x2 - dx * head, y2 - dy * head];
+  const line = [...points.slice(0, -1), [bx, by]].map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+  const tip = `M${x2} ${y2} L${bx - dy * wing} ${by + dx * wing} L${bx + dy * wing} ${by - dx * wing} Z`;
+  return { line, tip };
+}
+
+/** Each part's lines of text, with their baselines. */
+const nameTop = 22;
+const nameStep = 17;
+const noteStep = 15;
+function lines(part: Part) {
+  const names = part.name.map((text, i) => ({ text, y: part.y + nameTop + i * nameStep }));
+  const last = names[names.length - 1].y;
+  const notes = (part.note ?? []).map((text, i) => ({ text, y: last + 16 + i * noteStep }));
+  return { names, notes };
+}
+---
+
+<figure class="fr-arch">
+  <div class="fr-arch-scroll">
+    <svg class="fr-arch-svg" viewBox="0 0 720 470" aria-labelledby="fr-arch-title">
+      <title id="fr-arch-title">
+        The factory and this site: the owner, the concierge, orc, the builders and reviewers, GitHub, the record, this
+        site and Cloudflare's AI Gateway
+      </title>
+      <g aria-hidden="true">
+        {
+          frames.map((frame) => (
+            <g class="fr-arch-frame">
+              <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx="8" />
+              <text x={frame.x + (frame.labelAt ?? 12)} y={frame.y + 4}>
+                {frame.label}
+              </text>
+            </g>
+          ))
+        }
+      </g>
+      {
+        arrows.map((arrow) => {
+          const { line, tip } = heads(arrow.points);
+          return (
+            <g
+              class={arrow.heavy ? "fr-arch-arrow fr-arch-arrow-heavy" : "fr-arch-arrow"}
+              aria-hidden="true"
+              data-from={arrow.from}
+              data-to={arrow.to}
+            >
+              <path class="fr-arch-line" d={line} />
+              <path class="fr-arch-head" d={tip} />
+              <text x={arrow.at[0]} y={arrow.at[1]} text-anchor={arrow.anchor}>
+                {arrow.label}
+              </text>
+            </g>
+          );
+        })
+      }
+      {
+        parts.map((part) => {
+          const { names, notes } = lines(part);
+          const body = (
+            <>
+              <rect class="fr-arch-card" x={part.x} y={part.y} width={part.w} height={part.h} rx="6" />
+              <rect class="fr-arch-bar" x={part.x + 5} y={part.y + 6} width="3" height={part.h - 12} rx="1.5" />
+              <text class="fr-arch-name">
+                {names.map((line) => (
+                  <tspan x={part.x + 16} y={line.y}>
+                    {line.text}
+                  </tspan>
+                ))}
+              </text>
+              {notes.length ? (
+                <text class="fr-arch-note">
+                  {notes.map((line) => (
+                    <tspan x={part.x + 16} y={line.y}>
+                      {line.text}
+                    </tspan>
+                  ))}
+                </text>
+              ) : null}
+            </>
+          );
+          return part.link ? (
+            <a class="fr-arch-part" href={part.link} data-kind={part.kind}>
+              {body}
+            </a>
+          ) : (
+            <g class="fr-arch-part" data-kind={part.kind}>
+              {body}
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+  <details class="fr-arch-words" open={open}>
+    <summary>The diagram in words</summary>
+    {/* Each {" "} keeps the space before a link that starts a new line here, which Astro would otherwise drop. */}
+    <ol>
+      <li>
+        <a href="/concepts/stages-and-gates/">The owner</a> asks the concierge for a change, and the concierge
+        runs <a href="/concepts/escalations/">orc</a>.
+      </li>
+      <li>orc runs each change through its stages, from the spec to the release.</li>
+      <li>
+        orc stops at each gate for the owner to approve the spec, judge the preview and release the change (approve ·
+        judge · release), and whenever a run needs the owner's decision.
+      </li>
+      <li>
+        The builders write the spec, the tests and the code: the{" "}
+        <a href="/concepts/different-vendors/">design agent</a> writes the spec, the{" "}
+        <a href="/concepts/frozen-tests/">test agent</a> the acceptance tests, frozen before the build, and the{" "}
+        <a href="/concepts/different-vendors/">engineering agent</a> the code.
+      </li>
+      <li>
+        The reviewers, from a different vendor, review them: the{" "}
+        <a href="/concepts/different-vendors/">spec review agent</a> reviews the spec, and the{" "}
+        <a href="/concepts/breaking-reviews/">code review agent</a> the code.
+      </li>
+      <li>
+        The engineering agent opens one pull request for each change, and orc reads its checks: the{" "}
+        <a href="/concepts/pull-request-record/">GitHub pull request and CI</a>.
+      </li>
+      <li>orc writes every step to the <a href="/concepts/event-log/">event log</a>.</li>
+      <li>
+        Flight Recorder exports its own events from the log once the owner approves them: the{" "}
+        <a href="/concepts/event-log/">Flight Recorder export</a>.
+      </li>
+      <li>This site is built from that export: its timeline, its stories, its answers and its live questions.</li>
+      <li>The site's live questions reach the model through AI Gateway, a Cloudflare service outside this site.</li>
+    </ol>
+  </details>
+</figure>

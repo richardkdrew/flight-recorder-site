@@ -3,14 +3,16 @@
  * Every colour, size and spacing value the site sets is a custom property (a token) in the two :root blocks below; the
  * rules after them use only tokens, Starlight's own or the site's. The one exception is a media query's width, since a
  * custom property cannot stand there: the owner chose plain media queries over named breakpoints.
+ * Every font-size after the :root blocks is a --fr-text-… token, and every margin, padding and gap is made of
+ * --fr-space-… tokens, 0 or auto; the diagram's and the group cards' rules use no orange (tests/design_rules_test.py).
  * Starlight's own styles sit in cascade layers, so these unlayered rules win over them without raising specificity.
  * No @import and no url(): nothing is loaded from another address (AC30).
  */
 
 /* --- Tokens: the dark theme, Starlight's default --- */
 :root {
-  /* Flight-recorder orange. Starlight's accent is the orange in both themes; its accent text colour,
-     --sl-color-accent-high, keeps at least 4.5:1 against the page (AC31). */
+  /* Flight-recorder orange, for actions only: buttons, and links' focus and hover. Starlight's accent is the orange in
+     both themes; its accent text colour, --sl-color-accent-high, keeps at least 4.5:1 against the page (AC31). */
   --fr-accent: #e8590c;
   --fr-on-accent: #17181c;
   --sl-color-accent: var(--fr-accent);
@@ -18,8 +20,8 @@
   --sl-color-accent-low: #3a1a08;
   --fr-tint: color-mix(in srgb, var(--fr-accent) 10%, transparent);
 
-  /* One colour per kind of event: the trace's marks, the timeline's badges and the legend. Each is always shown beside
-     its label, so colour is never the only signal. */
+  /* One colour per kind of event: the trace's marks, the timeline's badges, the legend and the architecture diagram's
+     parts. Each is always shown beside its label, so colour is never the only signal. */
   --fr-kind-agent: #4c8dff;
   --fr-kind-command: #8b93a7;
   --fr-kind-checks: #2fb67c;
@@ -29,16 +31,27 @@
   --fr-kind-friction: #ff7a1a;
   --fr-kind-other: #5c6370;
 
-  /* Type. */
+  /* Type: the system's fonts on one scale, about 1.25 apart ("The look" in docs/ARCHITECTURE.md). */
+  --fr-text-xs: 0.8125rem;
+  --fr-text-sm: 0.875rem;
+  --fr-text-base: 1rem;
+  --fr-text-lg: 1.25rem;
+  --fr-text-xl: 1.5625rem;
+  --fr-text-2xl: 2rem;
+  --fr-text-figure: 2.5rem;
+  --fr-text-display: clamp(2.5rem, 6vw, 4rem);
+  /* Starlight's heading sizes, from the scale, so every page's headings follow it. */
+  --sl-text-h1: var(--fr-text-2xl);
+  --sl-text-h2: var(--fr-text-xl);
+  --sl-text-h3: var(--fr-text-lg);
+  --sl-text-h4: var(--fr-text-base);
   --fr-heading-weight: 700;
   --fr-strong-weight: 600;
   --fr-heading-tracking: -0.015em;
-  --fr-place-tracking: 0.08em;
-  --fr-hero-title: clamp(2.5rem, 6vw, 4rem);
-  --fr-tile-number: var(--sl-text-3xl);
+  --fr-label-tracking: 0.08em;
   --fr-measure: 42rem;
 
-  /* Space and shape. */
+  /* Space. */
   --fr-space-3xs: 0.125rem;
   --fr-space-2xs: 0.25rem;
   --fr-space-xs: 0.5rem;
@@ -46,12 +59,15 @@
   --fr-space-md: 1rem;
   --fr-space-lg: 1.5rem;
   --fr-space-xl: 2.5rem;
+  --fr-space-2xl: 4rem;
+
+  /* Shape. */
   --fr-border: 1px;
   --fr-rule: 3px;
   --fr-radius: 0.5rem;
   --fr-radius-pill: 999px;
   --fr-dot: 0.625rem;
-  --fr-chip-start: 1.1em;
+  /* A link to an event is a chip with a dot drawn in its own padding, at the start. */
   --fr-chip-dot-at: 0.6em;
   --fr-chip-dot: 0.2em;
   --fr-chip-dot-edge: 0.24em;
@@ -59,7 +75,18 @@
   --fr-chip-id: 9.25ch;
   --fr-trace-height: 1rem;
   --fr-trace-name: 9.5rem;
-  --fr-tile-min: 9rem;
+  /* The front page's figures: each at least this wide, so a phone fits two or three to a row. */
+  --fr-figure-min: 7rem;
+  /* The front page's group cards: each at least this wide, so a wide screen fits two to a row and a phone one. */
+  --fr-menu-card-min: 24rem;
+  /* The architecture diagram: its thin and heavier lines, the halo that keeps its labels clear of the lines under
+     them, and the width under which it scrolls sideways rather than shrinking. */
+  --fr-arch-thin: 1px;
+  --fr-arch-heavy: 2.5px;
+  --fr-arch-halo: 8px;
+  --fr-arch-min: 40rem;
+  /* ... and the width it never grows past, the docs pages' column, so its labels stay at the type scale's sizes. */
+  --fr-arch-max: 45rem;
   --fr-time-column: 14rem;
   --fr-type-column: 13rem;
   --fr-timeline-min: 44rem;
@@ -117,9 +144,9 @@ h1#_top,
   align-items: center;
   gap: var(--fr-space-xs);
   margin: 0;
-  font-size: var(--sl-text-xs);
+  font-size: var(--fr-text-xs);
   font-weight: var(--fr-strong-weight);
-  letter-spacing: var(--fr-place-tracking);
+  letter-spacing: var(--fr-label-tracking);
   text-transform: uppercase;
   color: var(--sl-color-text-accent);
 }
@@ -137,7 +164,7 @@ h1#_top,
 .fr-lede {
   max-inline-size: var(--fr-measure);
   margin: var(--fr-space-sm) 0 0;
-  font-size: var(--sl-text-lg);
+  font-size: var(--fr-text-lg);
   line-height: var(--sl-line-height);
   color: var(--sl-color-gray-2);
 }
@@ -145,14 +172,14 @@ h1#_top,
 /* --- Links to the record: every link to an event on the timeline is a small chip with an orange dot --- */
 /* The dot is drawn in the chip's own padding, so it never wraps apart from the chip's text. */
 .sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a) {
-  padding: 0 var(--fr-space-xs) 0 var(--fr-chip-start);
+  padding: 0 var(--fr-space-xs) 0 var(--fr-space-md);
   border-radius: var(--fr-radius-pill);
   background:
     radial-gradient(circle at var(--fr-chip-dot-at) 50%, var(--fr-accent) var(--fr-chip-dot), transparent var(--fr-chip-dot-edge)),
     var(--sl-color-accent-low);
   color: var(--sl-color-text-accent);
   font-family: var(--sl-font-system-mono);
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   text-decoration: none;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -169,9 +196,9 @@ h1#_top,
   background-color: var(--fr-tint);
 }
 
-/* --- Cards: the front page's cards, each answer, each retro item and each retro change --- */
+/* --- Cards: each answer, each retro item and each retro change, and the front page's group cards --- */
 .fr-card,
-.sl-markdown-content .sl-link-card {
+.fr-menu-card {
   border: var(--fr-border) solid var(--sl-color-gray-5);
   border-radius: var(--fr-radius);
   padding: var(--fr-space-md) var(--fr-space-lg);
@@ -186,74 +213,6 @@ h1#_top,
   margin-top: 0;
 }
 
-/* A card that is one link, as Starlight's LinkCard is: the story cards on the front page. */
-.fr-link-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--fr-space-xs);
-}
-
-.fr-link-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fr-space-xs);
-}
-
-.sl-markdown-content .fr-link-card a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--fr-space-xs);
-  line-height: var(--sl-line-height-headings);
-  text-decoration: none;
-}
-
-/* The whole card is the link's target, as in Starlight's LinkCard. */
-.fr-link-card a::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.fr-link-card-title {
-  font-size: var(--sl-text-lg);
-  font-weight: var(--fr-strong-weight);
-  color: var(--sl-color-white);
-}
-
-.fr-link-card-description,
-.fr-link-card-icon {
-  color: var(--sl-color-gray-3);
-}
-
-.fr-link-card:hover {
-  border-color: var(--sl-color-gray-2);
-  background: var(--sl-color-gray-6);
-}
-
-.fr-link-card:hover .fr-link-card-icon {
-  color: var(--sl-color-white);
-}
-
-/* The concept cards on the front page, numbered 01 to 08. */
-.fr-numbered {
-  counter-reset: fr-concept;
-}
-
-.fr-numbered .sl-link-card {
-  counter-increment: fr-concept;
-}
-
-.fr-numbered .sl-link-card::before {
-  content: counter(fr-concept, decimal-leading-zero);
-  grid-column: 1 / -1;
-  font-family: var(--sl-font-system-mono);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--fr-strong-weight);
-  color: var(--sl-color-text-accent);
-}
-
 /* --- Front page: the hero --- */
 /* Less empty space above and below it than Starlight's, which grows with the window. */
 .hero {
@@ -261,10 +220,17 @@ h1#_top,
 }
 
 .hero h1#_top {
-  font-size: var(--fr-hero-title);
+  font-size: var(--fr-text-display);
   line-height: var(--sl-line-height-headings);
 }
 
+.hero .tagline {
+  max-inline-size: var(--fr-measure);
+  font-size: var(--fr-text-lg);
+  color: var(--sl-color-gray-2);
+}
+
+/* The primary action is the orange button; the secondary is outlined in the text colour. */
 .sl-link-button.primary {
   border-color: var(--fr-accent);
   background: var(--fr-accent);
@@ -275,42 +241,65 @@ h1#_top,
   color: var(--fr-on-accent);
 }
 
+/* The front page's sections, At a glance, Architecture and Explore, sit well apart, each heading close to its content. */
+.hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: var(--fr-space-2xl);
+}
+
+.hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2:first-child {
+  margin-top: var(--fr-space-xl);
+}
+
+.hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2 + * {
+  margin-top: var(--fr-space-sm);
+}
+
 /* --- Front page: At a glance --- */
+/* The record's numbers as figures: a row of read-outs divided by thin rules, each number large over its label. */
 .fr-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--fr-tile-min), 1fr));
-  gap: var(--fr-space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(var(--fr-figure-min), 1fr));
+  gap: var(--fr-space-md) 0;
   padding: 0;
   list-style: none;
 }
 
 .sl-markdown-content .fr-tiles > li {
   margin: 0;
+  border-inline-start: var(--fr-border) solid var(--sl-color-gray-5);
+  padding-inline: var(--fr-space-md);
+}
+
+.sl-markdown-content .fr-tiles > li:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
 }
 
 .sl-markdown-content .fr-tiles a {
   display: flex;
   flex-direction: column;
   gap: var(--fr-space-2xs);
-  block-size: 100%;
-  border: var(--fr-border) solid var(--sl-color-gray-5);
-  border-radius: var(--fr-radius);
-  padding: var(--fr-space-sm) var(--fr-space-md);
-  background: var(--sl-color-bg-nav);
-  color: var(--sl-color-gray-2);
+  color: var(--sl-color-gray-3);
   text-decoration: none;
 }
 
-.sl-markdown-content .fr-tiles a:hover {
-  border-color: var(--fr-accent);
+.sl-markdown-content .fr-tiles a:hover .fr-tile-label {
+  color: var(--sl-color-white);
 }
 
 .fr-tile-number {
-  font-size: var(--fr-tile-number);
+  font-size: var(--fr-text-figure);
   font-weight: var(--fr-heading-weight);
   line-height: var(--sl-line-height-headings);
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-white);
+}
+
+.fr-tile-label {
+  font-size: var(--fr-text-xs);
+  font-weight: var(--fr-strong-weight);
+  letter-spacing: var(--fr-label-tracking);
+  text-transform: uppercase;
 }
 
 .sl-markdown-content .fr-trace {
@@ -342,7 +331,7 @@ h1#_top,
 
 .sl-markdown-content .fr-trace-row a {
   font-family: var(--sl-font-system-mono);
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -357,7 +346,7 @@ h1#_top,
 }
 
 .fr-trace-count {
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-gray-3);
   white-space: nowrap;
@@ -370,7 +359,7 @@ h1#_top,
   margin: var(--fr-space-md) 0 0;
   padding: 0;
   list-style: none;
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-xs);
 }
 
 .sl-markdown-content .fr-legend li {
@@ -392,6 +381,167 @@ h1#_top,
   }
 }
 
+/* --- The architecture diagram (/architecture/ and the front page) --- */
+/* No orange anywhere in it: the parts take their kind's colour or the text colour, the paths of a change and of the
+   record are heavier lines in the text colour, and the rest is grey. Every colour follows the theme. */
+.sl-markdown-content .fr-arch {
+  margin: var(--fr-space-md) 0 0;
+}
+
+/* On a narrow screen the picture keeps its width and scrolls sideways, as the tables do; its text version reflows. */
+.fr-arch-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.fr-arch-svg {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: var(--fr-arch-min);
+  max-inline-size: var(--fr-arch-max);
+  block-size: auto;
+}
+
+.fr-arch-frame rect {
+  fill: none;
+  stroke: var(--sl-color-gray-5);
+  stroke-width: var(--fr-arch-thin);
+}
+
+/* A frame's label sits on its top edge, with a halo of the page's colour that breaks the edge under it. */
+.fr-arch-frame text {
+  font-size: var(--fr-text-xs);
+  font-weight: var(--fr-strong-weight);
+  letter-spacing: var(--fr-label-tracking);
+  text-transform: uppercase;
+  fill: var(--sl-color-gray-3);
+}
+
+.fr-arch-frame text,
+.fr-arch-arrow text {
+  paint-order: stroke;
+  stroke: var(--sl-color-bg);
+  stroke-width: var(--fr-arch-halo);
+  stroke-linejoin: round;
+}
+
+.fr-arch-line {
+  fill: none;
+  stroke: var(--sl-color-gray-4);
+  stroke-width: var(--fr-arch-thin);
+}
+
+.fr-arch-head {
+  fill: var(--sl-color-gray-4);
+}
+
+.fr-arch-arrow-heavy .fr-arch-line {
+  stroke: var(--sl-color-white);
+  stroke-width: var(--fr-arch-heavy);
+}
+
+.fr-arch-arrow-heavy .fr-arch-head {
+  fill: var(--sl-color-white);
+}
+
+.fr-arch-arrow text {
+  font-size: var(--fr-text-xs);
+  fill: var(--sl-color-gray-3);
+}
+
+/* Each part is a card like the site's others, with a bar down its left edge in its kind's colour or the text colour. */
+.fr-arch-card {
+  fill: var(--sl-color-bg-nav);
+  stroke: var(--sl-color-gray-5);
+  stroke-width: var(--fr-arch-thin);
+}
+
+.fr-arch-bar {
+  fill: var(--sl-color-white);
+}
+
+.fr-arch-part[data-kind] .fr-arch-bar {
+  fill: var(--fr-kind);
+}
+
+.fr-arch-name {
+  font-size: var(--fr-text-sm);
+  font-weight: var(--fr-heading-weight);
+  fill: var(--sl-color-white);
+}
+
+.fr-arch-note {
+  font-size: var(--fr-text-xs);
+  fill: var(--sl-color-gray-3);
+}
+
+a.fr-arch-part {
+  text-decoration: none;
+}
+
+/* A linked part lifts its border to the text colour on hover, and thickens it on keyboard focus. */
+a.fr-arch-part:is(:hover, :focus-visible) .fr-arch-card {
+  stroke: var(--sl-color-white);
+}
+
+a.fr-arch-part:focus-visible .fr-arch-card {
+  stroke-width: var(--fr-arch-heavy);
+}
+
+.sl-markdown-content .fr-arch-words {
+  margin: var(--fr-space-md) 0 0;
+}
+
+.fr-arch-words summary {
+  font-weight: var(--fr-strong-weight);
+}
+
+/* --- Front page: Explore, one card per group of the menu --- */
+.sl-markdown-content .fr-menu-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--fr-menu-card-min), 100%), 1fr));
+  gap: var(--fr-space-md);
+}
+
+.sl-markdown-content .fr-menu-card {
+  margin: 0;
+}
+
+.sl-markdown-content .fr-menu-card > * {
+  margin: 0;
+}
+
+.sl-markdown-content .fr-menu-card h3 {
+  font-size: var(--fr-text-lg);
+}
+
+.sl-markdown-content .fr-menu-card-line {
+  margin-top: var(--fr-space-2xs);
+  font-size: var(--fr-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content .fr-menu-card-pages {
+  display: grid;
+  gap: var(--fr-space-xs);
+  margin-top: var(--fr-space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .fr-menu-card-pages li {
+  margin: 0;
+}
+
+.sl-markdown-content .fr-menu-card-pages a {
+  color: var(--sl-color-white);
+  text-decoration: none;
+}
+
+.sl-markdown-content .fr-menu-card-pages a:hover {
+  text-decoration: underline;
+}
+
 /* --- Stories: a friction note quoted from the log reads as a log entry --- */
 .sl-markdown-content blockquote {
   border-inline-start: var(--fr-rule) solid var(--fr-accent);
@@ -399,7 +549,7 @@ h1#_top,
   padding: var(--fr-space-sm) var(--fr-space-md);
   background: var(--fr-tint);
   font-family: var(--sl-font-system-mono);
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
 }
 
 /* --- Tables: each sits in a wrapper that scrolls sideways on a narrow screen --- */
@@ -420,7 +570,7 @@ h1#_top,
 }
 
 .fr-timeline code {
-  font-size: var(--sl-text-xs);
+  font-size: var(--fr-text-xs);
 }
 
 .fr-kind {
@@ -428,7 +578,7 @@ h1#_top,
   align-items: center;
   gap: var(--fr-space-2xs);
   margin-bottom: var(--fr-space-2xs);
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   font-weight: var(--fr-strong-weight);
   white-space: nowrap;
   color: var(--sl-color-white);
@@ -454,7 +604,7 @@ h1#_top,
 }
 
 .sl-markdown-content .fr-timeline summary {
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   font-weight: inherit;
   color: var(--sl-color-text);
 }
@@ -483,7 +633,7 @@ h1#_top,
   align-items: baseline;
   column-gap: var(--fr-space-2xs);
   margin: 0;
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -511,13 +661,13 @@ h1#_top,
 
 /* --- Prepared answers --- */
 .sl-markdown-content .fr-cites {
-  font-size: var(--sl-text-sm);
+  font-size: var(--fr-text-sm);
 }
 
 /* A citation's chip shows the start of its event's id; the markup holds the whole id. */
 .sl-markdown-content .fr-cites a {
   display: inline-block;
-  max-inline-size: calc(var(--fr-chip-start) + var(--fr-chip-id) + var(--fr-space-xs));
+  max-inline-size: calc(var(--fr-space-md) + var(--fr-chip-id) + var(--fr-space-xs));
   overflow: hidden;
   line-height: var(--sl-line-height-headings);
   text-overflow: ellipsis;
@@ -525,11 +675,11 @@ h1#_top,
   white-space: nowrap;
 }
 
+/* A cause's two counts as badges; the comma between them is for screen readers only (Starlight's sr-only). */
 .fr-badges {
   display: flex;
   flex-wrap: wrap;
   gap: var(--fr-space-xs);
-  font-size: 0;
 }
 
 .fr-badge,
@@ -537,7 +687,7 @@ h1#_top,
   border: var(--fr-border) solid var(--sl-color-gray-5);
   border-radius: var(--fr-radius);
   padding: var(--fr-space-3xs) var(--fr-space-xs);
-  font-size: var(--sl-text-xs);
+  font-size: var(--fr-text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-gray-2);
 }
@@ -557,7 +707,7 @@ h1#_top,
 }
 
 .fr-count-number {
-  font-size: var(--sl-text-lg);
+  font-size: var(--fr-text-lg);
   font-weight: var(--fr-heading-weight);
   color: var(--sl-color-white);
 }

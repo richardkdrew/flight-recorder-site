@@ -21,8 +21,9 @@ export const eventSchema = z.strictObject({
   type: z.string(),
 });
 
-/** A story's status, shown as a badge above its title and on its front-page card (src/components/StatusBadge.astro).
- * Optional here, since only stories have one; PageTitle and StoryCard fail the build for a story without it. */
+/** A story's status, shown as a badge above its title and in its link on the front page's card
+ * (src/components/StatusBadge.astro). Optional here, since only stories have one; PageTitle and MenuCards fail the
+ * build for a story without it. */
 export const storyStatus = z.enum(["fixed", "partly-fixed", "open"]);
 
 export const collections = {

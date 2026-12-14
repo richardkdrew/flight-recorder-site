@@ -1,0 +1,54 @@
+---
+// The front page's Explore section (AC70 of docs/specs/front-door-and-map.md): one card per group of the menu in
+// src/menu.mjs, with the group's label as its <h3>, its line, and its pages as links in the menu's order, each reading
+// the page's label in the sidebar (a docs page's title, or the label the menu gives it). A story's link holds its
+// status badge, read from its frontmatter (AC28, AC44). Fails the build for a page the menu names that does not exist,
+// or a story with no status.
+import { getEntry } from "astro:content";
+import { menu } from "../menu.mjs";
+import StatusBadge from "./StatusBadge.astro";
+
+const cards = await Promise.all(
+  menu.map(async (group) => ({
+    label: group.label,
+    line: group.line,
+    pages: await Promise.all(
+      group.items.map(async (item) => {
+        if (typeof item !== "string") return { label: item.label, href: item.link, status: undefined };
+        const page = await getEntry("docs", item);
+        if (!page) throw new Error(`src/menu.mjs names ${item}, which is not a page in src/content/docs/`);
+        const { title, status } = page.data;
+        if (item.startsWith("stories/") && !status) {
+          throw new Error(`${item} is a story with no status in its frontmatter: give it fixed, partly-fixed or open`);
+        }
+        return { label: title, href: `/${item}/`, status };
+      }),
+    ),
+  })),
+);
+---
+
+<div class="fr-menu-cards">
+  {
+    cards.map((card) => (
+      <section class="fr-menu-card">
+        <h3>{card.label}</h3>
+        <p class="fr-menu-card-line">{card.line}</p>
+        <ul class="fr-menu-card-pages">
+          {card.pages.map((page) => (
+            <li>
+              <a href={page.href}>
+                {page.status ? (
+                  <>
+                    <StatusBadge status={page.status} />{" "}
+                  </>
+                ) : null}
+                <span>{page.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
