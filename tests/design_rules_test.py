@@ -1,7 +1,8 @@
-"""The site's design rules (ADR 0004), run by make test.
+"""The site's design rules (ADR 0005, which supersedes ADR 0004 only for scripts), run by make test.
 
-All of the site's CSS is in src/styles/site.css, and its own Astro components hold no style element, no style
-attribute and no script element: styling is in the one stylesheet, and the site ships no JavaScript of its own.
+All of the site's CSS is in src/styles/site.css, and its own Astro components hold no style element and no style
+attribute: styling is in the one stylesheet. Only the two live components hold a script element, so the site ships
+JavaScript of its own only on /live/ and /live/paid-for/.
 The light theme sets links in the darker accent text colour: Starlight's own light theme sets them in the orange accent,
 which is too light on white to read.
 """
@@ -13,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLESHEET = Path("src/styles/site.css")
+# The only .astro files that may hold a <script> (ADR 0005).
+SCRIPTED = {Path("src/components/LiveQuestions.astro"), Path("src/components/LiveSpending.astro")}
 
 STYLE_ELEMENT = re.compile(r"<style\b", re.IGNORECASE)
 SCRIPT_ELEMENT = re.compile(r"<script\b", re.IGNORECASE)
@@ -39,8 +42,9 @@ def light_text_accent(css: str) -> str | None:
 
 
 def problems(root: Path) -> list[str]:
-    """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, and each .astro file
-    in src/ that holds a style element, a script element or a style attribute."""
+    """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, each .astro file in
+    src/ that holds a style element or a style attribute, and each .astro file but the two live components that holds a
+    script element."""
     src = root / "src"
     found = []
     for path in sorted(src.rglob("*")):
@@ -49,11 +53,10 @@ def problems(root: Path) -> list[str]:
             found.append(f"{relative}: the site's CSS belongs in {STYLESHEET}")
         if path.suffix == ".astro":
             text = path.read_text(encoding="utf-8")
-            for pattern, what in (
-                (STYLE_ELEMENT, "a <style> element"),
-                (SCRIPT_ELEMENT, "a <script> element"),
-                (STYLE_ATTRIBUTE, "a style attribute"),
-            ):
+            rules = [(STYLE_ELEMENT, "a <style> element"), (STYLE_ATTRIBUTE, "a style attribute")]
+            if relative not in SCRIPTED:
+                rules.append((SCRIPT_ELEMENT, "a <script> element"))
+            for pattern, what in rules:
                 if pattern.search(text):
                     found.append(f"{relative}: holds {what}")
     return found
@@ -106,6 +109,17 @@ class TheCheckFindsWhatBreaksThem(unittest.TestCase):
     def test_a_script_element_fails(self):
         self.write("src/pages/page.astro", '<p>x</p>\n<script src="./x.ts"></script>\n')
         self.assertEqual(problems(self.root), ["src/pages/page.astro: holds a <script> element"])
+
+    def test_a_script_element_in_another_component_fails(self):
+        self.write("src/components/LiveAnswers.astro", "<p>x</p>\n<script>import './x.ts';</script>\n")
+        self.assertEqual(problems(self.root), ["src/components/LiveAnswers.astro: holds a <script> element"])
+
+    def test_the_two_live_components_may_hold_a_script_but_no_style(self):
+        self.write("src/components/LiveQuestions.astro", "<p>x</p>\n<script>import '../live/page.ts';</script>\n")
+        self.write("src/components/LiveSpending.astro", "<p>x</p>\n<script>import '../live/paid-for-page.ts';</script>\n")
+        self.assertEqual(problems(self.root), [])
+        self.write("src/components/LiveSpending.astro", "<p style=\"color: red\">x</p>\n<script>import './x.ts';</script>\n")
+        self.assertEqual(problems(self.root), ["src/components/LiveSpending.astro: holds a style attribute"])
 
     def test_a_style_attribute_fails(self):
         self.write("src/components/Inline.astro", "<p style = \"color: red\">x</p>\n")

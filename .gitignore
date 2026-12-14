@@ -2,5 +2,8 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+# Local Worker secrets, if the owner ever makes them; the Worker's real secrets are set with wrangler secret put.
+.dev.vars*
+.env*
 __pycache__/
 .DS_Store

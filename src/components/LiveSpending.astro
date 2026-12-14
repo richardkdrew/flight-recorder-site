@@ -1,0 +1,13 @@
+---
+// The figures on /live/paid-for/ and their script (ADR 0005): one of the two components that hold a <script>. Without
+// JavaScript the list says what it needs; the script fills it from GET /api/live/spending, through textContent
+// (src/live/paid-for-page.ts).
+---
+
+<ul id="fr-live-spending" class="fr-live-spending" aria-live="polite">
+  <li>These figures are read from the spending ledger when the page opens, and need JavaScript.</li>
+</ul>
+
+<script>
+  import "../live/paid-for-page.ts";
+</script>

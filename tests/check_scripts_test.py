@@ -23,10 +23,18 @@ def load(name: str):
 check_packages = load("check_packages")
 check_site = load("check_site")
 
+CORE_URL = "https://github.com/richardkdrew/flight-recorder/releases/download/v0.7.0/flight-core-0.7.0.tgz"
+
 ALLOWED = {
     "name": "site",
-    "dependencies": {"astro": "7.4.14", "@astrojs/starlight": "0.43.2"},
-    "devDependencies": {"wrangler": "4.162.0"},
+    "dependencies": {
+        "astro": "7.4.14",
+        "@astrojs/starlight": "0.43.2",
+        "@anthropic-ai/sdk": "1.12.0",
+        "zod": "4.6.7",
+        "@flight/core": CORE_URL,
+    },
+    "devDependencies": {"wrangler": "4.162.0", "typescript": "7.0.2"},
 }
 
 
@@ -74,10 +82,45 @@ class CheckPackagesTest(unittest.TestCase):
             good = Path(folder) / "good.json"
             bad = Path(folder) / "bad.json"
             good.write_text(json.dumps(ALLOWED))
-            bad.write_text(json.dumps(with_change("devDependencies", "typescript", "5.9.3")))
+            bad.write_text(json.dumps(with_change("devDependencies", "eslint", "9.39.1")))
             self.assertEqual(quiet(lambda: check_packages.main(["check_packages.py", str(good)])), 0)
             self.assertEqual(quiet(lambda: check_packages.main(["check_packages.py", str(bad)])), 1)
             self.assertEqual(quiet(lambda: check_packages.main(["check_packages.py", str(Path(folder) / "missing.json")])), 2)
+
+    def test_the_first_packages_alone_still_pass(self) -> None:
+        manifest = {"dependencies": {"astro": "7.4.14", "@astrojs/starlight": "0.43.2"}, "devDependencies": {"wrangler": "4.162.0"}}
+        self.assertEqual(check_packages.problems(manifest), [])
+
+    def test_the_live_packages_need_exact_versions(self) -> None:
+        for section, name in [("dependencies", "@anthropic-ai/sdk"), ("dependencies", "zod"), ("devDependencies", "typescript")]:
+            with self.subTest(name=name):
+                found = check_packages.problems(with_change(section, name, "^1.0.0"))
+                self.assertEqual(len(found), 1)
+                self.assertIn(name, found[0])
+
+    def test_the_core_is_allowed_only_at_its_release_url_with_matching_versions(self) -> None:
+        base = "https://github.com/richardkdrew/flight-recorder/releases/download"
+        self.assertEqual(check_packages.problems(with_change("dependencies", "@flight/core", f"{base}/v0.8.1/flight-core-0.8.1.tgz")), [])
+        for version in [
+            "0.7.0",
+            f"{base}/v0.7.0/flight-core-0.8.0.tgz",
+            f"{base}/v0.7/flight-core-0.7.tgz",
+            "https://github.com/someone-else/flight-recorder/releases/download/v0.7.0/flight-core-0.7.0.tgz",
+            f"{base}/v0.7.0/flight-core-0.7.0.tgz?x=1",
+            "github:richardkdrew/flight-recorder",
+            7,
+        ]:
+            with self.subTest(version=version):
+                found = check_packages.problems(with_change("dependencies", "@flight/core", version))
+                self.assertEqual(len(found), 1)
+                self.assertIn("@flight/core", found[0])
+
+    def test_the_core_in_dev_dependencies_is_refused(self) -> None:
+        manifest = json.loads(json.dumps(ALLOWED))
+        manifest["devDependencies"]["@flight/core"] = manifest["dependencies"].pop("@flight/core")
+        found = check_packages.problems(manifest)
+        self.assertTrue(found)
+        self.assertTrue(all("@flight/core" in line for line in found))
 
     def test_the_repository_package_json_passes(self) -> None:
         self.assertEqual(quiet(lambda: check_packages.main(["check_packages.py", str(SCRIPTS.parent / "package.json")])), 0)
