@@ -1,6 +1,6 @@
 ---
 title: Front door and map
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC64
