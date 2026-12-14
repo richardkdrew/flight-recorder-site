@@ -42,7 +42,7 @@ const arrows = [
   { from: "orc", to: "Design agent", label: "starts" },
   { from: "Design agent", to: "Test agent", label: "spec" },
   { from: "Test agent", to: "Engineering agent", label: "tests" },
-  { from: "Engineering agent", to: "GitHub pull request and CI", label: "opens" },
+  { from: "Engineering agent", to: "GitHub pull request and CI", label: "code" },
   { from: "Spec review agent", to: "Design agent", label: "reviews" },
   { from: "Code review agent", to: "Engineering agent", label: "reviews" },
   { from: "GitHub pull request and CI", to: "orc", label: "checks" },
