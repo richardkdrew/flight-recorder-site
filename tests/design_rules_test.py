@@ -7,7 +7,8 @@ The light theme sets links in the darker accent text colour: Starlight's own lig
 which is too light on white to read.
 The look (docs/specs/front-door-and-map.md): outside its :root blocks, the stylesheet sets every font-size from the type
 scale (--fr-text-…) and every margin, padding and gap from the spacing scale (--fr-space-…), 0 or auto; and the
-architecture diagram's and the front page's group cards' rules use no orange, since on the site orange is for actions.
+rules of the architecture diagram, the front page's group cards, the place line and the menu's current page use no
+orange, since on the site orange is for actions.
 """
 
 import re
@@ -49,8 +50,9 @@ FONT_SIZE_TOKEN = re.compile(r"var\(--fr-text-[a-z0-9-]+\)")
 SPACE_TOKEN = re.compile(r"var\(--fr-space-[a-z0-9-]+\)")
 # margin, padding and gap, and their -block, -inline and side forms, and row-gap and column-gap.
 SPACING = re.compile(r"(margin|padding)(-(block|inline)(-(start|end))?|-(top|right|bottom|left))?|(row-|column-)?gap")
-# Classes of the architecture diagram and of the front page's group cards.
-NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-menu-card)[\w-]*")
+# Classes of the architecture diagram, of the front page's group cards and of the place line above each title, and the
+# menu's current page (Starlight marks it with aria-current).
+NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-menu-card|fr-place)[\w-]*|\[aria-current")
 ORANGE = re.compile(r"--(fr-accent|sl-color-accent|sl-color-text-accent|fr-kind-friction)\b")
 
 
@@ -114,7 +116,8 @@ def spacing_scale_problems(css: str) -> list[str]:
 
 
 def orange_problems(css: str) -> list[str]:
-    """Each declaration that uses an orange in a rule whose selector names the diagram's or the group cards' classes."""
+    """Each declaration that uses an orange in a rule whose selector names the diagram's, the group cards' or the place
+    line's classes, or the menu's current page."""
     return [
         f"{selector}: {name}: {value} uses orange, which is for actions only"
         for selector, declarations in css_rules(css)
@@ -160,7 +163,7 @@ class TheSiteKeepsItsDesignRules(unittest.TestCase):
     def test_every_margin_padding_and_gap_is_on_the_spacing_scale(self):
         self.assertEqual(spacing_scale_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
 
-    def test_the_diagram_and_the_group_cards_use_no_orange(self):
+    def test_the_diagram_the_group_cards_the_place_line_and_the_current_page_use_no_orange(self):
         self.assertEqual(orange_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
 
 
@@ -200,7 +203,7 @@ class TheLookIsChecked(unittest.TestCase):
             ],
         )
 
-    def test_orange_in_the_diagram_or_the_group_cards_fails_and_elsewhere_passes(self):
+    def test_orange_in_the_diagram_the_group_cards_the_place_line_or_the_current_page_fails_and_elsewhere_passes(self):
         css = (
             ".sl-link-button.primary { background: var(--fr-accent); }\n"
             ".fr-arch-card { fill: var(--sl-color-bg-nav); stroke: var(--sl-color-gray-5); }\n"
@@ -208,6 +211,10 @@ class TheLookIsChecked(unittest.TestCase):
             "a.fr-arch-part:hover .fr-arch-card { stroke: var(--sl-color-text-accent); }\n"
             ".sl-markdown-content .fr-menu-card-pages a { color: var(--sl-color-accent-high); }\n"
             ".fr-menu-card { border-top: 3px solid var(--fr-kind-friction); }\n"
+            ".fr-place { color: var(--sl-color-text-accent); }\n"
+            ".fr-place-count { color: var(--sl-color-gray-3); }\n"
+            ".sidebar-content a[aria-current='page'] { background-color: var(--sl-color-text-accent); }\n"
+            ".sidebar-content a[aria-current='page'] { background-color: var(--fr-current-bg); }\n"
             ".fr-trace rect { fill: var(--fr-kind-friction); }\n"
         )
         self.assertEqual(
@@ -217,6 +224,8 @@ class TheLookIsChecked(unittest.TestCase):
                 "a.fr-arch-part:hover .fr-arch-card: stroke: var(--sl-color-text-accent) uses orange, which is for actions only",
                 ".sl-markdown-content .fr-menu-card-pages a: color: var(--sl-color-accent-high) uses orange, which is for actions only",
                 ".fr-menu-card: border-top: 3px solid var(--fr-kind-friction) uses orange, which is for actions only",
+                ".fr-place: color: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".sidebar-content a[aria-current='page']: background-color: var(--sl-color-text-accent) uses orange, which is for actions only",
             ],
         )
 

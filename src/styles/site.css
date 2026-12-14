@@ -75,10 +75,15 @@
   --fr-chip-id: 9.25ch;
   --fr-trace-height: 1rem;
   --fr-trace-name: 9.5rem;
-  /* The front page's figures: each at least this wide, so a phone fits two or three to a row. */
-  --fr-figure-min: 7rem;
+  /* The front page's figures: each at least this wide, so its longest label fits on one line, and a phone fits two to a
+     row. */
+  --fr-figure-min: 9.5rem;
   /* The front page's group cards: each at least this wide, so a wide screen fits two to a row and a phone one. */
   --fr-menu-card-min: 24rem;
+  /* How far a group card's link's underline sits below its text. */
+  --fr-underline-offset: 0.2em;
+  /* The menu's current page: a subtle neutral background, a step lighter than the sidebar's. */
+  --fr-current-bg: var(--sl-color-gray-5);
   /* The architecture diagram: its thin and heavier lines, the halo that keeps its labels clear of the lines under
      them, and the width under which it scrolls sideways rather than shrinking. */
   --fr-arch-thin: 1px;
@@ -105,6 +110,8 @@
      accent text colour keeps links at least 4.5:1. */
   --sl-color-text-accent: var(--sl-color-accent-high);
   --fr-tint: color-mix(in srgb, var(--fr-accent) 8%, transparent);
+  /* The light theme's sidebar is the page's white, so a step darker. */
+  --fr-current-bg: var(--sl-color-gray-6);
 }
 
 /* --- Kinds: data-kind picks the kind's colour for whatever marks it --- */
@@ -137,7 +144,15 @@ h1#_top,
   max-inline-size: var(--fr-measure);
 }
 
-/* The place above a title: the sidebar group, the page's place in it, and a story's status. */
+/* The menu's current page: bold on a subtle neutral background, not Starlight's orange fill (orange is for actions). */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+  font-weight: var(--fr-strong-weight);
+  color: var(--sl-color-white);
+  background-color: var(--fr-current-bg);
+}
+
+/* The place above a title: the sidebar group, the page's place in it, and a story's status, in the muted text colour. */
 .fr-place {
   display: flex;
   flex-wrap: wrap;
@@ -148,7 +163,7 @@ h1#_top,
   font-weight: var(--fr-strong-weight);
   letter-spacing: var(--fr-label-tracking);
   text-transform: uppercase;
-  color: var(--sl-color-text-accent);
+  color: var(--sl-color-gray-3);
 }
 
 .fr-place + h1#_top {
@@ -264,10 +279,12 @@ h1#_top,
   list-style: none;
 }
 
+/* Starlight lets a list item's text break anywhere; a figure's label, and the legend's, wrap only between words. */
 .sl-markdown-content .fr-tiles > li {
   margin: 0;
   border-inline-start: var(--fr-border) solid var(--sl-color-gray-5);
   padding-inline: var(--fr-space-md);
+  overflow-wrap: normal;
 }
 
 .sl-markdown-content .fr-tiles > li:first-child {
@@ -367,6 +384,7 @@ h1#_top,
   align-items: center;
   gap: var(--fr-space-2xs);
   margin: 0;
+  overflow-wrap: normal;
 }
 
 /* On a phone the trace's rows stack: the name and count on one line, the marks under them. */
@@ -496,10 +514,11 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   font-weight: var(--fr-strong-weight);
 }
 
-/* --- Front page: Explore, one card per group of the menu --- */
+/* --- Front page: Explore, one card per group of the menu, each as tall as its content --- */
 .sl-markdown-content .fr-menu-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(var(--fr-menu-card-min), 100%), 1fr));
+  align-items: start;
   gap: var(--fr-space-md);
 }
 
@@ -533,13 +552,16 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   margin: 0;
 }
 
+/* The pages are underlined, so they read as links; orange is for actions only, so they stay the text colour. */
 .sl-markdown-content .fr-menu-card-pages a {
   color: var(--sl-color-white);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--sl-color-gray-3);
+  text-underline-offset: var(--fr-underline-offset);
 }
 
 .sl-markdown-content .fr-menu-card-pages a:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--sl-color-white);
 }
 
 /* --- Stories: a friction note quoted from the log reads as a log entry --- */

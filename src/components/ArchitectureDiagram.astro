@@ -230,7 +230,8 @@ function lines(part: Part) {
         <a href="/concepts/breaking-reviews/">code review agent</a> the code.
       </li>
       <li>
-        The engineering agent opens one pull request for each change, and orc reads its checks: the{" "}
+        orc opens one pull request for each change when its spec is drafted; the spec, the tests and the code all go
+        into it, and orc reads its CI checks: the{" "}
         <a href="/concepts/pull-request-record/">GitHub pull request and CI</a>.
       </li>
       <li>orc writes every step to the <a href="/concepts/event-log/">event log</a>.</li>

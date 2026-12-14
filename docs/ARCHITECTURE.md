@@ -50,8 +50,8 @@ Set as tokens in `src/styles/site.css` by `docs/specs/front-door-and-map.md`, fo
   The front page and `/architecture/` follow it; the other pages follow it as they are restyled.
 - **Colour:** flight-recorder orange as the accent, with text in it at least 4.5:1 against the page in both themes; one colour per kind of event (`kindOf` in `src/timeline.ts`) for the trace, the timeline, the legend and the architecture diagram's parts, always beside a label.
   Orange is for actions only (buttons, links' focus and hover), since the friction note's kind is orange too: no new frame, path, rule, bar or decoration is drawn in it, so nothing can be read as a friction note. Emphasis without an action is weight and the text colour, as in the diagram's two heavier paths.
-  The front page and `/architecture/` follow it, checked by `tests/design_rules_test.py`; the other pages follow it as they are restyled.
-- **The menu** is grouped by what a visitor wants to do, in `src/menu.mjs`; a new page joins a group there, and its place above its title follows.
+  The front page, `/architecture/`, the place line above every title and the menu's current page (bold on a subtle neutral background) follow it, checked by `tests/design_rules_test.py`; the other pages follow it as they are restyled.
+- **The menu** is grouped by what a visitor wants to do, in `src/menu.mjs`; a new page joins a group there, and its place above its title, in the muted text colour, follows.
 
 ## Build, test, deploy
 
