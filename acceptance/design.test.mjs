@@ -1,5 +1,5 @@
 // The site design: the served pages, the pages and CSS in dist/, and src/styles/site.css, against data/events.jsonl.
-// AC24 to AC32 of docs/specs/site-design.md.
+// AC24 to AC32 of docs/specs/site-design.md; AC29 is now AC65 (docs/specs/front-door-and-map.md, front-door.test.mjs).
 //
 // Starlight 0.43.2 renders its menu button as a <button popovertarget="starlight__sidebar"> with the text Menu, not as a
 // starlight-menu-button element; AC32 checks that button, the same feature (the spec's Assumptions allow for this).
@@ -41,16 +41,11 @@ const statuses = {
 };
 const labels = ["Fixed", "Partly fixed", "Open"];
 
-/** Every page in a sidebar group, with its group's label and its place in that group. */
-const placed = [
-  ...concepts.map((page, i) => ({ path: page.path, group: "How the factory works", place: `${i + 1} of 8` })),
-  ...stories.map((page, i) => ({ path: page.path, group: "Stories", place: `${i + 1} of 4` })),
-  { path: timeline, group: "The record", place: "1 of 2" },
-  { path: answers, group: "The record", place: "2 of 2" },
-];
+/** The pages AC32 checks that have a sidebar. Their group labels and places (AC29) are now AC65's
+ * (docs/specs/front-door-and-map.md, front-door.test.mjs). */
+const sidebarPages = [...concepts.map((page) => page.path), ...stories.map((page) => page.path), timeline, answers];
 
 /** Every page the site serves, and those of them that have a sidebar. */
-const sidebarPages = placed.map((page) => page.path);
 const served = ["/", ...sidebarPages, "/no-such-page"];
 
 let site;
@@ -311,27 +306,6 @@ for (const story of stories) {
       const shown = others.filter((other) => holds(text, other));
       assert.deepEqual(shown, [], `the front page's link to ${story.path} holds other status labels`);
     }
-  });
-}
-
-// --- AC29: the place and the lede ---
-
-for (const { path, group, place } of placed) {
-  test(`AC29 ${path} shows ${group} and ${place} before its <h1>, and its description as the <p> after it`, async () => {
-    const page = await open(path);
-    const before = beforeTitle(page);
-    assert.ok(holds(before, group), `${path} does not show ${group} inside <main> before its <h1>; there it reads: ${JSON.stringify(before)}`);
-    assert.ok(
-      new RegExp(`(^|\\D)${escape(place)}($|\\D)`).test(before),
-      `${path} does not show ${place} inside <main> before its <h1>; there it reads: ${JSON.stringify(before)}`,
-    );
-    const meta = page.elements("meta").find((element) => element.attrs.name === "description");
-    assert.ok(meta && meta.attrs.content, `${path} has no <meta name="description"> with a content`);
-    const h1 = page.h1();
-    const next = page.all.slice(h1.end + 1).find((node) => node.type === "element");
-    assert.ok(next, `${path} has no element after its <h1>`);
-    assert.equal(next.tag, "p", `the first element after ${path}'s <h1> is a <${next.tag}>, not a <p>`);
-    assert.equal(page.text(next), collapse(meta.attrs.content), `the text of the <p> after ${path}'s <h1>`);
   });
 }
 
