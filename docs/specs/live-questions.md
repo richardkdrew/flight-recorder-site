@@ -183,6 +183,7 @@ The new tests go in new files, with a new helper `acceptance/live.mjs`.
 
 **Other files the build changes that orc watches:** `package.json`, `package-lock.json`, `wrangler.json`, `Makefile`, `tsconfig.json`, `src/worker/tsconfig.json`, `src/worker/worker-configuration.d.ts`, `scripts/check_packages.py`, `tests/design_rules_test.py`, and `scripts/bootstrap-cloudflare`, whose comment gains the D1 permission (Owner setup, step 3).
 `AGENTS.md` is updated by the build: the packages, the Worker's type check and its generated types, the script rule, the Worker's files, the rule that no test calls the model, and that the Worker's secrets are the owner's.
+It also gains a line saying that `wrangler.json` names the Worker `site` and the deploy workflow renames it `flight-recorder-site`, so any Wrangler command run by hand against the deployed Worker names it: `--name flight-recorder-site` for `wrangler secret put`, and `--worker-name flight-recorder-site` for `wrangler preview base-config secret put`.
 
 **Test seams.**
 
@@ -198,9 +199,11 @@ The new tests go in new files, with a new helper `acceptance/live.mjs`.
 
 ## Owner setup
 
+**Done:** the owner has completed all ten steps, including the spending limits in step 6, and checked that the five secrets are set on `flight-recorder-site` for production and as the previews' base config.
+
 Do these once, before this change's first preview; none is repeated for later previews.
 orc has no stop of its own before a preview, so the concierge holds `orc run` for this change until you say the setup is done.
-Step 2 is done: its id is in your answer to Q1.
+Step 2's id is in your answer to Q1.
 
 **Cloudflare** (https://dash.cloudflare.com, the account the site deploys to)
 
@@ -224,10 +227,9 @@ Step 2 is done: its id is in your answer to Q1.
    - `npx --no-install wrangler secret put AI_GATEWAY_URL --name flight-recorder-site`: `https://gateway.ai.cloudflare.com/v1/<your account ID>/flight-recorder-site/anthropic`
    - `npx --no-install wrangler secret put TURNSTILE_SECRET_KEY --name flight-recorder-site` (step 5)
    - `npx --no-install wrangler secret put TURNSTILE_SITE_KEY --name flight-recorder-site` (step 5)
-10. Previews do not inherit production's secrets; instead each new preview receives the Worker's base secrets when it is created. Set them once, in the same checkout, where `wrangler.json` names the Worker: `npx --no-install wrangler preview base-config secret put <NAME>` for each of the five names in step 9, with the same value.
+10. Previews do not inherit production's secrets; instead each new preview receives the Worker's base secrets when it is created. Set them once, with `npx --no-install wrangler preview base-config secret put <NAME> --worker-name flight-recorder-site` for each of the five names in step 9, with the same value.
    This is done once, never per preview: every preview made afterwards receives them.
    A preview made before this step lacks them, which is why the first preview waits; a later change to a base secret reaches only previews made after it, and previews already running keep their values.
-   Add `--worker-name` (or any flag naming the Worker) only if `npx --no-install wrangler preview base-config secret put --help` lists it.
    Overriding one preview's secret (`wrangler preview secret put <NAME> --name <preview>`) is not needed.
 
 ## Out of scope
@@ -241,7 +243,7 @@ Step 2 is done: its id is in your answer to Q1.
 ## Assumptions
 
 - The ledger is in D1 rather than a Durable Object, as Q1's answer settles: Cloudflare's Worker Previews documentation (read 2026-12-14) says each preview gets its own Durable Object namespace and storage, which would give each preview its own 0.50 US dollars a day; the events stay in a Durable Object, where that isolation is what the outline wanted.
-- Previews' secrets (step 10), as the concierge checked against Cloudflare's Worker Previews configuration page: `wrangler preview base-config secret put <NAME>` sets a base secret once, each new preview receives the base secrets when it is created, and a change reaches only previews made after it. The page names no flag for the Worker, so the command runs in the checkout, where `wrangler.json` names it. Part 1 assumed previews use production's secrets, which this corrects.
+- Previews' secrets (step 10), as the concierge checked against Cloudflare's Worker Previews configuration page: `wrangler preview base-config secret put <NAME>` sets a base secret once, each new preview receives the base secrets when it is created, and a change reaches only previews made after it. Because `wrangler.json` names the Worker `site` and the deploy workflow renames it, the command names the Worker with `--worker-name flight-recorder-site`, as the owner ran it. Part 1 assumed previews use production's secrets, which this corrects.
 - Only the Worker is type-checked, as Q1's answer asks: the pages' scripts are bundled by Astro unchecked, and `astro check` would need `@astrojs/check`, a package not agreed. No ESLint or Vitest is added, departing from `TYPESCRIPT.md` section 11: neither was agreed, the pure modules are tested with Node's own runner as `src/timeline.ts` is, and the Worker's routes by the acceptance tests against `wrangler dev`.
 - `typescript`'s version is the newest stable on npm when built, pinned exactly; I could not check which that is, nor that `tsc` and Wrangler 4.162.0's generated types agree with it.
 - `wrangler types` with `main` at the built `./dist/_worker/index.js` may type `EVENTS` from a file that does not exist when `make check-types` runs; if so, the Worker's configuration module narrows that one binding to `DurableObjectNamespace<EventLog>` itself, without a cast, and the generated file stays as Wrangler writes it. Not checked against Wrangler 4.162.0, nor whether it types secrets, which the configuration module parses with zod either way.
