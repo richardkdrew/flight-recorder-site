@@ -10,9 +10,10 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
   No code in this repository writes it.
 - **`data/prepared-answers.json`:** five answers and a retro that a model wrote from `data/events.jsonl` with Flight Recorder's `flight prepare`, committed unchanged once the owner approves it (ADR 0003).
   No code in this repository writes it; showing it calls no model.
-- **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's components and the site's own: the front page, the concept pages, the stories, and `live/paid-for.mdx`, how live questions are paid for.
+- **`src/content/docs/`:** the pages, in Markdown and MDX with Starlight's components and the site's own: the front page, `architecture.mdx` (the whole system in one diagram), the concept pages, the stories, and `live/paid-for.mdx`, how live questions are paid for.
+- **`src/menu.mjs`:** the menu, written once: four groups by what a visitor wants to do (See it run, How it works, What happened, What it costs), each with its pages and a line for its card; `astro.config.mjs` builds Starlight's sidebar from it and the front page's cards read it.
 - **`src/styles/site.css`:** the site's one stylesheet, loaded on every page through Starlight's `customCss`; every colour and size it sets is a CSS custom property (ADR 0004, superseded by ADR 0005 only for scripts).
-- **`src/components/`:** the site's own Astro components, with no `<style>`: the front page's `At a glance` section built from the events, the story cards, the override of Starlight's `PageTitle` (a page's place in its sidebar group, a story's status, the lede), the answers' text, and the two live components, `LiveQuestions.astro` and `LiveSpending.astro`, the only ones with a `<script>` (ADR 0005).
+- **`src/components/`:** the site's own Astro components, with no `<style>`: the front page's `At a glance` section built from the events, the architecture diagram (inline SVG coloured by the stylesheet, with its text version), the front page's cards for the menu's groups, the override of Starlight's `PageTitle` (a page's place in its sidebar group, a story's status, the lede), the answers' text, and the two live components, `LiveQuestions.astro` and `LiveSpending.astro`, the only ones with a `<script>` (ADR 0005).
 - **`src/pages/timeline.astro` and `src/timeline.ts`:** the timeline, every published event grouped by delivery, each event at `/timeline/#<event id>` with its kind and its data, folded away except a friction note's; `src/timeline.ts` also maps an event's type to its kind and counts the record for the front page.
 - **`src/pages/answers.astro` and `src/answers.ts`:** the prepared answers and the retro at `/answers/`, each citation a link to its event on the timeline, with the site's own note under the `Retro` heading on what the retro gets wrong; `src/answers.ts` fails the build when the answers were not written from `data/events.jsonl` or name an event it does not hold, after `src/answers.schema.ts` has read it through a strict schema of format 1; `src/components/ModelText.astro` shows the model's text as `src/answers.ts`' renderer reads it, and the live page's script uses the same renderer.
 - **`src/pages/live.astro` and `src/live/`:** the live page at `/live/`, where a visitor asks a question or runs a retro; `src/live/page.ts` and `src/live/paid-for-page.ts` are the pages' scripts, `src/live/messages.ts` the messages they show, and `src/live/ledger.ts` the ledger's rules (the 10-an-hour count, the day's 0.50 US dollars, the figures), pure and importing nothing.
@@ -33,7 +34,22 @@ The plan it follows is "The public site" in Flight Recorder's `docs/ARCHITECTURE
 - **No visitor's address is stored.** The hourly count is kept under an HMAC of the address with a salt made each UTC day and deleted the next; runs and logs hold no address.
 - **Untrusted text.** Friction notes, change names, visitors' questions and the model's answers are data: shown through Astro's escaping or `textContent`, never as HTML; the answers' lists, code and bold come from the site's own renderer in `src/answers.ts`, which returns blocks and spans, not HTML.
 - **Starlight, with one stylesheet.** Pages keep Starlight's navigation, search, themes, mobile layout and accessibility; the site adds only `src/styles/site.css` and Astro components of its own, loads nothing from another address except Turnstile's script on `/live/`, ships JavaScript of its own only on `/live/` and `/live/paid-for/`, and adds no UI framework, CSS framework or other integration without the owner's agreement (ADR 0005, which supersedes ADR 0004).
+- **One look.** Every page follows "The look" below; a page that departs from it says why in its spec.
 - **Locked and audited.** Every package is pinned, with the lock file committed: `astro`, `@astrojs/starlight`, `@anthropic-ai/sdk` and `zod` at exact versions, `@flight/core` at its release URL checked by the lock file's integrity, and `wrangler` and `typescript` for development; `make check` audits them.
+
+## The look
+
+Set as tokens in `src/styles/site.css` by `docs/specs/front-door-and-map.md`, for every later change to follow.
+
+- **Type:** the system's fonts (ADR 0004), on one scale about 1.25 apart: `--fr-text-xs` 0.8125rem (labels), `--fr-text-sm` 0.875rem (captions, tables), `--fr-text-base` 1rem (body), `--fr-text-lg` 1.25rem (ledes, card titles, `<h3>`), `--fr-text-xl` 1.5625rem (`<h2>`), `--fr-text-2xl` 2rem (`<h1>`), `--fr-text-figure` 2.5rem (figures) and `--fr-text-display` (the front page's title).
+  Starlight's heading sizes are set from it, and every `font-size` in the stylesheet is one of these tokens.
+- **Space:** `--fr-space-3xs` to `--fr-space-2xl` (0.125rem to 4rem); every margin, padding and gap is made of these tokens, `0` or `auto`.
+  `tests/design_rules_test.py` checks both rules.
+- **Numbers are figures or tables:** a number a visitor should take in is a figure (the number large in tabular numerals, its label small beneath) or a cell of a table, never inside a sentence.
+  Ids, times, versions, names, quoted data, the model's text and a page's place (`1 of 9`) are not figures.
+  The front page and `/architecture/` follow it; the other pages follow it as they are restyled.
+- **Colour:** flight-recorder orange as the accent, with text in it at least 4.5:1 against the page in both themes; one colour per kind of event (`kindOf` in `src/timeline.ts`) for the trace, the timeline, the legend and the architecture diagram, always beside a label.
+- **The menu** is grouped by what a visitor wants to do, in `src/menu.mjs`; a new page joins a group there, and its place above its title follows.
 
 ## Build, test, deploy
 
