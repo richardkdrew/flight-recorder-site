@@ -43,11 +43,11 @@ questions:
   - id: Q1
     question: "Should the front page's `<h1>` stay `Flight Recorder`? The newcomer's confusion was whether the site is about the factory or the tool, and the biggest words on the page are the tool's name. The other way is an `<h1>` that names the factory, such as `A software factory, on the record`, with the site's name staying `Flight Recorder` in the header and the browser tab."
     recommendation: "Keep `Flight Recorder`: it is the site's name in the header, the tab and the repository, the first sentence under it now says plainly that the site shows the factory through the tool's record, and AC2's test keeps holding; change it at the preview if the page still reads as a product page."
-    answer: null
+    answer: "Keep `Flight Recorder` as the front page's `<h1>`. It is decided now and will not change at the preview."
   - id: Q2
     question: "Your rule is that no menu group mixes kinds of page. I put `How live questions are paid for` in `Flight Recorder: answers`, after `Live questions` and `Prepared answers`, since it explains the live answers. Is that a mix you accept, or should it have a group of its own, such as `Flight Recorder: what it costs`?"
     recommendation: "Keep it in `Flight Recorder: answers`: it is about those answers and nothing else, and a sixth group of one page would make the menu longer for a newcomer without telling them anything new."
-    answer: null
+    answer: "Keep `How live questions are paid for` in `Flight Recorder: answers`."
 ---
 
 # Start here
@@ -89,10 +89,10 @@ It holds one `<dl>`, written as HTML in the MDX, with each `<dt>` carrying its `
 | The factory | `factory` | richardkdrew's software factory: AI agents, run by orc, that build software one change at a time while the owner approves each step that matters. It writes down every step it takes in the event log. |
 | orc | `orc` | The factory's program that runs a change from start to finish. It starts each agent in turn, stops at each gate for the owner, and writes every step to the event log. |
 | The concierge | `concierge` | The AI assistant the owner talks to. It turns what the owner asks for into orc's commands and reports back what happened. |
-| The owner | `owner` | The person the factory works for: richardkdrew. The owner asks for each change, approves its spec, judges its preview and releases it. |
+| The owner | `owner` | The person the factory works for: richardkdrew. The owner asks for each change, approves its spec, judges its preview, and releases the project. |
 | Agent | `agent` | An AI model given one job in a change, such as writing the spec, the tests or the code, or reviewing one of them. Each agent works inside a harness. |
 | Harness | `harness` | The program an agent runs in, which gives it its tools and sets its limits. The factory builds with one vendor's harness and reviews with another's. |
-| Change (delivery) | `change` | One piece of work the owner asks for, taken from its spec to its release in one pull request. The record calls a change's run through the factory a delivery. |
+| Change (delivery) | `change` | One piece of work the owner asks for, taken from its spec to its merge in one pull request. The record calls a change's run through the factory a delivery. |
 | Spec | `spec` | The written plan for a change: what to build, how, and the criteria that say when it is done. The owner approves it before any code is written. |
 | Gate | `gate` | A point where orc stops a change until the owner decides. There is one to approve the spec, one to judge the preview, and one to release the change. |
 | Escalation | `escalation` | A stop orc makes when a change cannot go on by the factory's rules, such as a review that keeps failing. orc hands the decision to the owner and waits. |
@@ -143,7 +143,7 @@ Inline SVG like the full diagram, by the same rules (no colour attribute, no `<s
 | Part | Colour bar | Links to |
 |---|---|---|
 | `The owner` | `owner` | `/terms/#owner` |
-| `The factory's agents` | `agent` | `/terms/#agent` |
+| `The factory` | `agent` | `/terms/#factory` |
 | `The pull request` | `checks` | `/concepts/pull-request-record/` |
 | `The event log` | the text colour | `/terms/#event-log` |
 | `Flight Recorder` | the text colour | `/terms/#flight-recorder` |
@@ -151,15 +151,15 @@ Inline SVG like the full diagram, by the same rules (no colour attribute, no `<s
 
 | From | To | Label | Line |
 |---|---|---|---|
-| `The owner` | `The factory's agents` | `asks · approves` | heavier |
-| `The factory's agents` | `The pull request` | `opens` | heavier |
-| `The factory's agents` | `The event log` | `every step` | heavier |
+| `The owner` | `The factory` | `asks · approves` | heavier |
+| `The factory` | `The pull request` | `opens` | heavier |
+| `The factory` | `The event log` | `every step` | heavier |
 | `The event log` | `Flight Recorder` | `read by` | heavier |
 | `Flight Recorder` | `The owner` | `proposes fixes` | thin |
 | `Flight Recorder` | `This site` | `exports` | thin |
 
 ```
- ▌The owner ━━━ asks · approves ━━▶ ▌The factory's agents ━━━ opens ━━▶ ▌The pull request
+ ▌The owner ━━━ asks · approves ━━▶ ▌The factory ━━━ opens ━━▶ ▌The pull request
       ▲                                    ┃
       │ proposes fixes                     ┃ every step
       │                                    ▼
@@ -170,7 +170,7 @@ Inline SVG like the full diagram, by the same rules (no colour attribute, no `<s
  ▌This site
 ```
 
-The loop (the owner asks, the agents build and record, Flight Recorder reads the record and proposes fixes to the owner) is the hook drawn as a picture.
+The loop (the owner asks, the factory builds and records, Flight Recorder reads the record and proposes fixes to the owner) is the hook drawn as a picture.
 Its `<figcaption>`, after the `<svg>`, reads `The factory in brief. Every part is on the Architecture page.`, with `Architecture page` a link to `/architecture/`.
 It has no `The diagram in words` of its own: the front-page text above it says the same in words, and each part's name is a link a screen reader reads.
 It is at most `--fr-arch-max` wide, so its labels stay near the type scale on the wide front page.
@@ -258,7 +258,7 @@ The titles are the site's own text, still shown through Astro's expressions.
 | AC19 | the `<h4>`s under `Each change` holding the change name | AC82; the rest of AC19 still holds |
 | AC9 | its GitHub test: the maker's profile is now linked from `/` | AC84; its test for private paths and email addresses still holds |
 
-AC2's front-page `<h1>` stands while Q1 is answered `keep`; if Q1 is answered otherwise, AC2's `<h1>` check and AC77's and AC85's `<h1>` change with it.
+AC2's front-page `<h1>` stands: Q1 is answered `keep`.
 The earlier acceptance files this changes: `acceptance/front-door.test.mjs` (the tests of AC64, AC65, AC68, AC69, AC70, the front-page halves of AC66, AC67 and AC73, and AC72's front-page test, replaced or removed), `acceptance/expected.mjs` (`menu` becomes the five groups, and `deliveries` gains each change's title), `acceptance/timeline.test.mjs` (AC4's heading test), `acceptance/fresh-data.test.mjs` (AC37's two tests), `acceptance/design.test.mjs` (AC27's link text), `acceptance/answers.test.mjs` (AC19's `<h4>` check) and `acceptance/privacy.test.mjs` (AC9's GitHub test).
 The new tests go in a new `acceptance/start-here.test.mjs`.
 
