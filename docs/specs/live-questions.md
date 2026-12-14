@@ -1,6 +1,6 @@
 ---
 title: Live questions
-status: approved
+status: draft
 size: full
 criteria:
   - id: AC52
