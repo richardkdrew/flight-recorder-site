@@ -335,7 +335,7 @@ for (const { path, group, place } of placed) {
   });
 }
 
-// --- AC30: nothing from another address ---
+// --- AC60 (which replaces AC30, docs/specs/live-questions.md): nothing from another address but Turnstile's script ---
 
 /** Every CSS file in dist/, as `{ file, css }`. */
 function builtCss() {
@@ -365,30 +365,53 @@ function outsideCss(css) {
   return found;
 }
 
-test("AC30 no page in dist/ loads anything from another address: src, <link href>, CSS files and <style> elements", () => {
+/** Turnstile's script, the one address on another origin that /live/ may load. */
+const turnstile = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+
+/** The addresses on another origin that an element loads: its src, and a <link>'s href. */
+function outsideAddresses(page) {
+  const origin = new URL(page.url).origin;
+  const found = [];
+  for (const element of page.elements()) {
+    const addresses = [];
+    if ("src" in element.attrs) addresses.push(["src", element.attrs.src.trim()]);
+    if (element.tag === "link" && "href" in element.attrs) addresses.push(["<link href>", element.attrs.href.trim()]);
+    for (const [where, address] of addresses) {
+      let url = null;
+      try {
+        url = new URL(address, page.url);
+      } catch {
+        // Not an address at all; reported as one from elsewhere.
+      }
+      if (!url || url.origin !== origin) found.push({ element, where, address });
+    }
+  }
+  return found;
+}
+
+test("AC60 no page in dist/ but live/index.html loads anything from another address, and no CSS in dist/ does", () => {
   const pages = builtPages();
   assert.ok(pages.length > 0, "dist/ holds no HTML page");
   const problems = [];
-  for (const { file, page } of pages) {
-    const origin = new URL(page.url).origin;
-    for (const element of page.elements()) {
-      const addresses = [];
-      if ("src" in element.attrs) addresses.push(["src", element.attrs.src.trim()]);
-      if (element.tag === "link" && "href" in element.attrs) addresses.push(["<link href>", element.attrs.href.trim()]);
-      for (const [where, address] of addresses) {
-        let url = null;
-        try {
-          url = new URL(address, page.url);
-        } catch {
-          // Not an address at all; reported below.
-        }
-        if (!url || url.origin !== origin) problems.push(`${file}: <${element.tag}> ${where} ${address}`);
-      }
+  for (const { file, page, html } of pages) {
+    if (file !== join("dist", "live", "index.html")) {
+      for (const { element, where, address } of outsideAddresses(page)) problems.push(`${file}: <${element.tag}> ${where} ${address}`);
     }
-    for (const css of styleElements(page.html)) for (const found of outsideCss(css)) problems.push(`${file}: <style> holds ${found}`);
+    for (const css of styleElements(html)) for (const found of outsideCss(css)) problems.push(`${file}: <style> holds ${found}`);
   }
   for (const { file, css } of builtCss()) for (const found of outsideCss(css)) problems.push(`${file} holds ${found}`);
   assert.deepEqual(problems.slice(0, 20), [], `${problems.length} things loaded from another address; the first 20 are listed`);
+});
+
+test("AC60 on live/index.html the one address on another origin is one <script>'s src, Turnstile's script", () => {
+  const live = builtPages().find(({ file }) => file === join("dist", "live", "index.html"));
+  assert.ok(live, "dist/live/index.html does not exist");
+  const found = outsideAddresses(live.page);
+  const shown = found.map(({ element, where, address }) => `<${element.tag}> ${where} ${address}`);
+  assert.equal(found.length, 1, `live/index.html loads ${found.length} addresses from another origin, not 1: ${JSON.stringify(shown)}`);
+  const [{ element, where, address }] = found;
+  assert.ok(element.tag === "script" && where === "src", `live/index.html's one address on another origin is not a <script>'s src: ${shown[0]}`);
+  assert.ok(address.startsWith(turnstile), `live/index.html's one <script> from another origin does not start with ${turnstile}: ${address}`);
 });
 
 // --- AC31: the accent colour and the stylesheet on every page ---

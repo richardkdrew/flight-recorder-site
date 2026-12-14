@@ -52,7 +52,8 @@ for (const version of ["^6.0.0", "~6.0.0", ">=6", "*", "latest"]) {
 
 test("AC10 check_packages.py exits 1 and names a package it does not allow", () => {
   assertRefused(fixture((m) => (m.dependencies["left-pad"] = "1.3.0")), "left-pad", "left-pad is in dependencies");
-  assertRefused(fixture((m) => (m.devDependencies.typescript = "5.9.3")), "typescript", "typescript is in devDependencies");
+  // docs/specs/live-questions.md allows typescript in devDependencies, so its refused example is now eslint.
+  assertRefused(fixture((m) => (m.devDependencies.eslint = "9.39.1")), "eslint", "eslint is in devDependencies");
   assertRefused(
     fixture((m) => {
       delete m.devDependencies.wrangler;
