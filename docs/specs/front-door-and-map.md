@@ -14,7 +14,10 @@ criteria:
     text: "`/architecture/` answers 200 with `Architecture` as its `<h1>`, and inside its `<main>` a `<figure>` holds exactly one `<svg>` written into the page, whose text, whitespace collapsed, holds each of the 13 names in the Approach's table of parts and the arrow label `approve · judge · release`, and whose `<a>` elements are exactly one for each part the table gives an address, each holding that part's name and linking to that address; the front page's `Architecture` section holds a `<figure>` with the same `<svg>` names and links."
   - id: AC67
     kind: new
-    text: "In the architecture `<figure>` on `/architecture/` and on `/`, outside the `<svg>`, an `<ol>` names each of the 13 parts and links each part the table gives an address to that address, and one of its items holds the words `approve`, `judge` and `release`; and the `<svg>` has a `<title>`, holds no `<image>`, `<foreignObject>`, `<script>` or `<style>` element, no `href` or `xlink:href` that is not a path on the site or a `#` fragment, and no `fill`, `stroke`, `color` or `style` attribute."
+    text: "In the architecture `<figure>` on `/architecture/` and on `/`, outside the `<svg>`, an `<ol>` names each of the 13 parts and links each part the table gives an address to that address, and one of its items holds the words `approve`, `judge` and `release`, and one holds `AI Gateway` and `Cloudflare`; and the `<svg>` has a `<title>`, holds no `<image>`, `<foreignObject>`, `<script>` or `<style>` element, no `href` or `xlink:href` that is not a path on the site or a `#` fragment, and no `fill`, `stroke`, `color` or `style` attribute."
+  - id: AC73
+    kind: new
+    text: "In the `<svg>` of the architecture `<figure>` on `/architecture/` and on `/`, the elements with a `data-from` attribute are exactly the 14 arrows of the Approach's table of arrows, each once and in any order: each has a `data-from` and a `data-to` that are its two parts' names exactly as the table of parts writes them, and its text, whitespace collapsed, is exactly its label; so among them are `orc` to `The owner` labelled `approve · judge · release` and `This site` to `AI Gateway` labelled `live questions`."
   - id: AC68
     kind: new
     text: "On `/`, the text from the end of the `<h1>` `Flight Recorder` to the start of the first `<h2>`, whitespace collapsed, is exactly `A software factory of AI agents that turns approved specs into merged pull requests, records every step, and built Flight Recorder to read that record back. Ask a live question See how it works`, and the only links there are, in order, `Ask a live question` to `/live/` and `See how it works` to `/architecture/`."
@@ -76,7 +79,7 @@ A new `src/menu.mjs` exports the four groups, each with its label, a one-line de
 `src/components/PageTitle.astro` keeps working out each page's group and place from Starlight's sidebar, so the place line follows the new groups with no change of its own (AC65); its check that a story has a status now picks out a story by its id starting `stories/`, not by its group's label, which is now `What happened`.
 Starlight's previous and next links follow the new order.
 
-**The Architecture page** (AC66, AC67).
+**The Architecture page** (AC66, AC67, AC73).
 `src/content/docs/architecture.mdx`, at `/architecture/`, titled `Architecture`, with the description `Every part of the factory and of this site, and how a change moves between them.`, which the place line and lede show as on every other page.
 It holds the diagram, `src/components/ArchitectureDiagram.astro`, and nothing more: the diagram's text version is the page's text.
 The front page uses the same component.
@@ -105,15 +108,36 @@ Nothing in the diagram is orange, the accent or the friction note's kind colour 
 How it is drawn:
 
 - One `<svg>` with a `viewBox` about the content column's width (about 720 by 440 units), so its labels render near the type scale's sizes on a wide screen; the parts' positions are constants in the component, written as SVG attributes.
-- Five frames, labelled in small capitals: `You` (the owner above the concierge), `The factory` (orc, then two lanes of agents: `Builders` with the design, test and engineering agents, and `Reviewers · a different vendor` with the spec review and code review agents), `GitHub` (the pull request and CI), `The record` (the event log, then Flight Recorder's export) and `This site` (this site, with `timeline · stories · answers · live questions` beneath its name, then AI Gateway).
+- Six frames, labelled in small capitals: `You` (the owner above the concierge), `The factory` (orc, then two lanes of agents: `Builders` with the design, test and engineering agents, and `Reviewers · a different vendor` with the spec review and code review agents), `GitHub` (the pull request and CI), `The record` (the event log, then Flight Recorder's export), `This site` (this site, with `timeline · stories · answers · live questions` beneath its name) and `Cloudflare` (AI Gateway, Cloudflare's own service, outside this site's frame, with the `live questions` arrow crossing from one frame to the other).
 - Each part is a card like the site's other cards: the page's panel colour, a thin grey border, rounded corners, and a bar down its left edge in the colour the table gives it; its name in the text colour at `--fr-text-sm`, bold; a muted line beneath it where it helps (`runs orc`, `runs the stages`, `writes the spec`, ...).
 - Arrows: thin grey lines with small heads; the path a change takes (owner, concierge, orc, the builders, the pull request) and the path of the record (orc, event log, export, this site) are heavier lines, about twice as thick, in the text colour, so they stand out from the grey arrows by weight and contrast, not by hue (Q3).
 - An arrow from orc back to the owner, a thin grey line like the others, labelled `approve · judge · release`: the owner's decisions at the gates, drawn in the picture as well as in its text version.
-- Arrow labels are short, in `--fr-text-xs`, muted: `asks`, `runs`, `approve · judge · release`, `opens`, `checks`, `every step`, `exports`, `built from`, `live questions`.
+- Arrow labels are short, in `--fr-text-xs`, muted, as the table of arrows gives them.
+- Each arrow is one element, a `<g class="fr-arch-arrow">` with `aria-hidden="true"`, whose `data-from` and `data-to` attributes name the two parts it joins, exactly as the table of parts writes them, and which holds its line, its head and a `<text>` with its label; no other element in the `<svg>` has a `data-from` (AC73).
+
+  The table of arrows, every arrow the diagram draws:
+
+  | From | To | Label | Line |
+  |---|---|---|---|
+  | `The owner` | `The concierge` | `asks` | heavier: the path of a change |
+  | `The concierge` | `orc` | `runs` | heavier: the path of a change |
+  | `orc` | `Design agent` | `starts` | heavier: the path of a change |
+  | `Design agent` | `Test agent` | `spec` | heavier: the path of a change |
+  | `Test agent` | `Engineering agent` | `tests` | heavier: the path of a change |
+  | `Engineering agent` | `GitHub pull request and CI` | `opens` | heavier: the path of a change |
+  | `Spec review agent` | `Design agent` | `reviews` | thin: a review |
+  | `Code review agent` | `Engineering agent` | `reviews` | thin: a review |
+  | `GitHub pull request and CI` | `orc` | `checks` | thin: the checks orc reads |
+  | `orc` | `Event log` | `every step` | heavier: the path of the record |
+  | `Event log` | `Flight Recorder export` | `exports` | heavier: the path of the record |
+  | `Flight Recorder export` | `This site` | `built from` | heavier: the path of the record |
+  | `This site` | `AI Gateway` | `live questions` | thin: crosses from `This site` to `Cloudflare` |
+  | `orc` | `The owner` | `approve · judge · release` | thin: the owner's decisions at the gates |
+
 - Each linked part is an SVG `<a>` around its card, with the site's visible focus ring and a hover that lifts its border to the text colour; decorative frames and arrows are `aria-hidden="true"`.
 - No colour is an attribute: every fill and stroke comes from the stylesheet through the diagram's `fr-arch` classes and `data-kind`, so the diagram follows the theme.
 - On a screen narrower than 40rem, the figure keeps a minimum width and scrolls sideways, as the tables do; the text version below it reflows.
-- The `<figure>` holds, after the `<svg>`, its text version: a `<details>` `The diagram in words` (open on `/architecture/`, closed on the front page) holding an `<ol>`, one item per step of the flow, naming each part with its links: the owner asks the concierge, which runs orc; orc runs each change through its stages; orc stops at each gate for the owner to approve the spec, judge the preview and release the change (`approve · judge · release`), and when a run needs the owner's decision; the builders write the spec, the tests and the code; the reviewers, from a different vendor, review the spec and the code; each change is one GitHub pull request whose CI checks orc reads; orc writes every step to the event log; Flight Recorder exports its own events once the owner approves them; this site is built from that export, and its live questions reach the model through AI Gateway.
+- The `<figure>` holds, after the `<svg>`, its text version: a `<details>` `The diagram in words` (open on `/architecture/`, closed on the front page) holding an `<ol>`, one item per step of the flow, naming each part with its links: the owner asks the concierge, which runs orc; orc runs each change through its stages; orc stops at each gate for the owner to approve the spec, judge the preview and release the change (`approve · judge · release`), and when a run needs the owner's decision; the builders write the spec, the tests and the code; the reviewers, from a different vendor, review the spec and the code; each change is one GitHub pull request whose CI checks orc reads; orc writes every step to the event log; Flight Recorder exports its own events once the owner approves them; this site is built from that export; and the site's live questions reach the model through AI Gateway, a Cloudflare service outside the site.
 
 **The front page** (AC68 to AC71).
 `src/content/docs/index.mdx` keeps Starlight's splash template and its `Flight Recorder` `<h1>`.
@@ -203,28 +227,36 @@ The front page:
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The diagram (heavier lines in the text colour `━━▶` for the path of a change and the path of the record, thin grey lines `──▶` for the rest; nothing orange):
+The diagram (heavier lines in the text colour `━━▶` for the path of a change and the path of the record, thin grey lines `──▶` for the rest; nothing orange; each arrow is a row of the table of arrows):
 
 ```
-┌ YOU ───────────────┐  ┌ THE FACTORY ───────────────────────────────────────────┐  ┌ GITHUB ──────────┐
-│ ▌The owner ◀───────┼──┼──┐  approve · judge · release                          │  │                  │
-│      ┃ asks        │  │  │          ┌ BUILDERS ─────────────────────────────┐  │  │ ▌GitHub pull     │
-│      ▼             │  │  │          │ ▌Design    ▌Test      ▌Engineering    │  │  │  request and CI  │
-│ ▌The concierge ━━━━┿━━┿▶▌orc ━━━━━━▶│  agent      agent      agent ━━━━━━━━━┿━━┿━▶│  one change,     │
-│  runs orc          │  │  runs the   └───────────────────────────────────────┘  │  │  one pull request│
-│                    │  │  stages     ┌ REVIEWERS · A DIFFERENT VENDOR ───────┐  │  │                  │
-│                    │  │    ◀────────│ ▌Spec review agent  ▌Code review agent│◀─┼──┼── checks         │
-└────────────────────┘  └──┃─────────────────────────────────────────────────────┘  └──────────────────┘
-                           ┃ every step
-┌ THE RECORD ──────────────▼─────────────────┐   ┌ THIS SITE ──────────────────────────────────────────┐
-│ ▌Event log ━━ exports ━━▶ ▌Flight ━━━━━━━━━┿━━▶│ ▌This site  ── live questions ──▶ ▌AI Gateway       │
-│                            Recorder        │   │  timeline · stories                                 │
-│                            export          │   │  answers · live questions                           │
-└────────────────────────────────────────────┘   └─────────────────────────────────────────────────────┘
+┌ YOU ─────────────┐  ┌ THE FACTORY ─────────────────────────────────────────────────────────────┐       ┌ GITHUB ────────────┐
+│ ▌The owner ◀─────┼──┼───────────┐ approve · judge · release                                    │       │                    │
+│     ┃            │  │           │       ┌ BUILDERS ────────────────────────────────────────┐   │       │                    │
+│     ┃ asks       │  │           │ starts│                                                  │   │ opens │                    │
+│ ▌The concierge ━━┿━━┿━ runs ━━▶▌orc ━━━━┿▶▌Design ━ spec ━▶ ▌Test ━ tests ━▶ ▌Engineering ━┿━━━┿━━━━━━━┿▶▌GitHub pull       │
+│  runs orc        │  │ runs the  ┃ ▲     │  agent             agent            agent        │   │       │ request and CI     │
+│                  │  │   stages  ┃ │     └───▲───────────────────────────────────▲──────────┘   │       │       │            │
+└──────────────────┘  │           ┃ │         │ reviews                           │ reviews      │       │       │            │
+                      │           ┃ │     ┌───┼─ REVIEWERS · A DIFFERENT VENDOR ──┼──────────┐   │       │       │            │
+                      │           ┃ │     │ ▌Spec review agent            ▌Code review agent │   │       │       │            │
+                      │           ┃ │     └──────────────────────────────────────────────────┘   │       │       │            │
+                      │           ┃ └────────────────────── checks ──────────────────────────────┼───────┼───────┘            │
+                      └───────────┃──────────────────────────────────────────────────────────────┘       └────────────────────┘
+                                  ┃ every step
+              ┌ THE RECORD ───────▼────────────┐
+              │               ▌Event log       │
+              │                   ┃ exports    │                ┌ THIS SITE ───────────────────┐  ┌ CLOUDFLARE ─┐
+              │                   ▼            │                │                              │  │             │
+              │               ▌Flight Recorder━┿━━ built from ━━┿▶▌This site ─ live questions ─┼──┼▶▌AI Gateway │
+              │                export          │                │  timeline · stories          │  └─────────────┘
+              └────────────────────────────────┘                │  answers · live questions    │
+                                                                └──────────────────────────────┘
 ```
 
 The owner's bar is yellow, the concierge's grey, the builders' blue, the reviewers' violet, GitHub's green and AI Gateway's dark grey, their kinds' colours; orc's, the event log's, the export's and this site's bars are the text colour.
 The arrow from orc to the owner, `approve · judge · release`, is a thin grey line like the others, its label in the same small muted type.
+AI Gateway sits in a frame of its own, `Cloudflare`, outside `This site`, and the thin `live questions` arrow crosses from one frame to the other: the site does not own AI Gateway, it sends its live questions through it.
 
 The Architecture page: the place line `HOW IT WORKS · 1 OF 9`, the `<h1>` `Architecture`, the lede, the diagram, and `The diagram in words` open beneath it; Starlight's sidebar on the left with the four groups, and its previous and next links (`Timeline`, `Stages and gates`) at the foot.
 
@@ -248,9 +280,9 @@ No package, lock file, CI, deploy, lint or type setting changes: `package.json`,
 
 **Test seams.**
 
-- The site served by `startSite()` from `acceptance/site.mjs`, fetched and parsed with `visitor()` from `acceptance/visitor.mjs`: `/`, `/architecture/`, and AC64's other pages (AC64 to AC72).
+- The site served by `startSite()` from `acceptance/site.mjs`, fetched and parsed with `visitor()` from `acceptance/visitor.mjs`: `/`, `/architecture/`, and AC64's other pages (AC64 to AC73).
 - Starlight's sidebar `<nav>` outside `<main>`, read in document order for its group labels and links (AC64); the text inside `<main>` before and after the `<h1>` (AC65, AC68, AC71).
-- The `<figure>` holding an `<svg>` with a `<title>` under `/architecture/`'s `<main>` and the front page's `Architecture` section, with its `<svg>`'s text, `<a>` elements and attributes, and its `<ol>` (AC66, AC67).
+- The `<figure>` holding an `<svg>` with a `<title>` under `/architecture/`'s `<main>` and the front page's `Architecture` section, with its `<svg>`'s text, `<a>` elements and attributes, and its `<ol>` (AC66, AC67); the elements in that `<svg>` with a `data-from` attribute, each with its `data-from`, `data-to` and text (AC73).
 - The front page's `<h2>`s and the elements between them (AC69, AC70); AC26's list and AC27's figure as `acceptance/design.test.mjs` finds them (AC69, AC72).
 - `dist/architecture/index.html` after `make build`, which AC60's test already covers with every other page.
 
@@ -265,12 +297,14 @@ No package, lock file, CI, deploy, lint or type setting changes: `package.json`,
 
 ## Assumptions
 
-- No new ADR: the type and spacing scales are tokens in the one stylesheet and the diagram is an Astro component with no style or script, all of which ADR 0004 already allows, and the system's fonts stay (Q1), so nothing in it is superseded; the look is recorded in `docs/ARCHITECTURE.md`, as you asked.
+- No new ADR, as you confirmed: the type and spacing scales are tokens in the one stylesheet and the diagram is an Astro component with no style or script, all of which ADR 0004 already allows, and the system's fonts stay (Q1), so nothing in it is superseded; the look is recorded in `docs/ARCHITECTURE.md` and `AGENTS.md`.
 - I read your rule that orange is for actions only as holding for everything this change draws: the diagram, its arrows, the group cards (whose orange top rule I removed) and the front page's figures; the buttons and the site's link focus and hover stay orange, and the friction note's kind keeps its orange in the trace and the legend. The other pages' non-action orange is under Later, since restyling them is out of scope.
 - The orc-to-owner arrow is a thin grey line, not a heavy one, since it is neither the path of a change nor of the record; its label makes it visible. The owner's card loses its muted line (`approves, accepts, releases`), which the arrow now says.
 - The diagram's no-orange rule is checked in `tests/design_rules_test.py` by the classes `fr-arch…` and `fr-menu-card…`, the names the build gives the diagram's and the group cards' elements; the criteria cannot check a colour, since the tests read HTML.
 - The front page keeps `Flight Recorder` as its `<h1>` (AC2), with the factory in the one sentence beneath it; the sentence is my wording, a one-line correction.
-- The group cards' lines, the Architecture page's description, the diagram's sub-labels and arrow labels, and the text version's wording are mine; only the part names and links are checked.
+- The group cards' lines, the Architecture page's description, the diagram's sub-labels and arrow labels, and the text version's wording are mine; the part names, their links and the arrows (from, to and label) are checked.
+- The table of arrows follows your list: the path of a change runs through the builders in the order they work (`starts`, `spec`, `tests`, `opens`), so each arrow joins two named parts rather than a lane; each reviewer's arrow points at the builder whose work it reviews; and the `checks` arrow runs from the pull request back to orc, which reads them. The labels `starts`, `spec`, `tests` and `reviews` are new, since every arrow now has one.
+- The arrows' attributes are `data-from` and `data-to`, which name parts and carry no colour, so they sit within AC67's rule on attributes.
 - The front page's section headings are `At a glance` (kept, so AC26 and AC27 hold unchanged), `Architecture` and `Explore`.
 - The parts' links are my mapping of each part to the nearest concept page: the owner to Stages and gates (where the owner decides), orc to Escalations (orc stops a run for the owner), the design, engineering and spec review agents to Builders and reviewers from different vendors, the test agent to Acceptance tests frozen before the build, the code review agent to Reviews that break the code on purpose, GitHub to The pull request as the record, and the event log and the export to The event log. The concierge, this site and AI Gateway have no concept page, so no link. The evals have no part.
 - Both reviewers, not only code review, are shown as from a different vendor, as `/concepts/different-vendors/` says of the published data; the lanes name no vendor, since the vendors can change.
