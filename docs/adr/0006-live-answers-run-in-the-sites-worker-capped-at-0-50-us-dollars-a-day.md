@@ -1,12 +1,12 @@
-# 0006: Live answers run in the site's Worker on claude-haiku-5-5 through AI Gateway, capped at 1 US dollar a day by a ledger that production and previews share
+# 0006: Live answers run in the site's Worker on claude-haiku-5-5 through AI Gateway, capped at 0.50 US dollars a day by a ledger that production and previews share
 
 Status: proposed
 Date: 2026-12-14
 
 ## Context
 
-Flight Recorder's part 1 (its `docs/specs/live-questions.md` and ADR 0012) packed its core as one tarball per release, gave it a `modelId`, a `Spending` ledger it asks before every model call, and a retro's `onProgress`, and outlined this part: the core installed from the release's URL, routes behind Turnstile, 10 questions or retros an hour per visitor, a 1-dollar day shared by production and previews, the events in a Durable Object named by their digest, and the ledger in a second Durable Object.
-The owner accepted Cloudflare's Workers Paid plan (5 US dollars a month) and an Anthropic workspace for the site with a 35-dollar monthly limit.
+Flight Recorder's part 1 (its `docs/specs/live-questions.md` and ADR 0012) packed its core as one tarball per release, gave it a `modelId`, a `Spending` ledger it asks before every model call, and a retro's `onProgress`, and outlined this part: the core installed from the release's URL, routes behind Turnstile, 10 questions or retros an hour per visitor, a daily spending cap shared by production and previews, the events in a Durable Object named by their digest, and the ledger in a second Durable Object.
+The owner accepted Cloudflare's Workers Paid plan (5 US dollars a month) and an Anthropic workspace for the site with a 16-dollar monthly limit.
 Cloudflare's Worker Previews give each preview its own Durable Object namespace and storage, and do not inherit production's secrets; so a ledger in a Durable Object of the site's Worker cannot be shared with previews.
 The deploy workflow runs from `main` and uploads only `dist/` and `wrangler.json`.
 The site's visitors are the public, and the data the model reads is the published export only.
@@ -17,8 +17,8 @@ The site's visitors are the public, and the data the model reads is the publishe
 - `@flight/core` is installed from `https://github.com/richardkdrew/flight-recorder/releases/download/v<version>/flight-core-<version>.tgz`, checked by `package-lock.json`'s `integrity`; the Worker passes it the Anthropic SDK's tool runner, pointed at Cloudflare's AI Gateway, with `modelId` `claude-haiku-5-5`.
 - The model provider is Anthropic, through AI Gateway, with the site's own key in the `flight-recorder-site` workspace; what reaches it is the visitor's question, the core's prompts and the published events the core's tools return, under Anthropic's commercial API terms. AI Gateway's logs keep the questions, and the page says so.
 - The published events are in a SQLite-backed Durable Object, `EventLog`, named by the SHA-256 of the bundled `data/events.jsonl` and built from it on first use; each preview gets its own, so no preview's data reaches production's.
-- The ledger (each run's cost, the day's spending, and the hourly counts) is in one D1 database, `flight-recorder-site-ledger`, bound by the same id in production and in `previews`, so every version spends from one 1-dollar UTC day. The Worker creates its tables, so the deploy has no database step.
-- Before each model call the core asks the ledger, which refuses once the UTC day's spending is 1 US dollar; a reply AI Gateway served from its cache (`cf-aig-cache-status: HIT`) is recorded as costing nothing.
+- The ledger (each run's cost, the day's spending, and the hourly counts) is in one D1 database, `flight-recorder-site-ledger`, bound by the same id in production and in `previews`, so every version spends from one UTC day's 0.50 US dollars. The Worker creates its tables, so the deploy has no database step.
+- Before each model call the core asks the ledger, which refuses once the UTC day's spending is 0.50 US dollars; a reply AI Gateway served from its cache (`cf-aig-cache-status: HIT`) is recorded as costing nothing.
 - Every run keeps the core's `DEFAULT_LIMITS` (at most 10 model calls, 120 seconds, and 4,096 output tokens for a question); the Worker passes no limits of its own, and a run stopped by one shows no part of its answer.
 - A visitor's address is never stored: the hourly count is kept under an HMAC of it with a random salt made for each UTC day and deleted the next.
 - The Worker's keys are Worker secrets the owner sets once, for production and as the base secrets every new preview receives; with any missing, live questions are off.
@@ -27,7 +27,7 @@ The site's visitors are the public, and the data the model reads is the publishe
 
 ## Alternatives
 
-- **The ledger in a second Durable Object** (the outline): each preview would get its own, so previews would not share the dollar.
+- **The ledger in a second Durable Object** (the outline): each preview would get its own, so previews would not share the day's 0.50 US dollars.
 - **The ledger in a separate Worker holding a Durable Object:** a second deploy, which the deploy workflow on `main` cannot make before this change's first preview, and a second Worker to keep.
 - **The events in D1:** a preview's data set would overwrite production's, and the deploy would need a database step.
 - **Workers KV for the counts:** no atomic increment, so two requests at once could both take the tenth question.
@@ -37,9 +37,9 @@ The site's visitors are the public, and the data the model reads is the publishe
 
 ## Consequences
 
-- The site is no longer only static files: it has a Worker, a Durable Object, a D1 database, five secrets and outside calls to Turnstile and AI Gateway, and costs the Workers Paid plan plus at most about 1 dollar a day.
-- Trying a preview spends from production's dollar, as the owner asked.
-- A run can pass the dollar by the calls already in flight, a few cents at most; Anthropic's 35-dollar monthly limit is the backstop.
+- The site is no longer only static files: it has a Worker, a Durable Object, a D1 database, five secrets and outside calls to Turnstile and AI Gateway, and costs the Workers Paid plan plus at most about 0.50 US dollars a day.
+- Trying a preview spends from production's 0.50 US dollars, as the owner asked.
+- A run can pass the 0.50 US dollars by the calls already in flight, a few cents at most; Anthropic's 16-dollar monthly limit is the backstop.
 - D1 keeps 30 days of Time Travel on the paid plan, so the ledger can be restored to any point in that window; the events need no backup, since they are rebuilt from the bundle.
 - A new core is a new release URL and lock entry, a change of its own.
 - The hourly count starts again at 00:00 UTC, when the salt changes.

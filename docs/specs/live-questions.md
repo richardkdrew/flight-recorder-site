@@ -5,19 +5,19 @@ size: full
 criteria:
   - id: AC52
     kind: new
-    text: "On the site started by `startLiveSite()`, `POST /api/live/ask` and `POST /api/live/retro` refuse with an `application/problem+json` body whose `type` and `status` are, in turn: `bad-request` 400 for an ask whose `question` is missing, blank, or longer than 500 characters; `turnstile-failed` 403 with no `token`, or with a token the fake `siteverify` answers `success: false`; `visitor-limit` 429 with a `retryAt` later than now and at most an hour from now, once 10 asks or retros by the same visitor were accepted in the past hour; and `budget-spent` 503 with `resetsAt` the next UTC midnight, once the UTC day's spending is 1 US dollar. In each case the fake gateway gets no request, and after a 400 or 403 `GET /api/live/status` still gives the same `left`."
+    text: "On the site started by `startLiveSite()`, `POST /api/live/ask` and `POST /api/live/retro` refuse with an `application/problem+json` body whose `type` and `status` are, in turn: `bad-request` 400 for an ask whose `question` is missing, blank, or longer than 500 characters; `turnstile-failed` 403 with no `token`, or with a token the fake `siteverify` answers `success: false`; `visitor-limit` 429 with a `retryAt` later than now and at most an hour from now, once 10 asks or retros by the same visitor were accepted in the past hour; and `budget-spent` 503 with `resetsAt` the next UTC midnight, once the UTC day's spending is 0.50 US dollars. In each case the fake gateway gets no request, and after a 400 or 403 `GET /api/live/status` still gives the same `left`."
   - id: AC53
     kind: new
     text: "With the fake `siteverify` accepting and the fake gateway answering with recorded replies that call a tool and then answer, citing an event id the tool returned, `POST /api/live/ask` answers 200 JSON `{kind: \"answer\", text, cites}` equal to the recorded answer's text and cited ids; every request the fake gateway got was a `POST` to `<AI_GATEWAY_URL>/v1/messages` whose JSON `model` is `claude-haiku-5-5`, with the `x-api-key` header set to the configured key and `cf-aig-authorization` to `Bearer ` plus the configured gateway token; and `left` from `GET /api/live/status` is one lower than before. When the first reply's usage is 2,000,000 input tokens (1 US dollar by `costUsd`), the same request instead answers 503 problem `budget-stopped`, and its body holds neither the recorded answer's text nor a `cites` field. When every recorded reply calls a tool, the same request makes exactly 10 requests to the fake gateway and answers 502 problem `answer-failed`, whose body holds neither a `text` nor a `cites` field, and `spentTodayUsd` from `GET /api/live/spending` rises by the sum of `costUsd(\"claude-haiku-5-5\", usage)` over all 10 replies, within 0.000001."
   - id: AC54
     kind: new
-    text: "With `openLedger` from `src/live/ledger.ts` over an empty in-memory `node:sqlite` database, on one UTC day D: `begin(a, \"ask\", t)` for one address `a` succeeds at 10:00, 10:05, ... 10:45 UTC (ten times), and at 10:50 returns `{ok: false, reason: \"visitor_limit\", retryAt: \"<D>T11:00:00.000Z\"}` while `begin` for another address at 10:50 succeeds; at 11:00 `begin(a)` succeeds again; `status(a, t).left` is always 10 minus a's successful begins in the hour before `t`. While that day's `spend` calls total less than 1 US dollar, `allow(t)` is true; once they total 1 or more, `allow(t)` is false and `begin` for any address returns `{ok: false, reason: \"budget_spent\", resetsAt: \"<D+1>T00:00:00.000Z\"}`; at 00:00 UTC on D+1, `allow` is true again."
+    text: "With `openLedger` from `src/live/ledger.ts` over an empty in-memory `node:sqlite` database, on one UTC day D: `begin(a, \"ask\", t)` for one address `a` succeeds at 10:00, 10:05, ... 10:45 UTC (ten times), and at 10:50 returns `{ok: false, reason: \"visitor_limit\", retryAt: \"<D>T11:00:00.000Z\"}` while `begin` for another address at 10:50 succeeds; at 11:00 `begin(a)` succeeds again; `status(a, t).left` is always 10 minus a's successful begins in the hour before `t`. While that day's `spend` calls total less than 0.50 US dollars, `allow(t)` is true; once they total 0.50 or more, `allow(t)` is false and `begin` for any address returns `{ok: false, reason: \"budget_spent\", resetsAt: \"<D+1>T00:00:00.000Z\"}`; at 00:00 UTC on D+1, `allow` is true again."
   - id: AC55
     kind: new
     text: "With `openLedger` over an in-memory `node:sqlite` database and a fixed `random` that returns 32 bytes of `0x01` on its first call and 32 bytes of `0x02` on its second, so day D's salt is the first and D+1's the second: after `status` and ten successful `begin`s for the address `203.0.113.7` between 23:30 and 23:55 UTC on day D, `visits` holds those ten rows under `key` equal to the lowercase hex HMAC-SHA-256 of `203.0.113.7` keyed with day D's salt; `begin` for it at 00:10 UTC on D+1 succeeds, since the key its count is kept under changes with the day; after that, `salts` has no row for D, `visits` has no row whose `at` is on D, and no value in any table is day D's salt, as bytes or as lowercase hex, nor day D's key; and at every point, no value in any table holds `203.0.113.7`, nor the lowercase hex SHA-256 of that text."
   - id: AC56
     kind: new
-    text: "After two `POST /api/live/ask` with the same question, whose replies the fake gateway sends first with `cf-aig-cache-status: MISS` and then, identical, with `cf-aig-cache-status: HIT`, `GET /api/live/spending` answers 200 JSON with `capUsd` 1, `questionsToday` 2, `questions` 2, `cachedReplies` equal to the number of HIT replies, `spentTodayUsd` equal to the sum of `costUsd(\"claude-haiku-5-5\", usage)` over the MISS replies only, and `averageQuestionUsd` equal to `spentTodayUsd` divided by 2, each amount within 0.000001."
+    text: "After two `POST /api/live/ask` with the same question, whose replies the fake gateway sends first with `cf-aig-cache-status: MISS` and then, identical, with `cf-aig-cache-status: HIT`, `GET /api/live/spending` answers 200 JSON with `capUsd` 0.5, `questionsToday` 2, `questions` 2, `cachedReplies` equal to the number of HIT replies, `spentTodayUsd` equal to the sum of `costUsd(\"claude-haiku-5-5\", usage)` over the MISS replies only, and `averageQuestionUsd` equal to `spentTodayUsd` divided by 2, each amount within 0.000001."
   - id: AC57
     kind: new
     text: "With the fake `siteverify` accepting, `POST /api/live/retro` answers 200 with `content-type` `application/x-ndjson`, one JSON object per line, in this order: `{kind: \"facts\"}` with a `facts` object, `{kind: \"request\", purpose: \"retro\"}`, `{kind: \"retro\"}` whose `result.ok` is true, `{kind: \"request\", purpose: \"proposal\"}`, and last `{kind: \"done\"}` with a `proposal` field; and the `facts` line reaches the test while the fake gateway is still holding back its reply to the retro's request."
@@ -32,7 +32,7 @@ criteria:
     text: "Every HTML page in `dist/` except `live/index.html` loads nothing from another address, as AC30 checks; on `live/index.html` the one address on another origin is the `src` of one `<script>`, which starts with `https://challenges.cloudflare.com/turnstile/v0/api.js`; and no CSS in `dist/` loads anything from another address."
   - id: AC61
     kind: new
-    text: "`wrangler.json` binds `LEDGER` in `d1_databases` and in `previews.d1_databases` to the same `database_id`, `3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99`, so production and every preview spend from one 1-dollar day."
+    text: "`wrangler.json` binds `LEDGER` in `d1_databases` and in `previews.d1_databases` to the same `database_id`, `3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99`, so production and every preview spend from one day's 0.50 US dollars."
   - id: AC62
     kind: new
     text: "Given the address of a server whose front page holds an `<h1>`, whose `GET /api/live/status` answers 200 JSON with a boolean `live`, and whose `POST /api/live/ask` and `POST /api/live/retro` with no `token` answer 403 `application/problem+json` with `type` `turnstile-failed`, `acceptance/smoke <address>` exits 0 and prints a line starting `PASS`; when either `POST` answers anything else, such as 200, or the status is not that JSON, it exits 1 and prints a line starting `FAIL` that names the route; no request it sends has a `token`."
@@ -41,7 +41,7 @@ criteria:
     text: "After `make build`, in a folder holding only a copy of `dist/` and `wrangler.json`, `wrangler deploy --dry-run` exits 0; and the site served locally still answers `/no-such-page` with 404 and a page holding `Page not found` (AC11), answers `/_worker/index.js` with 404, and answers `/api/no-such-route` with 404 `application/problem+json` of `type` `not-found`."
 questions:
   - id: Q1
-    question: "Cloudflare's Worker Previews give each preview its own Durable Objects, so a ledger kept in a Durable Object, as the outline has it, cannot be shared: each preview would get a fresh 1-dollar day. Shall the ledger (spending and the hourly counts) go in one D1 database that production and every preview bind to, while the events stay in a Durable Object as the outline has them? If yes, create it (Owner setup, step 2) and give its id in your answer."
+    question: "Cloudflare's Worker Previews give each preview its own Durable Objects, so a ledger kept in a Durable Object, as the outline has it, cannot be shared: each preview would get a fresh day's 0.50 US dollars. Shall the ledger (spending and the hourly counts) go in one D1 database that production and every preview bind to, while the events stay in a Durable Object as the outline has them? If yes, create it (Owner setup, step 2) and give its id in your answer."
     recommendation: "Yes: D1 is shared by binding the same database id in production and in `previews`, which Cloudflare documents, costs nothing extra on Workers Paid, and the Worker creates its own tables, so the deploy still needs no database step; the alternative, a separate ledger Worker, needs a second deploy that the deploy workflow, run from `main`, cannot do before this change's first preview."
     answer: "Yes, the ledger goes in D1; the database id is 3fa0cb01-6c61-4dba-b7d2-63fbcc9d3f99. Also: add type checking for the Worker, with typescript and wrangler types accepted as new dev packages and a type check in make check; in Owner setup, say the concierge holds orc run until the owner says the setup is done, since orc has no stop before the first preview; and confirm that wrangler preview base-config sets the secrets once for all future previews, never per preview."
 ---
@@ -51,7 +51,7 @@ questions:
 ## What
 
 Visitors can ask their own question about the published data, or run a retro and watch it arrive, answered live by `claude-haiku-5-5` on a new page, `/live/`.
-Spending is capped: Turnstile checks each request comes from a person's browser, each visitor gets 10 questions or retros an hour, AI Gateway answers a repeated question from its cache for free, and the site spends at most 1 US dollar a day, previews included.
+Spending is capped: Turnstile checks each request comes from a person's browser, each visitor gets 10 questions or retros an hour, AI Gateway answers a repeated question from its cache for free, and the site spends at most 0.50 US dollars a day, previews included.
 A short page, `/live/paid-for/`, explains how it is paid for, with today's spending and the average cost of a question read from the ledger.
 The prepared answers on `/answers/` stay as they are and cost nothing; no test or smoke check calls the real model.
 
@@ -93,7 +93,7 @@ When any of the five is missing, live questions are off (`not_configured`): this
 - `GET /api/live/status`: `{live: true, left, limit: 10, retryAt, siteKey}` (`retryAt` null while `left` > 0); `{live: false, reason: "budget_spent", resetsAt}`; or `{live: false, reason: "not_configured"}`.
 - `POST /api/live/ask`, body `{question, token}`: 200 `{kind: "answer", text, cites}` or `{kind: "not_enough_data", needs}`.
 - `POST /api/live/retro`, body `{token}`: 200 `application/x-ndjson`, one line per `onProgress` step of `propose()` (`facts`, `request`, `retro`) as it happens, then `{kind: "done", proposal}` or `{kind: "stopped", problem}`; a refusal before the run starts is a problem response like the ask's.
-- `GET /api/live/spending`: `{day, capUsd: 1, spentTodayUsd, questionsToday, retrosToday, since, questions, averageQuestionUsd, retros, averageRetroUsd, cachedReplies}`, all read from the ledger; averages are null before the first run.
+- `GET /api/live/spending`: `{day, capUsd: 0.5, spentTodayUsd, questionsToday, retrosToday, since, questions, averageQuestionUsd, retros, averageRetroUsd, cachedReplies}`, all read from the ledger; averages are null before the first run.
 - Any other `/api/` path or method: 404 `not-found`.
 
 A `POST` is checked in this order, and each step that refuses stops it: the body (`bad-request` 400; a question is 1 to 500 characters after trimming); a `token` present (`turnstile-failed` 403); configured (`not-configured` 503); `siteverify` with the secret and token, whose `success` must be true (`turnstile-failed` 403, also when it cannot be reached); then the ledger's `begin`, which refuses `budget-spent` 503 before `visitor-limit` 429 and reserves the visitor's slot in the same statement, so two requests at once cannot both take the tenth.
@@ -113,13 +113,13 @@ It offers one RPC method, `all(sql, params)`, the core's `LogReader`, which refu
 
 - `status(address, now)` → `{left, retryAt, spentUsd, budgetLeft, resetsAt}`;
 - `begin(address, kind, now)` → `{ok: true, run}`, or `{ok: false, reason: "budget_spent", resetsAt}`, or `{ok: false, reason: "visitor_limit", retryAt}`;
-- `allow(now)`, true while the UTC day's spending is below 1 US dollar; `spend(run, usd, cached, now)`, which records 0 for a cached reply; `spending(now)`, the figures of `GET /api/live/spending`.
+- `allow(now)`, true while the UTC day's spending is below 0.50 US dollars; `spend(run, usd, cached, now)`, which records 0 for a cached reply; `spending(now)`, the figures of `GET /api/live/spending`.
 
 `now` is milliseconds since the epoch; times are ISO strings in UTC.
 `retryAt` is the oldest of the visitor's begins in the past hour plus one hour; `resetsAt` is the next UTC midnight.
 Amounts are kept as whole millionths of a dollar.
 The Worker adapts it to the core's `Spending` for each run: `allow()` asks `allow(now)`, and `spend(usd)` calls `spend(run, usd, cached, now)` with `cached` true when the response that reply came in had `cf-aig-cache-status: HIT`, so the ledger and the concept page match what Anthropic bills.
-The core checks before each call, so a run can pass the dollar by the calls already in flight, a few cents at most, as part 1 says; Anthropic's 35-dollar workspace limit is the backstop.
+The core checks before each call, so a run can pass the 0.50 US dollars by the calls already in flight, a few cents at most, as part 1 says; Anthropic's 16-dollar workspace limit is the backstop.
 
 **A visitor's address** (AC55). The address (`CF-Connecting-IP`) is never stored: the hourly count is kept under the HMAC-SHA-256 of the address keyed with a random 32-byte salt made by the ledger for each UTC day, kept only in the ledger, and deleted, with every earlier day's visits, when the next day's salt is made.
 The ledger's tables are `salts (day, salt)`, with `day` as `YYYY-MM-DD` and `salt` as lowercase hex; `visits (key, at)`, with `key` the lowercase hex HMAC-SHA-256 whose key is the salt's 32 bytes and whose message is the address's UTF-8 bytes, and `at` milliseconds since the epoch; and `runs`, which the spending figures come from and which has no visitor column.
@@ -139,14 +139,14 @@ The form (a labelled `<textarea name="question" maxlength="500">`, Turnstile's c
 An answer is shown through `textBlocks` from `src/answers.ts`, built into DOM nodes with `textContent`, each cited id a link to `/timeline/#<id>`; the retro's facts appear as their line arrives, then its went-well items and causes, then the proposal with `Approve` and `Reject` buttons, whose choice is kept in `sessionStorage` only and sent nowhere.
 A failed or stopped run shows only its message.
 
-`/live/paid-for/` holds these seven sentences (AC59), then a `Measured from the ledger` list that the script fills from `GET /api/live/spending` (today's spending against the dollar, today's questions and retros, and since live questions began, the questions and their average cost, the retros and theirs, and the replies served from the cache), whose text with no script is `These figures are read from the spending ledger when the page opens, and need JavaScript.`:
+`/live/paid-for/` holds these seven sentences (AC59), then a `Measured from the ledger` list that the script fills from `GET /api/live/spending` (today's spending against the day's 0.50 US dollars, today's questions and retros, and since live questions began, the questions and their average cost, the retros and theirs, and the replies served from the cache), whose text with no script is `These figures are read from the spending ledger when the page opens, and need JavaScript.`:
 
 - `Live questions are answered by claude-haiku-5-5, through Cloudflare's AI Gateway.`
 - `Cloudflare's Turnstile checks that each live question comes from a person's browser.`
 - `Each visitor can ask 10 live questions or retros an hour.`
 - `A question asked again word for word within a day is answered from AI Gateway's cache, which costs nothing.`
-- `The site spends at most 1 US dollar a day on live answers, counted by UTC day, and its previews spend from the same dollar.`
-- `Anthropic stops the site's key at 35 US dollars a month, whatever the site's own code does.`
+- `The site spends at most 0.50 US dollars a day on live answers, counted by UTC day, and its previews spend from the same 0.50 US dollars.`
+- `Anthropic stops the site's key at 16 US dollars a month, whatever the site's own code does.`
 - `The prepared answers cost nothing to show: a model wrote them once, ahead of time, and they are served as files.`
 
 On `/answers/`, the notice's first paragraph becomes `A model wrote these answers and the retro from the published data, once, ahead of time. They are shown as the model wrote them, and may be wrong, so check each one against the events it cites.`; its second paragraph, the model and the digest stay.
@@ -162,8 +162,8 @@ The scripts call only `/api/live/*`, and show model text, ids and messages throu
 |---|---|
 | `{kind: "left", left}` | `You have <n> of your 10 live questions left this hour.` |
 | `{kind: "visitor_limit", retryAt}` | `You have used your 10 live questions for this hour. You can ask again at <time>, your time.` |
-| `{kind: "budget_spent", resetsAt}` | `Live questions are off for today: the site spends at most 1 US dollar a day on live answers, and today's is spent. They are back at <time>, your time. The prepared answers still work.` |
-| `{kind: "budget_stopped", resetsAt}` | `The answer stopped because the day's 1 US dollar for live answers ran out, so none of it is shown. Live questions are back at <time>, your time. The prepared answers still work.` |
+| `{kind: "budget_spent", resetsAt}` | `Live questions are off for today: the site spends at most 0.50 US dollars a day on live answers, and today's is spent. They are back at <time>, your time. The prepared answers still work.` |
+| `{kind: "budget_stopped", resetsAt}` | `The answer stopped because the day's 0.50 US dollars for live answers ran out, so none of it is shown. Live questions are back at <time>, your time. The prepared answers still work.` |
 | `{kind: "turnstile_failed"}` | `The check that you are a person did not pass. Reload the page and try again.` |
 | `{kind: "not_configured"}` | `Live questions are off. The prepared answers still work.` |
 
@@ -209,21 +209,22 @@ Step 2 is done: its id is in your answer to Q1.
 3. My Profile > API Tokens > the token the deploy uses (made from the "Edit Cloudflare Workers" template) > Edit > add Account · D1 · Edit > Continue > Update token. The token's value does not change, so `scripts/bootstrap-cloudflare` need not be run again.
 4. AI > AI Gateway > Create gateway. Name: `flight-recorder-site`. In its settings: Cache responses on, with a TTL of 1 day; Logs on; Authenticated Gateway on, then Create authentication token, and copy it (shown once).
 5. Turnstile > Add widget. Name: `flight-recorder-site`. Hostname: `richardkdrew.workers.dev`, which covers production's address and every preview's. Widget mode: Managed. Pre-clearance: No. Copy the Site Key and the Secret Key.
+6. Billing > Spend Management: set a monthly limit of 1 US dollar on Workers and 1 US dollar on Durable Objects, in the dashboard. Set no email alert, since a limit set in the dashboard has no email recipient.
 
 **Anthropic** (https://platform.claude.com)
 
-6. Settings > Workspaces > Create workspace `flight-recorder-site`; open it > Limits > monthly spend limit 35 US dollars.
-7. API keys > Create key in the workspace `flight-recorder-site`, named `site-worker`; copy it (shown once).
+7. Settings > Workspaces > Create workspace `flight-recorder-site`; open it > Limits > monthly spend limit 16 US dollars.
+8. API keys > Create key in the workspace `flight-recorder-site`, named `site-worker`; copy it (shown once).
 
 **The Worker's secrets** (in your `flight-recorder-site` checkout, after `make setup`)
 
-8. `npx --no-install wrangler login`, then, for production, each of these, pasting the value when asked:
-   - `npx --no-install wrangler secret put ANTHROPIC_API_KEY --name flight-recorder-site` (step 7)
+9. `npx --no-install wrangler login`, then, for production, each of these, pasting the value when asked:
+   - `npx --no-install wrangler secret put ANTHROPIC_API_KEY --name flight-recorder-site` (step 8)
    - `npx --no-install wrangler secret put AI_GATEWAY_TOKEN --name flight-recorder-site` (step 4)
    - `npx --no-install wrangler secret put AI_GATEWAY_URL --name flight-recorder-site`: `https://gateway.ai.cloudflare.com/v1/<your account ID>/flight-recorder-site/anthropic`
    - `npx --no-install wrangler secret put TURNSTILE_SECRET_KEY --name flight-recorder-site` (step 5)
    - `npx --no-install wrangler secret put TURNSTILE_SITE_KEY --name flight-recorder-site` (step 5)
-9. Previews do not inherit production's secrets; instead each new preview receives the Worker's base secrets when it is created. Set them once, in the same checkout, where `wrangler.json` names the Worker: `npx --no-install wrangler preview base-config secret put <NAME>` for each of the five names in step 8, with the same value.
+10. Previews do not inherit production's secrets; instead each new preview receives the Worker's base secrets when it is created. Set them once, in the same checkout, where `wrangler.json` names the Worker: `npx --no-install wrangler preview base-config secret put <NAME>` for each of the five names in step 9, with the same value.
    This is done once, never per preview: every preview made afterwards receives them.
    A preview made before this step lacks them, which is why the first preview waits; a later change to a base secret reaches only previews made after it, and previews already running keep their values.
    Add `--worker-name` (or any flag naming the Worker) only if `npx --no-install wrangler preview base-config secret put --help` lists it.
@@ -239,8 +240,8 @@ Step 2 is done: its id is in your answer to Q1.
 
 ## Assumptions
 
-- The ledger is in D1 rather than a Durable Object, as Q1's answer settles: Cloudflare's Worker Previews documentation (read 2026-12-14) says each preview gets its own Durable Object namespace and storage, which would give each preview its own dollar; the events stay in a Durable Object, where that isolation is what the outline wanted.
-- Previews' secrets (step 9), as the concierge checked against Cloudflare's Worker Previews configuration page: `wrangler preview base-config secret put <NAME>` sets a base secret once, each new preview receives the base secrets when it is created, and a change reaches only previews made after it. The page names no flag for the Worker, so the command runs in the checkout, where `wrangler.json` names it. Part 1 assumed previews use production's secrets, which this corrects.
+- The ledger is in D1 rather than a Durable Object, as Q1's answer settles: Cloudflare's Worker Previews documentation (read 2026-12-14) says each preview gets its own Durable Object namespace and storage, which would give each preview its own 0.50 US dollars a day; the events stay in a Durable Object, where that isolation is what the outline wanted.
+- Previews' secrets (step 10), as the concierge checked against Cloudflare's Worker Previews configuration page: `wrangler preview base-config secret put <NAME>` sets a base secret once, each new preview receives the base secrets when it is created, and a change reaches only previews made after it. The page names no flag for the Worker, so the command runs in the checkout, where `wrangler.json` names it. Part 1 assumed previews use production's secrets, which this corrects.
 - Only the Worker is type-checked, as Q1's answer asks: the pages' scripts are bundled by Astro unchecked, and `astro check` would need `@astrojs/check`, a package not agreed. No ESLint or Vitest is added, departing from `TYPESCRIPT.md` section 11: neither was agreed, the pure modules are tested with Node's own runner as `src/timeline.ts` is, and the Worker's routes by the acceptance tests against `wrangler dev`.
 - `typescript`'s version is the newest stable on npm when built, pinned exactly; I could not check which that is, nor that `tsc` and Wrangler 4.162.0's generated types agree with it.
 - `wrangler types` with `main` at the built `./dist/_worker/index.js` may type `EVENTS` from a file that does not exist when `make check-types` runs; if so, the Worker's configuration module narrows that one binding to `DurableObjectNamespace<EventLog>` itself, without a cast, and the generated file stays as Wrangler writes it. Not checked against Wrangler 4.162.0, nor whether it types secrets, which the configuration module parses with zod either way.
@@ -252,7 +253,7 @@ Step 2 is done: its id is in your answer to Q1.
 - Recorded replies are written by hand in the tests, shaped as Anthropic's messages, since nothing in this change may call the model; recording them from the live model (`make record`) is left out, as it spends money.
 - Progressive enhancement departs from `UI.md` section 5 on `/live/`: Turnstile needs JavaScript, so without it the page says so and points to the prepared answers.
 - A started run counts toward the 10 whatever its outcome, and a budget refusal takes no slot.
-- The hourly count starts again at 00:00 UTC because the salt changes, so a visitor could run up to 20 around midnight; the dollar still caps the day.
+- The hourly count starts again at 00:00 UTC because the salt changes, so a visitor could run up to 20 around midnight; the 0.50 US dollars still cap the day.
 - AI Gateway's logs, which part 1's setup turns on, keep visitors' questions; `/live/` says so. No address is in a prompt or a log line.
 - A question is at most 500 characters.
 - `DEFAULT_LIMITS`'s values (10 calls, 120 seconds, 4,096 output tokens for a question) are as the owner gave them; I could not check them against v0.7.0's core. The timeout is covered by the core's own tests, so no test here waits 120 seconds; the output cap is likewise left to the core's tests.
