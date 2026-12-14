@@ -5,6 +5,10 @@ attribute: styling is in the one stylesheet. Only the two live components hold a
 JavaScript of its own only on /live/ and /live/paid-for/.
 The light theme sets links in the darker accent text colour: Starlight's own light theme sets them in the orange accent,
 which is too light on white to read.
+The look (docs/specs/front-door-and-map.md): outside its :root blocks, the stylesheet sets every font-size from the type
+scale (--fr-text-…) and every margin, padding and gap from the spacing scale (--fr-space-…), 0 or auto; and the
+rules of the architecture diagram, the front page's group cards, the place line and the menu's current page use no
+orange, since on the site orange is for actions.
 """
 
 import re
@@ -41,6 +45,88 @@ def light_text_accent(css: str) -> str | None:
     return value
 
 
+ROOT_BLOCK = re.compile(r""":root(\[data-theme=(['"]?)\w+\2\])?""")
+FONT_SIZE_TOKEN = re.compile(r"var\(--fr-text-[a-z0-9-]+\)")
+SPACE_TOKEN = re.compile(r"var\(--fr-space-[a-z0-9-]+\)")
+# margin, padding and gap, and their -block, -inline and side forms, and row-gap and column-gap.
+SPACING = re.compile(r"(margin|padding)(-(block|inline)(-(start|end))?|-(top|right|bottom|left))?|(row-|column-)?gap")
+# Classes of the architecture diagram, of the front page's group cards and of the place line above each title, and the
+# menu's current page (Starlight marks it with aria-current).
+NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-menu-card|fr-place)[\w-]*|\[aria-current")
+ORANGE = re.compile(r"--(fr-accent|sl-color-accent|sl-color-text-accent|fr-kind-friction)\b")
+
+
+def css_rules(css: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Every style rule in `css` with no rule nested inside it, inside an at-rule or not, as its selector text and its
+    declarations (each a property and its value), comments removed."""
+    text = COMMENT.sub("", css)
+    found = []
+    opened: list[dict] = []
+    selector_from = 0
+    for i, char in enumerate(text):
+        if char == "{":
+            if opened:
+                opened[-1]["nested"] = True
+            opened.append({"selector": text[selector_from:i].strip(), "from": i + 1, "nested": False})
+            selector_from = i + 1
+        elif char == "}":
+            rule = opened.pop() if opened else None
+            if rule and not rule["nested"]:
+                declarations = []
+                for declaration in text[rule["from"] : i].split(";"):
+                    name, colon, value = declaration.partition(":")
+                    if colon:
+                        declarations.append((name.strip().lower(), " ".join(value.split())))
+                found.append((rule["selector"], declarations))
+            selector_from = i + 1
+        elif char == ";" and not opened:
+            selector_from = i + 1
+    return found
+
+
+def is_root_block(selector: str) -> bool:
+    """Whether a rule's selectors are all :root blocks, where the tokens are declared."""
+    return all(ROOT_BLOCK.fullmatch(part.strip()) for part in selector.split(","))
+
+
+def type_scale_problems(css: str) -> list[str]:
+    """Each font-size outside the :root blocks that is not a --fr-text-… token or inherit."""
+    return [
+        f"{selector}: font-size: {value} is not a --fr-text-… token or inherit"
+        for selector, declarations in css_rules(css)
+        if not is_root_block(selector)
+        for name, value in declarations
+        if name == "font-size" and not (FONT_SIZE_TOKEN.fullmatch(value) or value == "inherit")
+    ]
+
+
+def spacing_scale_problems(css: str) -> list[str]:
+    """Each margin, padding or gap outside the :root blocks whose value is not made of --fr-space-… tokens, 0 or auto."""
+    found = []
+    for selector, declarations in css_rules(css):
+        if is_root_block(selector):
+            continue
+        for name, value in declarations:
+            if not SPACING.fullmatch(name):
+                continue
+            parts = re.findall(r"var\([^)]*\)|\S+", value)
+            if not parts or not all(SPACE_TOKEN.fullmatch(part) or part in {"0", "auto"} for part in parts):
+                found.append(f"{selector}: {name}: {value} is not made of --fr-space-… tokens, 0 or auto")
+    return found
+
+
+def orange_problems(css: str) -> list[str]:
+    """Each declaration that uses an orange in a rule whose selector names the diagram's, the group cards' or the place
+    line's classes, or the menu's current page."""
+    return [
+        f"{selector}: {name}: {value} uses orange, which is for actions only"
+        for selector, declarations in css_rules(css)
+        if NO_ORANGE_CLASS.search(selector)
+        for name, value in declarations
+        if ORANGE.search(f"{name}: {value}")
+    ]
+
+
 def problems(root: Path) -> list[str]:
     """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, each .astro file in
     src/ that holds a style element or a style attribute, and each .astro file but the two live components that holds a
@@ -70,6 +156,78 @@ class TheSiteKeepsItsDesignRules(unittest.TestCase):
     def test_the_light_theme_sets_links_in_the_darker_accent_text_colour(self):
         css = (ROOT / STYLESHEET).read_text(encoding="utf-8")
         self.assertEqual(light_text_accent(css), ACCENT_HIGH, f"the light theme's {TEXT_ACCENT} in {STYLESHEET}")
+
+    def test_every_font_size_is_on_the_type_scale(self):
+        self.assertEqual(type_scale_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
+
+    def test_every_margin_padding_and_gap_is_on_the_spacing_scale(self):
+        self.assertEqual(spacing_scale_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
+
+    def test_the_diagram_the_group_cards_the_place_line_and_the_current_page_use_no_orange(self):
+        self.assertEqual(orange_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
+
+
+class TheLookIsChecked(unittest.TestCase):
+    def test_font_sizes_from_the_scale_or_inherited_pass_and_any_other_fails(self):
+        css = (
+            ":root { --fr-text-sm: 0.875rem; font-size: 1rem; }\n"
+            ":root[data-theme='light'] { font-size: 2px; }\n"
+            ".a { font-size: var(--fr-text-sm); }\n.b { font: inherit; font-size: inherit; }\n"
+            ".c { font-size: var(--sl-text-sm); }\n@media (max-width: 40rem) { .d { font-size: 0; } }\n"
+            "/* .e { font-size: 3px; } */"
+        )
+        self.assertEqual(
+            type_scale_problems(css),
+            [
+                ".c: font-size: var(--sl-text-sm) is not a --fr-text-… token or inherit",
+                ".d: font-size: 0 is not a --fr-text-… token or inherit",
+            ],
+        )
+
+    def test_spacing_from_the_scale_zero_or_auto_passes_and_any_other_fails(self):
+        css = (
+            ":root { --fr-space-md: 1rem; margin: 3px; }\n"
+            ".a { margin: 0 auto; padding: var(--fr-space-md) var(--fr-space-xs); gap: var(--fr-space-xs) 0; }\n"
+            ".b { padding-inline-start: var(--fr-space-sm); column-gap: var(--fr-space-2xs); margin-top: 0; }\n"
+            ".c { padding: 0 var(--fr-space-xs) 0 var(--fr-chip-start); }\n"
+            ".d { margin-block-end: 1rem; row-gap: calc(var(--fr-space-xs) * 2); }\n"
+            ".e { margin-left: -1px; inset: 0; border-inline-start: 1px solid red; }\n"
+        )
+        self.assertEqual(
+            spacing_scale_problems(css),
+            [
+                ".c: padding: 0 var(--fr-space-xs) 0 var(--fr-chip-start) is not made of --fr-space-… tokens, 0 or auto",
+                ".d: margin-block-end: 1rem is not made of --fr-space-… tokens, 0 or auto",
+                ".d: row-gap: calc(var(--fr-space-xs) * 2) is not made of --fr-space-… tokens, 0 or auto",
+                ".e: margin-left: -1px is not made of --fr-space-… tokens, 0 or auto",
+            ],
+        )
+
+    def test_orange_in_the_diagram_the_group_cards_the_place_line_or_the_current_page_fails_and_elsewhere_passes(self):
+        css = (
+            ".sl-link-button.primary { background: var(--fr-accent); }\n"
+            ".fr-arch-card { fill: var(--sl-color-bg-nav); stroke: var(--sl-color-gray-5); }\n"
+            ".fr-arch-line { stroke: var(--fr-accent); }\n"
+            "a.fr-arch-part:hover .fr-arch-card { stroke: var(--sl-color-text-accent); }\n"
+            ".sl-markdown-content .fr-menu-card-pages a { color: var(--sl-color-accent-high); }\n"
+            ".fr-menu-card { border-top: 3px solid var(--fr-kind-friction); }\n"
+            ".fr-place { color: var(--sl-color-text-accent); }\n"
+            ".fr-place-count { color: var(--sl-color-gray-3); }\n"
+            ".sidebar-content a[aria-current='page'] { background-color: var(--sl-color-text-accent); }\n"
+            ".sidebar-content a[aria-current='page'] { background-color: var(--fr-current-bg); }\n"
+            ".fr-trace rect { fill: var(--fr-kind-friction); }\n"
+        )
+        self.assertEqual(
+            orange_problems(css),
+            [
+                ".fr-arch-line: stroke: var(--fr-accent) uses orange, which is for actions only",
+                "a.fr-arch-part:hover .fr-arch-card: stroke: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".sl-markdown-content .fr-menu-card-pages a: color: var(--sl-color-accent-high) uses orange, which is for actions only",
+                ".fr-menu-card: border-top: 3px solid var(--fr-kind-friction) uses orange, which is for actions only",
+                ".fr-place: color: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".sidebar-content a[aria-current='page']: background-color: var(--sl-color-text-accent) uses orange, which is for actions only",
+            ],
+        )
 
 
 class TheCheckFindsWhatBreaksThem(unittest.TestCase):

@@ -60,6 +60,14 @@ export const sidebar = [...concepts.map((page) => page.path), ...stories.map((pa
 /** Every page the spec names, the front page included. */
 export const pages = ["/", ...sidebar];
 
+/** The menu of docs/specs/front-door-and-map.md (AC64): its four groups, in order, each with its pages in order. */
+export const menu = [
+  { label: "See it run", pages: ["/live/", timeline] },
+  { label: "How it works", pages: ["/architecture/", ...concepts.map((page) => page.path)] },
+  { label: "What happened", pages: [...stories.map((page) => page.path), "/answers/"] },
+  { label: "What it costs", pages: ["/live/paid-for/"] },
+];
+
 /** The timeline's sections, in order, with their deliveries' pull requests: AC37's seven (docs/specs/fresh-data.md). */
 export const deliveries = [
   { name: "flight-ask", pullRequest: pull(2) },

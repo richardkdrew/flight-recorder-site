@@ -1,5 +1,5 @@
 // The front page, the concept pages, the stories and the not-found page, fetched from the running site.
-// AC2, AC3, AC8, AC11 and AC12.
+// AC2, AC3, AC8, AC11 and AC12. AC2's sidebar order is now AC64's (docs/specs/front-door-and-map.md, front-door.test.mjs).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { readEvents } from "./events.mjs";
@@ -49,24 +49,6 @@ test("AC2 the front page links to every concept page, every story and the timeli
   const linked = new Set(page.siteLinks().map((link) => link.path));
   const missing = sidebar.filter((path) => !linked.has(path));
   assert.deepEqual(missing, [], `the front page does not link to: ${missing.join(", ")}`);
-});
-
-test("AC2 every concept page, story and the timeline has a sidebar linking to all of them in the Approach's order", async () => {
-  const wanted = new Set(sidebar);
-  for (const path of sidebar) {
-    const page = await open(path);
-    const main = page.main();
-    const navs = page.elements("nav").filter((nav) => !page.inside(nav, main));
-    const orders = navs.map((nav) => [
-      ...new Set(page.siteLinks(nav).map((link) => link.path).filter((linked) => wanted.has(linked))),
-    ]);
-    const found = orders.some((order) => JSON.stringify(order) === JSON.stringify(sidebar));
-    assert.ok(
-      found,
-      `${path} has no sidebar (a <nav> outside <main>) linking to all ${sidebar.length} pages in order; ` +
-        `its navs link to: ${JSON.stringify(orders)}`,
-    );
-  }
 });
 
 for (const concept of concepts) {

@@ -1,8 +1,10 @@
 // The site: Astro with Starlight, built to static files in dist/. Starlight's settings, plus one stylesheet of the site's
 // own (src/styles/site.css) and an override of Starlight's PageTitle (src/components/PageTitle.astro) (ADR 0005, which
-// supersedes ADR 0004 only for the live pages' scripts).
+// supersedes ADR 0004 only for the live pages' scripts). The sidebar is the menu in src/menu.mjs, written once there
+// for the sidebar and the front page's cards (docs/specs/front-door-and-map.md).
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import { sidebar } from "./src/menu.mjs";
 
 export default defineConfig({
   integrations: [
@@ -12,45 +14,9 @@ export default defineConfig({
       customCss: ["./src/styles/site.css"],
       // Wraps Starlight's own PageTitle: a page's place in its sidebar group before the <h1>, a story's status, the lede.
       components: { PageTitle: "./src/components/PageTitle.astro" },
-      // The order the spec's Approach lists them in; the acceptance tests check it (AC2). PageTitle reads each page's
-      // group label and place from here.
-      sidebar: [
-        {
-          label: "How the factory works",
-          items: [
-            "concepts/stages-and-gates",
-            "concepts/different-vendors",
-            "concepts/frozen-tests",
-            "concepts/breaking-reviews",
-            "concepts/escalations",
-            "concepts/pull-request-record",
-            "concepts/event-log",
-            "concepts/evals",
-          ],
-        },
-        {
-          label: "Stories",
-          items: [
-            "stories/the-proposal-that-was-built",
-            "stories/the-file-the-harness-would-not-write",
-            "stories/guessed-event-values",
-            "stories/adrs-that-piled-up",
-          ],
-        },
-        {
-          // The front page's section of the same name; it keeps AC2's and AC21's order of the two pages.
-          label: "The record",
-          items: [
-            { label: "Timeline", link: "/timeline/" },
-            { label: "Prepared answers", link: "/answers/" },
-          ],
-        },
-        {
-          // After The record, so no earlier page's group or place changes (docs/specs/live-questions.md).
-          label: "Live questions",
-          items: [{ label: "Live questions", link: "/live/" }, "live/paid-for"],
-        },
-      ],
+      // The menu's four groups, in order; the acceptance tests check it (AC64). PageTitle reads each page's group label
+      // and place from Starlight's sidebar, so the place line follows it.
+      sidebar,
     }),
   ],
 });

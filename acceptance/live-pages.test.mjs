@@ -1,6 +1,7 @@
 // The live pages and the answers page's notice, fetched from the site served locally: AC59 of
-// docs/specs/live-questions.md. Text is compared after decoding HTML entities, collapsing whitespace and turning curly
-// quotes into straight ones.
+// docs/specs/live-questions.md; the two pages' places are now AC65's (docs/specs/front-door-and-map.md,
+// front-door.test.mjs). Text is compared after decoding HTML entities, collapsing whitespace and turning curly quotes
+// into straight ones.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { collapse, straight } from "./html.mjs";
@@ -48,18 +49,6 @@ async function open(path) {
 
 const plain = (text) => straight(collapse(text));
 
-function escape(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/** The text inside <main> before the page's <h1>. */
-function beforeTitle(page) {
-  const main = page.main();
-  const h1 = page.h1();
-  assert.ok(h1 && page.inside(h1, main), `${new URL(page.url).pathname} has no <h1> inside <main>`);
-  return plain(page.rangeText(main.index + 1, h1.index - 1));
-}
-
 function assertHolds(page, path, sentences) {
   const text = plain(page.text());
   const missing = sentences.filter((sentence) => !text.includes(plain(sentence)));
@@ -69,12 +58,6 @@ function assertHolds(page, path, sentences) {
 function assertTitle(page, path, title) {
   const h1 = page.h1();
   assert.equal(h1 ? plain(page.text(h1)) : "(no <h1>)", title, `${path}'s <h1>`);
-}
-
-function assertPlace(page, path, place) {
-  const shown = beforeTitle(page);
-  assert.ok(/(^|[^A-Za-z0-9])Live questions($|[^A-Za-z0-9])/.test(shown), `${path} does not show Live questions before its <h1>; there it reads: ${JSON.stringify(shown)}`);
-  assert.ok(new RegExp(`(^|\\D)${escape(place)}($|\\D)`).test(shown), `${path} does not show ${place} before its <h1>; there it reads: ${JSON.stringify(shown)}`);
 }
 
 test("AC59 /live/ answers 200 with the <h1> Live questions and the Approach's three sentences", async () => {
@@ -100,11 +83,6 @@ test("AC59 /live/paid-for/ answers 200 with the <h1> How live questions are paid
   const page = await open(paidFor);
   assertTitle(page, paidFor, "How live questions are paid for");
   assertHolds(page, paidFor, paidForSentences);
-});
-
-test("AC59 /live/ shows Live questions and 1 of 2, and /live/paid-for/ Live questions and 2 of 2, before their <h1>", async () => {
-  assertPlace(await open(live), live, "1 of 2");
-  assertPlace(await open(paidFor), paidFor, "2 of 2");
 });
 
 test("AC59 /answers/ holds the new notice and not No model runs on this site", async () => {
