@@ -1,6 +1,6 @@
 ---
 title: New data, and Flight Recorder v0.8.0
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC86
