@@ -157,7 +157,7 @@ test("a delivery with no change is named by its delivery, which needs a title to
   assert.throws(() => groupByDelivery([event("1", "d1", null, pr(2))]), /"d1" has no title/);
 });
 
-test("changeTitle gives each of the seven changes its title from the spec's table", () => {
+test("changeTitle gives each of the sixteen changes its title from the spec's table", () => {
   const table: [string, string][] = [
     ["flight-ask", "Asking the record questions"],
     ["flight-retro", "A retro of recent changes"],
@@ -166,6 +166,15 @@ test("changeTitle gives each of the seven changes its title from the spec's tabl
     ["curated-export", "Exporting the record for this site"],
     ["retro-private-detail", "Keeping private detail out of the retro"],
     ["prepared-answers", "Answers prepared ahead of time"],
+    ["counted-answers", "Counts worked out by code, not the model"],
+    ["site-link", "A link to this site from the README"],
+    ["retro-facts", "Counted facts for the retro"],
+    ["robust-timing-tests", "Timing tests that hold on a busy machine"],
+    ["live-questions", "Packing the core for live questions"],
+    ["release-files", "Attaching the core to each release"],
+    ["parallel-acceptance-tests", "Acceptance tests run all at once"],
+    ["audit-fix", "Clearing two security advisories"],
+    ["npmrc-note", "Correcting the note on .npmrc"],
   ];
   for (const [name, title] of table) assert.equal(changeTitle(name), title, name);
   assert.deepEqual([...CHANGE_TITLES.keys()], table.map(([name]) => name));

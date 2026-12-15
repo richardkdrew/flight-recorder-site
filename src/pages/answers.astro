@@ -78,15 +78,8 @@ const headings = [
   }
 
   <h2 id="retro">Retro</h2>
-  {/* The note is about this one file: a change that replaces data/prepared-answers.json writes it again or removes it. */}
-  <Aside type="caution" title="Checked against the log">
-    <p>The model's retro is shown below unedited, and it has one error.</p>
-    <p>
-      It says only retro-private-detail passed review on its first run. Flight-propose's <a
-        href={event("5611ea56bbca4833b03a2c05271c5fb3")}>first code review</a
-      > passed too.
-    </p>
-  </Aside>
+  {/* No note: this file's retro, checked against the log, gets nothing wrong. A change that replaces
+      data/prepared-answers.json adds a caution Aside here only when its retro, checked against the log, does. */}
   <h3 id="what-went-well">What went well</h3>
   {
     retro.wentWell.map((item) => (

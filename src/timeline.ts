@@ -42,6 +42,15 @@ export const CHANGE_TITLES: ReadonlyMap<string, string> = new Map([
   ["curated-export", "Exporting the record for this site"],
   ["retro-private-detail", "Keeping private detail out of the retro"],
   ["prepared-answers", "Answers prepared ahead of time"],
+  ["counted-answers", "Counts worked out by code, not the model"],
+  ["site-link", "A link to this site from the README"],
+  ["retro-facts", "Counted facts for the retro"],
+  ["robust-timing-tests", "Timing tests that hold on a busy machine"],
+  ["live-questions", "Packing the core for live questions"],
+  ["release-files", "Attaching the core to each release"],
+  ["parallel-acceptance-tests", "Acceptance tests run all at once"],
+  ["audit-fix", "Clearing two security advisories"],
+  ["npmrc-note", "Correcting the note on .npmrc"],
 ]);
 
 /** A change's title. Throws for a change with no title, so an export with a new change fails the build until it has one. */

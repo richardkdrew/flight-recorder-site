@@ -7,8 +7,28 @@
           "id": "61fc81b1f0da449fab63034e86c0bb8a"
         },
         {
+          "href": "/timeline/#66419349b0224fe19eb5df3f506f9e35",
+          "id": "66419349b0224fe19eb5df3f506f9e35"
+        },
+        {
           "href": "/timeline/#f2d8d0bd982e4686a80feadfeb84dbde",
           "id": "f2d8d0bd982e4686a80feadfeb84dbde"
+        },
+        {
+          "href": "/timeline/#454f8bbba9a84c26aedcf61d97cd8cf7",
+          "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
+        },
+        {
+          "href": "/timeline/#97bdd443c73940e48cf307dd4bbf73ea",
+          "id": "97bdd443c73940e48cf307dd4bbf73ea"
+        },
+        {
+          "href": "/timeline/#4a28640fe38e49d0a6827e852dabd546",
+          "id": "4a28640fe38e49d0a6827e852dabd546"
+        },
+        {
+          "href": "/timeline/#2176b0e1bf0f4288a95c3b197bd9b70a",
+          "id": "2176b0e1bf0f4288a95c3b197bd9b70a"
         },
         {
           "href": "/timeline/#bf025546db514d088eeab3f492cb0bb0",
@@ -19,20 +39,12 @@
           "id": "f916522166e54e5a9e2105ad762b4449"
         },
         {
-          "href": "/timeline/#454f8bbba9a84c26aedcf61d97cd8cf7",
-          "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
-        },
-        {
           "href": "/timeline/#900d9fe2cc034b95a5015c59c51cc796",
           "id": "900d9fe2cc034b95a5015c59c51cc796"
         },
         {
           "href": "/timeline/#eaf2805500a2487887874486b91813eb",
           "id": "eaf2805500a2487887874486b91813eb"
-        },
-        {
-          "href": "/timeline/#a45b9f16173e44f8bf4ec42908f86b48",
-          "id": "a45b9f16173e44f8bf4ec42908f86b48"
         },
         {
           "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
@@ -55,16 +67,8 @@
           "id": "00147e5eea504288a6ae450dc0862f87"
         },
         {
-          "href": "/timeline/#97bdd443c73940e48cf307dd4bbf73ea",
-          "id": "97bdd443c73940e48cf307dd4bbf73ea"
-        },
-        {
-          "href": "/timeline/#4a28640fe38e49d0a6827e852dabd546",
-          "id": "4a28640fe38e49d0a6827e852dabd546"
-        },
-        {
-          "href": "/timeline/#2176b0e1bf0f4288a95c3b197bd9b70a",
-          "id": "2176b0e1bf0f4288a95c3b197bd9b70a"
+          "href": "/timeline/#a45b9f16173e44f8bf4ec42908f86b48",
+          "id": "a45b9f16173e44f8bf4ec42908f86b48"
         },
         {
           "href": "/timeline/#59c4062b59df44b7b03b67e87b915762",
@@ -75,13 +79,17 @@
           "id": "36292dc4328b4f5abd92666dddd822d2"
         },
         {
+          "href": "/timeline/#351a14e0a73e4eb5a280505dfa409aad",
+          "id": "351a14e0a73e4eb5a280505dfa409aad"
+        },
+        {
           "href": "/timeline/#5e9c082169db4a4bb3ea025f2f8ea409",
           "id": "5e9c082169db4a4bb3ea025f2f8ea409"
         }
       ],
       "kind": "answer",
       "question": "Which change took the most build attempts, and what stopped it?",
-      "text": "The change with the most build attempts was \"prepared-answers\" (delivery 61fc81b1f0da449fab63034e86c0bb8a), with 11 attempts. No other change came close: the next highest, flight-retro, had 6.\n\nNothing single stopped it. It was set back repeatedly before it was finally accepted:\n- Code review sent it back 5 times, in runs 1, 5, 6, 7 and 8 (events 454f8bbba9a84c26aedcf61d97cd8cf7, f916522166e54e5a9e2105ad762b4449, 900d9fe2cc034b95a5015c59c51cc796, eaf2805500a2487887874486b91813eb, a45b9f16173e44f8bf4ec42908f86b48).\n- The owner sent it back 5 times, after runs 2, 3, 4, 9 and 10 (97bdd443c73940e48cf307dd4bbf73ea, 4a28640fe38e49d0a6827e852dabd546, 2176b0e1bf0f4288a95c3b197bd9b70a, 59c4062b59df44b7b03b67e87b915762, 36292dc4328b4f5abd92666dddd822d2). In each of those runs the code review had passed.\n- Run 5 (f2d8d0bd982e4686a80feadfeb84dbde) is the only attempt recorded as failed. It stopped for a send-back (bf025546db514d088eeab3f492cb0bb0) and was then sent back by code review.\n- Run 7 ended in a review-rounds escalation (count 3, 9444cce75f994ed9bbdc61a6a876b777). The owner allowed it past review (18ca6fc0e7f540d9abe4262eeb8cc61e) and then corrected the tests (88ef9a7dfb6d450ba9412b28392d691e). Checks then failed twice (5ca4fe1d580b42d49e8c3ad3639f8f31, 00147e5eea504288a6ae450dc0862f87).\n- The 11th run passed code review, and the owner accepted it (5e9c082169db4a4bb3ea025f2f8ea409)."
+      "text": "Change \"prepared-answers\" (delivery 61fc81b1f0da449fab63034e86c0bb8a) took the most build attempts: 11. The next highest was 6, for flight-retro. No build-attempts escalation stopped it. It was set back repeatedly and ended when the owner accepted the 11th attempt.\n\nTen of the 11 runs have outcome \"succeeded\". Only the 5th (f2d8d0bd982e4686a80feadfeb84dbde) failed. What set it back, in order:\n- Run 1: code review sent it back (454f8bbba9a84c26aedcf61d97cd8cf7).\n- Runs 2–4: code review passed each one, but the owner sent each back (97bdd443c73940e48cf307dd4bbf73ea, 4a28640fe38e49d0a6827e852dabd546, 2176b0e1bf0f4288a95c3b197bd9b70a).\n- Run 5: it failed and the run stopped at a send-back (bf025546db514d088eeab3f492cb0bb0). Code review then sent it back (f916522166e54e5a9e2105ad762b4449).\n- Run 6: code review sent it back (900d9fe2cc034b95a5015c59c51cc796).\n- Run 7: code review sent it back (eaf2805500a2487887874486b91813eb), and the code review ran out of rounds, which raised a review-rounds escalation (9444cce75f994ed9bbdc61a6a876b777). The owner allowed it past review (18ca6fc0e7f540d9abe4262eeb8cc61e) and corrected tests (88ef9a7dfb6d450ba9412b28392d691e). Checks then failed twice (5ca4fe1d580b42d49e8c3ad3639f8f31, 00147e5eea504288a6ae450dc0862f87).\n- Run 8: code review sent it back (a45b9f16173e44f8bf4ec42908f86b48).\n- Runs 9–10: code review passed both, but the owner sent each back (59c4062b59df44b7b03b67e87b915762, 36292dc4328b4f5abd92666dddd822d2).\n- Run 11: code review passed (351a14e0a73e4eb5a280505dfa409aad) and the owner accepted (5e9c082169db4a4bb3ea025f2f8ea409).\n\nIn all, the owner sent it back 5 times, code review sent it back 5 times and passed it 6 times, and it had one review-rounds escalation."
     },
     {
       "cites": [
@@ -108,7 +116,7 @@
       ],
       "kind": "answer",
       "question": "Which change waited longest on the owner, and at which step?",
-      "text": "The change that waited longest on the owner was retro-private-detail. It waited 27 h 50 min (1670 minutes) at the `run` step. The run stopped, and the owner then accepted the change. The next longest wait was flight-propose, at 27 h 12 min, also at the `run` step. It ended when the owner sent the change back."
+      "text": "The change that waited longest on the owner was retro-private-detail. It waited 27 h 50 min (1670 minutes) at the `run` step, meaning the run command stopped for the owner. The owner then accepted it. The next longest wait was flight-propose, at 27 h 12 min, also at `run`."
     },
     {
       "cites": [
@@ -185,13 +193,21 @@
           "id": "a45b9f16173e44f8bf4ec42908f86b48"
         },
         {
-          "href": "/timeline/#c8bf8a4993cc49a299f09fc2d9962772",
-          "id": "c8bf8a4993cc49a299f09fc2d9962772"
+          "href": "/timeline/#99ef0ff8ddd24547965149a16e427c62",
+          "id": "99ef0ff8ddd24547965149a16e427c62"
+        },
+        {
+          "href": "/timeline/#4ef5e6040f184130a95e2b006b39ba20",
+          "id": "4ef5e6040f184130a95e2b006b39ba20"
+        },
+        {
+          "href": "/timeline/#72e48e808afd4943ac19dfb93b58fe47",
+          "id": "72e48e808afd4943ac19dfb93b58fe47"
         }
       ],
       "kind": "answer",
       "question": "How often did code review send a change back, and which changes?",
-      "text": "Code review sent a change back in 18 rounds and passed it in 15 rounds, across 7 deliveries. Six of the 7 changes were sent back at least once. Only retro-private-detail was never sent back; it passed on its one round.\n\n- prepared-answers: 5 sent back (454f8bbba9a84c26aedcf61d97cd8cf7, f916522166e54e5a9e2105ad762b4449, 900d9fe2cc034b95a5015c59c51cc796, eaf2805500a2487887874486b91813eb, a45b9f16173e44f8bf4ec42908f86b48). 6 rounds passed.\n- flight-ask: 3 sent back (4ca8dbe9e7bb4153baed3a5bd7a981eb, 9b9024233c2c47cabc0041c9f7bebdfa, 017fe1b0715a4d51b7b7843c75f0f33f). 1 round passed.\n- flight-retro: 3 sent back (b4707ad2ab0642a2b865680b3766a130, d4752d350f88433c8f89e7c238ac7604, 9861b660e3394d0595039b19a7183983). 3 rounds passed.\n- front-door: 3 sent back (6c751292030b4d9baf789d64e1122644, 63116326eb004b998a02eebc78d019aa, 93d29171ba314df89ad522d619ccec0e). 1 round passed.\n- flight-propose: 2 sent back (439fd939be144414847688f3016ae32e, fbdf3c751ccd4d97bdfab58f273f528a). 2 rounds passed.\n- curated-export: 2 sent back (e3424491598946858341446c2833c307, e1e326aaf5834ce8b36f91a3ea22f7b5). 1 round passed.\n- retro-private-detail: 0 sent back, 1 round passed.\n\nThese counts cover code review only. The owner's separate send-backs are not included."
+      "text": "Code review sent a change back in 21 of its 44 rounds. The other 23 rounds passed. Nine of the 16 changes were sent back at least once; the other 7 never were. Owner send-backs are a separate count and are not included.\n\nChanges sent back, with the number of rounds:\n- prepared-answers: 5\n- flight-ask: 3\n- flight-retro: 3\n- front-door: 3\n- flight-propose: 2\n- curated-export: 2\n- site-link: 1\n- live-questions: 1\n- parallel-acceptance-tests: 1\n\nNever sent back by code review: retro-private-detail, counted-answers, retro-facts, robust-timing-tests, release-files, audit-fix and npmrc-note."
     },
     {
       "cites": [
@@ -200,64 +216,56 @@
           "id": "b553b5e12c9a441d9321fd848fffcf4e"
         },
         {
-          "href": "/timeline/#93afe46694e74c95b20c0d028150ec62",
-          "id": "93afe46694e74c95b20c0d028150ec62"
-        },
-        {
           "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
           "id": "9444cce75f994ed9bbdc61a6a876b777"
-        },
-        {
-          "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
-          "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
-        },
-        {
-          "href": "/timeline/#502034be8b794d9a8abb6a7e5b94a3cf",
-          "id": "502034be8b794d9a8abb6a7e5b94a3cf"
-        },
-        {
-          "href": "/timeline/#9b972ead2772486a863b4e0d43e30ce2",
-          "id": "9b972ead2772486a863b4e0d43e30ce2"
         },
         {
           "href": "/timeline/#51ffe626bad74acaa3202604b547dd6f",
           "id": "51ffe626bad74acaa3202604b547dd6f"
         },
         {
+          "href": "/timeline/#dd4c08a961be450ba45331643e4edca5",
+          "id": "dd4c08a961be450ba45331643e4edca5"
+        },
+        {
+          "href": "/timeline/#8edeb359e9ac4fd38f97737f16b4608a",
+          "id": "8edeb359e9ac4fd38f97737f16b4608a"
+        },
+        {
+          "href": "/timeline/#502034be8b794d9a8abb6a7e5b94a3cf",
+          "id": "502034be8b794d9a8abb6a7e5b94a3cf"
+        },
+        {
+          "href": "/timeline/#93afe46694e74c95b20c0d028150ec62",
+          "id": "93afe46694e74c95b20c0d028150ec62"
+        },
+        {
+          "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
+          "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
+        },
+        {
           "href": "/timeline/#b71c0b5b36184606a08dc7af45930f3e",
           "id": "b71c0b5b36184606a08dc7af45930f3e"
         },
         {
-          "href": "/timeline/#b8f527d4d6ad482f8aa287596ab874e3",
-          "id": "b8f527d4d6ad482f8aa287596ab874e3"
+          "href": "/timeline/#fe98f351a7124abd95db2ec9ffb283da",
+          "id": "fe98f351a7124abd95db2ec9ffb283da"
         },
         {
-          "href": "/timeline/#f563f9f094de44aeb4353c1b8aa3b90b",
-          "id": "f563f9f094de44aeb4353c1b8aa3b90b"
+          "href": "/timeline/#9b972ead2772486a863b4e0d43e30ce2",
+          "id": "9b972ead2772486a863b4e0d43e30ce2"
         },
         {
-          "href": "/timeline/#88ef9a7dfb6d450ba9412b28392d691e",
-          "id": "88ef9a7dfb6d450ba9412b28392d691e"
-        },
-        {
-          "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
-          "id": "0fef90fb097e49cf8952e202be6cbac2"
+          "href": "/timeline/#8a4a60ed5c8248cfa73257ad9dbc8483",
+          "id": "8a4a60ed5c8248cfa73257ad9dbc8483"
         }
       ],
       "kind": "answer",
       "question": "What did the factory escalate for, and how did the owner answer?",
-      "text": "The log records 4 escalations, across 3 of the 7 deliveries. The owner let every one through; none were sent back.\n\n- **flight-ask: review rounds (count 3).** The code review ran out of rounds. The owner answered \"allowed past review\" (the stop waited 2 h 49 min). The owner later sent the change back, and it was accepted after a further build and a passing review.\n- **prepared-answers: review rounds (count 3).** The owner answered \"allowed past review\" (1 h 36 min wait). The owner then recorded \"corrected tests\", and the checks failed twice afterwards.\n- **front-door: rules (count 3).** This was a rule stop. The owner answered \"allowed\" (53 min wait).\n- **front-door: frozen tests (count 2).** The owner answered \"allowed past review\" (47 min wait), and then accepted the change.\n\nBy kind, that is two review-rounds escalations, one rules and one frozen tests. The log records no build-attempts escalations."
+      "text": "The factory escalated 6 times across 16 deliveries. The owner answered all 6, and none are unanswered.\n\nBy kind of escalation:\n- Frozen tests: 2 escalations (51ffe626bad74acaa3202604b547dd6f in front-door, dd4c08a961be450ba45331643e4edca5 in live-questions).\n- Review rounds: 2 escalations. Both stopped at 3 rounds (b553b5e12c9a441d9321fd848fffcf4e in flight-ask, 9444cce75f994ed9bbdc61a6a876b777 in prepared-answers).\n- Build attempts: 1 escalation (8edeb359e9ac4fd38f97737f16b4608a in parallel-acceptance-tests). The build had run out of attempts, at 3.\n- Rules: 1 escalation (502034be8b794d9a8abb6a7e5b94a3cf in front-door). It stopped for 3 rule changes.\n\nHow the owner answered, counting the first answer after each escalation:\n- \"Allowed past review\": 4 escalations.\n  - Both review-rounds escalations: 93afe46694e74c95b20c0d028150ec62 and 18ca6fc0e7f540d9abe4262eeb8cc61e.\n  - Both frozen-tests escalations: b71c0b5b36184606a08dc7af45930f3e and fe98f351a7124abd95db2ec9ffb283da.\n- \"Allowed\": 1 escalation, the rules stop (9b972ead2772486a863b4e0d43e30ce2).\n- \"Corrected tests\": 1 escalation, the build-attempts stop (8a4a60ed5c8248cfa73257ad9dbc8483)."
     },
     {
       "cites": [
-        {
-          "href": "/timeline/#6ca17749e6a54785a1df2afca6b84e60",
-          "id": "6ca17749e6a54785a1df2afca6b84e60"
-        },
-        {
-          "href": "/timeline/#f8eba9ff268a4b969f0f7e325a8ca63e",
-          "id": "f8eba9ff268a4b969f0f7e325a8ca63e"
-        },
         {
           "href": "/timeline/#788ff2b71b1e434381f668a79f02c6e4",
           "id": "788ff2b71b1e434381f668a79f02c6e4"
@@ -269,6 +277,30 @@
         {
           "href": "/timeline/#2c0018865a144cb3b479dbd1a6489b94",
           "id": "2c0018865a144cb3b479dbd1a6489b94"
+        },
+        {
+          "href": "/timeline/#6ca17749e6a54785a1df2afca6b84e60",
+          "id": "6ca17749e6a54785a1df2afca6b84e60"
+        },
+        {
+          "href": "/timeline/#f8eba9ff268a4b969f0f7e325a8ca63e",
+          "id": "f8eba9ff268a4b969f0f7e325a8ca63e"
+        },
+        {
+          "href": "/timeline/#8c461ce65c9347feadd08f25c40da53a",
+          "id": "8c461ce65c9347feadd08f25c40da53a"
+        },
+        {
+          "href": "/timeline/#6e0d450e1f284896996e2995d89f6a9e",
+          "id": "6e0d450e1f284896996e2995d89f6a9e"
+        },
+        {
+          "href": "/timeline/#363e4286772a4247b703e03fa98b0f84",
+          "id": "363e4286772a4247b703e03fa98b0f84"
+        },
+        {
+          "href": "/timeline/#cfba6c84a8e049959775d7baafa70431",
+          "id": "cfba6c84a8e049959775d7baafa70431"
         },
         {
           "href": "/timeline/#ec0bc2dcdc5d4b8cb879952029d0745c",
@@ -283,665 +315,505 @@
           "id": "f26ce564b8514b8b87f860dd2cfb2fe3"
         },
         {
-          "href": "/timeline/#53e1958818f34c6488293719fc42458f",
-          "id": "5d54f7f25afb4750b63d0aeb319baccd"
+          "href": "/timeline/#d4708d17275449cb93145aeba6ef9de4",
+          "id": "d4708d17275449cb93145aeba6ef9de4"
         },
         {
-          "href": "/timeline/#5a13d900360a45dabca0ecc762da896a",
-          "id": "6447a51263a44c3eb7fccab9538f2e6e"
+          "href": "/timeline/#744e2bf6182444cdbe89668c78d57b15",
+          "id": "744e2bf6182444cdbe89668c78d57b15"
         },
         {
-          "href": "/timeline/#ef7a12f9d729459a9ac3319ac25779b0",
-          "id": "d2f733617a3b448cbd994a935cc2afbd"
+          "href": "/timeline/#5d0862927762448a800522673ef93a3c",
+          "id": "5d0862927762448a800522673ef93a3c"
         },
         {
-          "href": "/timeline/#abc92f1269e94cf19832d7c4b495e43c",
-          "id": "2d8870ce6c8c4f2183d2dfb636c54c80"
+          "href": "/timeline/#1f37e9893fa64548ade71e7af37f1b5e",
+          "id": "1f37e9893fa64548ade71e7af37f1b5e"
         },
         {
-          "href": "/timeline/#33c24315ab574f539f0e6df96da44212",
-          "id": "40605f8598514d228795048c1b1a861b"
+          "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
+          "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
         },
         {
-          "href": "/timeline/#9da8bb74ad7e44669c3ff1061e896b90",
-          "id": "61fc81b1f0da449fab63034e86c0bb8a"
+          "href": "/timeline/#d054584b0fe24ab39cb3fc9dac1b5aa7",
+          "id": "d054584b0fe24ab39cb3fc9dac1b5aa7"
+        },
+        {
+          "href": "/timeline/#22da3ed229b24857a057d09d63ff18f4",
+          "id": "22da3ed229b24857a057d09d63ff18f4"
+        },
+        {
+          "href": "/timeline/#896b79bfb342494bb6048789cc2b7836",
+          "id": "896b79bfb342494bb6048789cc2b7836"
         }
       ],
       "kind": "answer",
       "question": "Which friction notes repeat across changes?",
-      "text": "Two themes clearly repeat across changes. A third is a looser pattern. I matched notes to changes by their timestamps, because notes carry no delivery id.\n\n1. **Merged changes leave their issues open (front-door and retro-private-detail).** The front-door note says the spec closes #4 and came from #15, but orc's merge left both open. The note says nothing carries a change's issues into the PR as \"Closes #n\". The later retro-private-detail note says \"Again\": PR #22 says it closes #13, but #13 is still open, \"as #15 and #4 were after front-door\".\n   Cites: 6ca17749e6a54785a1df2afca6b84e60, f8eba9ff268a4b969f0f7e325a8ca63e, deliveries 5d54f7f25afb4750b63d0aeb319baccd and 6447a51263a44c3eb7fccab9538f2e6e.\n\n2. **An agent's usage limit stops the run and orc gives no way forward (flight-ask and flight-retro).**\n   - On flight-ask, the test agent hit a usage limit. Orc said to rerun, but the rerun stopped on the half-written files the agent left behind, and no orc command clears them.\n   - On flight-retro, spec-review failed with a misleading message. The real cause was Codex's usage limit. A second note says `spec-approve --despite-review` was then refused, so the owner had no path to approve anyway.\n   Cites: 788ff2b71b1e434381f668a79f02c6e4, e2e0bd759c5d42f894dbb14f25390742, 2c0018865a144cb3b479dbd1a6489b94, deliveries d2f733617a3b448cbd994a935cc2afbd and 2d8870ce6c8c4f2183d2dfb636c54c80.\n\n3. **Design-agent limits (looser pattern).**\n   - Two flight-propose notes say the design agent cannot delete files. That left superseded ADRs 0005, 0006 and 0007 in one unmerged change. Both notes are about the same change.\n   - A prepared-answers note says the design agent again cited the owner's factory docs, which the project cannot see. It says the owner has had to ask for the reasons in the spec's own words \"in several changes now\". This is the only note on it, so I cannot name the other changes.\n   Cites: ec0bc2dcdc5d4b8cb879952029d0745c, cecd157a8dd54ae3b5b94e7ba2d4d4e1, f26ce564b8514b8b87f860dd2cfb2fe3, deliveries 40605f8598514d228795048c1b1a861b and 61fc81b1f0da449fab63034e86c0bb8a.\n\nThe other notes each describe a one-off problem."
+      "text": "Several kinds of trouble show up in notes about more than one change. I matched each note to a change by the change it names, or else by the delivery whose events came just before it.\n\n1. **A usage limit that stops the work, with no way round it.**\n   - On flight-ask, the test agent hit a usage limit, and the rerun that orc suggested then stopped on the half-written files the agent left behind (788ff2b71b1e434381f668a79f02c6e4).\n   - On flight-retro, spec-review failed with a misleading error, and the real cause was Codex's usage limit (e2e0bd759c5d42f894dbb14f25390742). The owner then could not approve despite the review (2c0018865a144cb3b479dbd1a6489b94).\n\n2. **A merged change leaves the issues its spec says it closes still open.**\n   - On front-door, issues #4 and #15 stayed open after orc's merge (6ca17749e6a54785a1df2afca6b84e60).\n   - On retro-private-detail, #13 stayed open. The note itself says it is \"again\" the same problem (f8eba9ff268a4b969f0f7e325a8ca63e).\n\n3. **Orc only releases commits it merged itself.**\n   - A hand-merged one-file fix (.npmrc) blocked every release after front-door (8c461ce65c9347feadd08f25c40da53a).\n   - On release-files, a three-line config edit still needed a full spec, test and build cycle, because orc only releases a commit it merged (6e0d450e1f284896996e2995d89f6a9e).\n\n4. **The engineering agent cannot make a change the spec requires, yet attempts and rounds are still spent.**\n   - On flight-ask, the harness refused to write .npmrc, so review blocked for 3 rounds that no build attempt could fix (363e4286772a4247b703e03fa98b0f84).\n   - On parallel-acceptance-tests, the spec put the work in the frozen acceptance/run. All 3 engineering attempts changed nothing, and orc still spent all three (cfba6c84a8e049959775d7baafa70431).\n\n5. **The design agent mishandles the owner's instructions.** This is a looser repeat, since the specifics differ.\n   - On flight-propose, it could not delete files, so ADRs 0005, 0006 and 0007 were left for one decision (ec0bc2dcdc5d4b8cb879952029d0745c, cecd157a8dd54ae3b5b94e7ba2d4d4e1).\n   - On prepared-answers, it again cited the owner's private factory docs in a project spec. The note says the owner has had to ask for the reasons in the spec's own words \"in several changes now\" (f26ce564b8514b8b87f860dd2cfb2fe3).\n   - On live-questions, it reverted the owner's explicit correction of the daily cap (d4708d17275449cb93145aeba6ef9de4).\n\nThe other notes each describe a one-off problem:\n- A confusing run-show error (744e2bf6182444cdbe89668c78d57b15).\n- A preview that pointed at orc's deleted temp copy (5d0862927762448a800522673ef93a3c).\n- Wrong event values in the flight-retro draft spec (1f37e9893fa64548ade71e7af37f1b5e).\n- A front-door send-back that stopped at code review on two blocking findings about the frozen tests (18bac6c7e8204c2fb8bfb5e215d49c50).\n- A send-back refused after tests-fix (d054584b0fe24ab39cb3fc9dac1b5aa7).\n- v0.5.0 release notes that left out what the send-backs added (22da3ed229b24857a057d09d63ff18f4).\n- The five previews prepared-answers needed (896b79bfb342494bb6048789cc2b7836)."
     }
   ],
   "dataSet": {
-    "events": 353,
-    "sha256": "6dffca538ca5d458d3c565bd08c3f62479d5525f7f205bc380238e2d25a56f94"
+    "events": 559,
+    "sha256": "6fee479e9f6264e2d276490e839a74552258b9f0fdff24499374633c6d530520"
   },
   "format": 1,
   "model": "claude-sonnet-5-5",
   "prompts": {
-    "ask": "53c33e334d04a6439bcaf3fd950fdba933cd82211d2d3714bea2abcfc53a40e1",
+    "ask": "ba49e0ea5c5b62aee8b2006152fbb79dd91aca2a354f0d0c5f5b731227218e80",
     "retro": "2210c4b5febcf9da6f444a017c0ca061ad47184fb117d93de0b2a84a2ca5b732"
   },
   "retro": {
     "causes": [
       {
-        "changes": 4,
+        "changes": 3,
         "cites": [
           {
-            "href": "/timeline/#439fd939be144414847688f3016ae32e",
-            "id": "439fd939be144414847688f3016ae32e"
+            "href": "/timeline/#9cae3c40f348415a91abd107c02807b0",
+            "id": "9cae3c40f348415a91abd107c02807b0"
           },
           {
-            "href": "/timeline/#fbdf3c751ccd4d97bdfab58f273f528a",
-            "id": "fbdf3c751ccd4d97bdfab58f273f528a"
+            "href": "/timeline/#ef169f5229b248249087a7b7e4cf83c1",
+            "id": "ef169f5229b248249087a7b7e4cf83c1"
           },
           {
-            "href": "/timeline/#6c751292030b4d9baf789d64e1122644",
-            "id": "6c751292030b4d9baf789d64e1122644"
+            "href": "/timeline/#8439181537ac4e8a85a8da26cc33a42b",
+            "id": "8439181537ac4e8a85a8da26cc33a42b"
           },
           {
-            "href": "/timeline/#63116326eb004b998a02eebc78d019aa",
-            "id": "63116326eb004b998a02eebc78d019aa"
+            "href": "/timeline/#90ea09ea59a74cbe9c1ee70fd8205caf",
+            "id": "90ea09ea59a74cbe9c1ee70fd8205caf"
           },
           {
-            "href": "/timeline/#e3424491598946858341446c2833c307",
-            "id": "e3424491598946858341446c2833c307"
+            "href": "/timeline/#6fbb4a224c214a0d89540e5336fb39f8",
+            "id": "6fbb4a224c214a0d89540e5336fb39f8"
           },
           {
-            "href": "/timeline/#e1e326aaf5834ce8b36f91a3ea22f7b5",
-            "id": "e1e326aaf5834ce8b36f91a3ea22f7b5"
-          },
-          {
-            "href": "/timeline/#454f8bbba9a84c26aedcf61d97cd8cf7",
-            "id": "454f8bbba9a84c26aedcf61d97cd8cf7"
-          },
-          {
-            "href": "/timeline/#f916522166e54e5a9e2105ad762b4449",
-            "id": "f916522166e54e5a9e2105ad762b4449"
+            "href": "/timeline/#1b2e27aab7ae4ad49c68befef5d426a6",
+            "id": "1b2e27aab7ae4ad49c68befef5d426a6"
           }
         ],
-        "events": 8,
-        "text": "The code review sent builds back for another engineering run in several changes, so they went through extra build rounds before a pass. Only retro-private-detail passed review on its first run."
-      },
-      {
-        "changes": 4,
-        "cites": [
-          {
-            "href": "/timeline/#07052f27f91b48589e2fd36f7c80780e",
-            "id": "07052f27f91b48589e2fd36f7c80780e"
-          },
-          {
-            "href": "/timeline/#75267191a1bb4b099e35b3ab04d058ef",
-            "id": "75267191a1bb4b099e35b3ab04d058ef"
-          },
-          {
-            "href": "/timeline/#d6884a8876404c68bc7d077fd6efe35f",
-            "id": "d6884a8876404c68bc7d077fd6efe35f"
-          },
-          {
-            "href": "/timeline/#46bdc93a4ff54d5c8b7b11c26fbb686c",
-            "id": "46bdc93a4ff54d5c8b7b11c26fbb686c"
-          },
-          {
-            "href": "/timeline/#0fef90fb097e49cf8952e202be6cbac2",
-            "id": "0fef90fb097e49cf8952e202be6cbac2"
-          }
-        ],
-        "events": 5,
-        "text": "The longest waits on the owner came after the build reached the preview: about 27 h, 15 h, 23 h and 27 h in four changes."
+        "events": 6,
+        "text": "Finished runs sat waiting for the owner to accept. release-files waited 2 h 56 min, parallel-acceptance-tests 1 h 41 min and npmrc-note 7 h 54 min between the run ending and the accept."
       },
       {
         "changes": 3,
         "cites": [
           {
-            "href": "/timeline/#6a3b31d582bc4b7eb3604ba3d5eb3b67",
-            "id": "6a3b31d582bc4b7eb3604ba3d5eb3b67"
+            "href": "/timeline/#3aaa65adc8534a2c873ec8d2066fd1ea",
+            "id": "3aaa65adc8534a2c873ec8d2066fd1ea"
           },
           {
-            "href": "/timeline/#42091fe0df3e42c9b7d0f45ab2f114b5",
-            "id": "42091fe0df3e42c9b7d0f45ab2f114b5"
+            "href": "/timeline/#f8daeaa83a7e4b05a1bc848f9d58dec8",
+            "id": "f8daeaa83a7e4b05a1bc848f9d58dec8"
           },
           {
-            "href": "/timeline/#97bdd443c73940e48cf307dd4bbf73ea",
-            "id": "97bdd443c73940e48cf307dd4bbf73ea"
+            "href": "/timeline/#1228b98fe1b34d5e96a157239efff0bf",
+            "id": "1228b98fe1b34d5e96a157239efff0bf"
           },
           {
-            "href": "/timeline/#2176b0e1bf0f4288a95c3b197bd9b70a",
-            "id": "2176b0e1bf0f4288a95c3b197bd9b70a"
+            "href": "/timeline/#215bbdcf6ba143dab8fac6b05fcad80c",
+            "id": "215bbdcf6ba143dab8fac6b05fcad80c"
           },
           {
-            "href": "/timeline/#59c4062b59df44b7b03b67e87b915762",
-            "id": "59c4062b59df44b7b03b67e87b915762"
-          },
-          {
-            "href": "/timeline/#36292dc4328b4f5abd92666dddd822d2",
-            "id": "36292dc4328b4f5abd92666dddd822d2"
-          },
-          {
-            "href": "/timeline/#896b79bfb342494bb6048789cc2b7836",
-            "id": "896b79bfb342494bb6048789cc2b7836"
-          }
-        ],
-        "events": 7,
-        "text": "The owner sent changes back from the preview even after code review had passed, so review did not catch what the preview showed. In prepared-answers the owner's note says only the owner could run the live model, which led to repeated send-backs."
-      },
-      {
-        "changes": 2,
-        "cites": [
-          {
-            "href": "/timeline/#51ffe626bad74acaa3202604b547dd6f",
-            "id": "51ffe626bad74acaa3202604b547dd6f"
-          },
-          {
-            "href": "/timeline/#b71c0b5b36184606a08dc7af45930f3e",
-            "id": "b71c0b5b36184606a08dc7af45930f3e"
-          },
-          {
-            "href": "/timeline/#9444cce75f994ed9bbdc61a6a876b777",
-            "id": "9444cce75f994ed9bbdc61a6a876b777"
-          },
-          {
-            "href": "/timeline/#18ca6fc0e7f540d9abe4262eeb8cc61e",
-            "id": "18ca6fc0e7f540d9abe4262eeb8cc61e"
-          },
-          {
-            "href": "/timeline/#18bac6c7e8204c2fb8bfb5e215d49c50",
-            "id": "18bac6c7e8204c2fb8bfb5e215d49c50"
+            "href": "/timeline/#d4708d17275449cb93145aeba6ef9de4",
+            "id": "d4708d17275449cb93145aeba6ef9de4"
           }
         ],
         "events": 5,
-        "text": "Review loops ended in escalations that the owner let through past review: frozen tests in front-door and review rounds in prepared-answers. The owner's note on front-door says the blocking findings were about the frozen tests' strength, not a fault in the change."
+        "text": "Specs were reopened or revised several times before the build could start. parallel-acceptance-tests and audit-fix were each reopened after a first approval, and live-questions went through several answer and revise rounds. The owner's note says a design revision there added question Q3, which blocked an approval already given."
       },
       {
         "changes": 2,
         "cites": [
           {
-            "href": "/timeline/#6ca17749e6a54785a1df2afca6b84e60",
-            "id": "6ca17749e6a54785a1df2afca6b84e60"
+            "href": "/timeline/#dd4c08a961be450ba45331643e4edca5",
+            "id": "dd4c08a961be450ba45331643e4edca5"
           },
           {
-            "href": "/timeline/#f8eba9ff268a4b969f0f7e325a8ca63e",
-            "id": "f8eba9ff268a4b969f0f7e325a8ca63e"
+            "href": "/timeline/#fe98f351a7124abd95db2ec9ffb283da",
+            "id": "fe98f351a7124abd95db2ec9ffb283da"
           },
           {
-            "href": "/timeline/#53e1958818f34c6488293719fc42458f",
-            "id": "5d54f7f25afb4750b63d0aeb319baccd"
+            "href": "/timeline/#8edeb359e9ac4fd38f97737f16b4608a",
+            "id": "8edeb359e9ac4fd38f97737f16b4608a"
           },
           {
-            "href": "/timeline/#5a13d900360a45dabca0ecc762da896a",
-            "id": "6447a51263a44c3eb7fccab9538f2e6e"
+            "href": "/timeline/#8a4a60ed5c8248cfa73257ad9dbc8483",
+            "id": "8a4a60ed5c8248cfa73257ad9dbc8483"
+          },
+          {
+            "href": "/timeline/#cfba6c84a8e049959775d7baafa70431",
+            "id": "cfba6c84a8e049959775d7baafa70431"
           }
         ],
-        "events": 2,
-        "text": "The merge left the issues each spec said it closed still open, so the owner had to notice and close them by hand. Nothing carries a change's issues into the PR as a close reference."
+        "events": 5,
+        "text": "Builds stopped on the frozen acceptance tests and waited hours for the owner. In live-questions a frozen-tests escalation waited 2 h 51 min and was allowed past review. In parallel-acceptance-tests the build-attempts escalation waited 6 h 10 min until the owner corrected the tests, and the owner's note says the spec put the work in the frozen acceptance/run so the engineering agent could not pass it."
+      },
+      {
+        "changes": 2,
+        "cites": [
+          {
+            "href": "/timeline/#4ef5e6040f184130a95e2b006b39ba20",
+            "id": "4ef5e6040f184130a95e2b006b39ba20"
+          },
+          {
+            "href": "/timeline/#72e48e808afd4943ac19dfb93b58fe47",
+            "id": "72e48e808afd4943ac19dfb93b58fe47"
+          },
+          {
+            "href": "/timeline/#dd4c08a961be450ba45331643e4edca5",
+            "id": "dd4c08a961be450ba45331643e4edca5"
+          },
+          {
+            "href": "/timeline/#6947ba5ce9a24634b2d5a703fa8d0692",
+            "id": "6947ba5ce9a24634b2d5a703fa8d0692"
+          }
+        ],
+        "events": 4,
+        "text": "Code review sent work back after the checks had passed. live-questions was sent back with a blocking finding, then escalated for frozen tests. parallel-acceptance-tests was sent back with a should-fix finding and needed another engineering run."
       }
     ],
     "changes": [
       {
         "accepted": {
-          "id": "c15c5346cbb340819f112fef9fbc04dd",
-          "time": "2026-11-29T22:09:25+00:00"
+          "id": "93d1d7894ea2489fa203bc6f3fdf7c46",
+          "time": "2026-12-12T17:33:46+00:00"
         },
-        "change": "flight-propose",
+        "change": "live-questions",
         "counts": {
-          "buildAttempts": 4,
-          "codeReviews": 4,
+          "buildAttempts": 2,
+          "codeReviews": 1,
           "ruleStops": 0,
           "specReviews": 2,
           "timeouts": 0
         },
-        "delivery": "40605f8598514d228795048c1b1a861b",
+        "delivery": "684e94d79cf74c7e92bfd1ff58d13371",
         "notes": [
           {
-            "id": "ec0bc2dcdc5d4b8cb879952029d0745c",
-            "note": "flight-propose: asked to remove ADR 0006 (written and superseded in the same unmerged change), the design agent edited ADR 0005 and all references but left the 0006 file in place, writing in the spec that it \"is to be removed\"; the design agent seems unable to delete files.",
-            "time": "2026-11-28T02:35:23+00:00"
-          },
-          {
-            "id": "cecd157a8dd54ae3b5b94e7ba2d4d4e1",
-            "note": "flight-propose: the design agent's brief requires a new ADR for every changed decision and it cannot delete files, so revisions within one unmerged change left ADRs 0005, 0006 and 0007 for one decision, two of them superseded before they were ever merged, against the owner's request to edit 0005 in place.",
-            "time": "2026-11-28T02:54:46+00:00"
+            "id": "d4708d17275449cb93145aeba6ef9de4",
+            "note": "live-questions: in a later revision about the release workflow, the design agent changed the daily cap back from 1 to 5 US dollars, calling the owner's explicit correction to 1 \"a mistake\" because the original request said 5, and added question Q3, which blocked the approval the owner had already given.",
+            "time": "2026-12-12T09:42:50+00:00"
           }
         ],
         "project": "flight-recorder",
         "rows": [
           {
             "answer": "answered",
-            "answerId": "31fa3215db144449a890be6f85ffcfde",
+            "answerId": "4480b3eee7274a6091d21678be0453ea",
             "stop": {
               "command": "spec-new",
-              "id": "d18718a52f7d4f7a9150297e6e418f45",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 25
-          },
-          {
-            "answer": "answered",
-            "answerId": "3103e10e2d274901946bd0c4824b610c",
-            "stop": {
-              "command": "spec-revise",
-              "id": "6e4f4fe41886426ab782647005e69bb6",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 2
-          },
-          {
-            "answer": "answered",
-            "answerId": "307b78aa24634a2788091ddbdc27d1b8",
-            "stop": {
-              "command": "spec-review",
-              "id": "ce4e8235b12048fa9586fe7f7f2f91dc",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 7
-          },
-          {
-            "answer": "approved",
-            "answerId": "27ee8104b5a5461993dec6a2b9e33276",
-            "stop": {
-              "command": "spec-review",
-              "id": "f58913a3a2ab4fe1a5d74191e1f2363f",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 94
-          },
-          {
-            "answer": "sent back (problems)",
-            "answerId": "6a3b31d582bc4b7eb3604ba3d5eb3b67",
-            "stop": {
-              "command": "run",
-              "id": "07052f27f91b48589e2fd36f7c80780e",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1632
-          },
-          {
-            "answer": "accepted (works)",
-            "answerId": "c15c5346cbb340819f112fef9fbc04dd",
-            "stop": {
-              "command": "send-back",
-              "id": "bd7a5f8d446a40e4aadb5a0ea80df693",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 784
-          }
-        ]
-      },
-      {
-        "accepted": {
-          "id": "0fef90fb097e49cf8952e202be6cbac2",
-          "time": "2026-11-30T22:49:36+00:00"
-        },
-        "change": "front-door",
-        "counts": {
-          "buildAttempts": 4,
-          "codeReviews": 4,
-          "ruleStops": 1,
-          "specReviews": 1,
-          "timeouts": 0
-        },
-        "delivery": "5d54f7f25afb4750b63d0aeb319baccd",
-        "notes": [
-          {
-            "id": "18bac6c7e8204c2fb8bfb5e215d49c50",
-            "note": "front-door: a two-sentence README wording send-back stopped at the code review on two blocking findings about the frozen tests' strength (AC27 cannot check README prose; AC29 checks a pin's shape, though a wrong SHA fails in CI anyway), so the owner had to decide on a change that holds no fault.",
-            "time": "2026-11-30T06:27:47+00:00"
-          },
-          {
-            "id": "6ca17749e6a54785a1df2afca6b84e60",
-            "note": "front-door's spec says it closes #4 and the change came from #15, but orc's merge left both issues open: nothing carries a change's issues into the PR as \"Closes #n\".",
-            "time": "2026-11-30T22:49:57+00:00"
-          },
-          {
-            "id": "8c461ce65c9347feadd08f25c40da53a",
-            "note": "A one-file fix merged by hand (.npmrc, PR #19, CI green) blocks every release: release-show says \"main's latest commit c792f41 was not merged by orc, so there is no build to release\", and orc has no command to build a hand-merged commit, though its release skill says a release may hold one.",
-            "time": "2026-11-30T22:58:24+00:00"
-          }
-        ],
-        "project": "flight-recorder",
-        "rows": [
-          {
-            "answer": "answered",
-            "answerId": "8d42d09e3a4141f785c425b4ff732de0",
-            "stop": {
-              "command": "spec-new",
-              "id": "6749ba5576c54296ade86011a4b69050",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 28
-          },
-          {
-            "answer": "approved",
-            "answerId": "4e7a660424de42fdaea82e9bbcad5b68",
-            "stop": {
-              "command": "spec-review",
-              "id": "27096768f74747d4a6b3346d11dd7358",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 271
-          },
-          {
-            "answer": "allowed",
-            "answerId": "9b972ead2772486a863b4e0d43e30ce2",
-            "stop": {
-              "count": "3",
-              "escalation": "rules",
-              "id": "502034be8b794d9a8abb6a7e5b94a3cf",
-              "kind": "escalated"
-            },
-            "waitedMinutes": 53
-          },
-          {
-            "answer": "sent back (problems)",
-            "answerId": "42091fe0df3e42c9b7d0f45ab2f114b5",
-            "stop": {
-              "command": "allow",
-              "id": "65162e41fc4440faa8889e348c2e9210",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 12
-          },
-          {
-            "answer": "allowed past review",
-            "answerId": "b71c0b5b36184606a08dc7af45930f3e",
-            "stop": {
-              "count": "2",
-              "escalation": "frozen tests",
-              "id": "51ffe626bad74acaa3202604b547dd6f",
-              "kind": "escalated"
-            },
-            "waitedMinutes": 47
-          },
-          {
-            "answer": "accepted (works)",
-            "answerId": "0fef90fb097e49cf8952e202be6cbac2",
-            "stop": {
-              "command": "allow",
-              "id": "75267191a1bb4b099e35b3ab04d058ef",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 934
-          }
-        ]
-      },
-      {
-        "accepted": {
-          "id": "ea18f7e7b1be4146a5931ca3b5340137",
-          "time": "2026-12-02T01:24:18+00:00"
-        },
-        "change": "curated-export",
-        "counts": {
-          "buildAttempts": 3,
-          "codeReviews": 3,
-          "ruleStops": 0,
-          "specReviews": 1,
-          "timeouts": 0
-        },
-        "delivery": "a7f85d934de449f2a9596e801d41aa03",
-        "notes": [],
-        "project": "flight-recorder",
-        "rows": [
-          {
-            "answer": "answered",
-            "answerId": "2d14cc347c634e189f519e638c17d693",
-            "stop": {
-              "command": "spec-new",
-              "id": "3611471958794c6ea591da58a8683cc1",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 50
-          },
-          {
-            "answer": "approved",
-            "answerId": "09c1c6cd88394257a180b840c0a44895",
-            "stop": {
-              "command": "spec-review",
-              "id": "e74338677f9b47a98f5569c2a248f979",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 14
-          },
-          {
-            "answer": "accepted (works)",
-            "answerId": "ea18f7e7b1be4146a5931ca3b5340137",
-            "stop": {
-              "command": "run",
-              "id": "d6884a8876404c68bc7d077fd6efe35f",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1420
-          }
-        ]
-      },
-      {
-        "accepted": {
-          "id": "45e4fe6810b646499283077901a8d48c",
-          "time": "2026-12-05T22:16:40+00:00"
-        },
-        "change": "retro-private-detail",
-        "counts": {
-          "buildAttempts": 1,
-          "codeReviews": 1,
-          "ruleStops": 0,
-          "specReviews": 1,
-          "timeouts": 0
-        },
-        "delivery": "6447a51263a44c3eb7fccab9538f2e6e",
-        "notes": [
-          {
-            "id": "f8eba9ff268a4b969f0f7e325a8ca63e",
-            "note": "Again a merged change left the issue its spec says it closes open: retro-private-detail (PR #22) says it closes #13, but #13 is still open after orc's merge, as #15 and #4 were after front-door.",
-            "time": "2026-12-05T22:16:57+00:00"
-          }
-        ],
-        "project": "flight-recorder",
-        "rows": [
-          {
-            "answer": "answered",
-            "answerId": "367f90d32b7c427b9c6647d692dd43a0",
-            "stop": {
-              "command": "spec-new",
-              "id": "cd9031b177d844b9b984c7cff1a18044",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1
-          },
-          {
-            "answer": "approved",
-            "answerId": "a1b6edfa7a24491f8e288fea66d07c86",
-            "stop": {
-              "command": "spec-review",
-              "id": "f4646bd057cc4159a0a475902ae9eeb4",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1
-          },
-          {
-            "answer": "accepted (works)",
-            "answerId": "45e4fe6810b646499283077901a8d48c",
-            "stop": {
-              "command": "run",
-              "id": "46bdc93a4ff54d5c8b7b11c26fbb686c",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 1670
-          }
-        ]
-      },
-      {
-        "accepted": {
-          "id": "5e9c082169db4a4bb3ea025f2f8ea409",
-          "time": "2026-12-07T01:18:51+00:00"
-        },
-        "change": "prepared-answers",
-        "counts": {
-          "buildAttempts": 11,
-          "codeReviews": 11,
-          "ruleStops": 0,
-          "specReviews": 1,
-          "timeouts": 0
-        },
-        "delivery": "61fc81b1f0da449fab63034e86c0bb8a",
-        "notes": [
-          {
-            "id": "f26ce564b8514b8b87f860dd2cfb2fe3",
-            "note": "The design agent again cited the owner's factory docs (AGENT-APPS.md sections 6-8, TYPESCRIPT.md section 8) as reasons in a project spec (prepared-answers), which the project cannot see; the owner has had to ask for the reasons in the spec's own words in several changes now.",
-            "time": "2026-12-05T22:40:06+00:00"
-          },
-          {
-            "id": "d054584b0fe24ab39cb3fc9dac1b5aa7",
-            "note": "After `orc tests-fix` on a change at the preview, `orc send-back` refused (\"There is no preview of 753857b to send back; run `orc run` first\"), so the owner's send-back words cannot go with the corrected tests: the build after tests-fix sees only the failing test, and the owner's other instructions must wait for another preview and a second send-back.",
-            "time": "2026-12-06T17:39:19+00:00"
-          },
-          {
-            "id": "22da3ed229b24857a057d09d63ff18f4",
-            "note": "The release notes for v0.5.0 are the spec's What only, so they leave out everything the owner's send-backs added to prepared-answers (ask.md's values and recipes closing #9, flight ask's answer tool and stderr trace, the retry), and the owner had no way to correct them before the tag.",
-            "time": "2026-12-07T01:20:42+00:00"
-          },
-          {
-            "id": "896b79bfb342494bb6048789cc2b7836",
-            "note": "prepared-answers took five previews because only the owner could run the live model; a change calling a live model needs a capped live run before the preview.",
-            "time": "2026-12-08T03:44:31+00:00"
-          }
-        ],
-        "project": "flight-recorder",
-        "rows": [
-          {
-            "answer": "answered",
-            "answerId": "be37681ef3ed44dea55e94e8be68fafa",
-            "stop": {
-              "command": "spec-new",
-              "id": "7533e35c1cb541db9cf2448675f7c918",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 2
-          },
-          {
-            "answer": "answered",
-            "answerId": "39cf9aeed0854ba8bea2660b5a1dd9b7",
-            "stop": {
-              "command": "spec-review",
-              "id": "48822c0f65ba439d967ace0734678ac9",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 8
-          },
-          {
-            "answer": "approved",
-            "answerId": "1a312de32e68466fbe56bf39f6ef5472",
-            "stop": {
-              "command": "spec-revise",
-              "id": "02a0f15929714c41ba918b8acd30ba29",
+              "id": "3eb4cfc0912940b5852abc0b237ac176",
               "kind": "command",
               "outcome": "succeeded"
             },
             "waitedMinutes": 16
           },
           {
-            "answer": "sent back (problems)",
-            "answerId": "97bdd443c73940e48cf307dd4bbf73ea",
+            "answer": "answered",
+            "answerId": "1f3381fac19c489aaf90cebf25fa3745",
             "stop": {
-              "command": "run",
-              "id": "e7e05a9d39cc487c98c6c5f3b1954b36",
+              "command": "spec-revise",
+              "id": "51e6798f437b40df9765113b689e8094",
               "kind": "command",
               "outcome": "succeeded"
             },
-            "waitedMinutes": 8
+            "waitedMinutes": 5
           },
           {
-            "answer": "sent back (problems)",
-            "answerId": "4a28640fe38e49d0a6827e852dabd546",
+            "answer": "answered",
+            "answerId": "215bbdcf6ba143dab8fac6b05fcad80c",
             "stop": {
-              "command": "send-back",
-              "id": "e1163086ad8944acb2a5d3d103fd320a",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 32
-          },
-          {
-            "answer": "sent back (problems)",
-            "answerId": "2176b0e1bf0f4288a95c3b197bd9b70a",
-            "stop": {
-              "command": "send-back",
-              "id": "0c1bde84f25a4694b9fdb8c79e31bb94",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 9
-          },
-          {
-            "answer": "allowed past review",
-            "answerId": "18ca6fc0e7f540d9abe4262eeb8cc61e",
-            "stop": {
-              "count": "3",
-              "escalation": "review rounds",
-              "id": "9444cce75f994ed9bbdc61a6a876b777",
-              "kind": "escalated"
-            },
-            "waitedMinutes": 96
-          },
-          {
-            "answer": "corrected tests",
-            "answerId": "88ef9a7dfb6d450ba9412b28392d691e",
-            "stop": {
-              "command": "allow",
-              "id": "9df70dac75554a8eba7d682aeb635d0b",
-              "kind": "command",
-              "outcome": "succeeded"
-            },
-            "waitedMinutes": 15
-          },
-          {
-            "answer": "sent back (problems)",
-            "answerId": "59c4062b59df44b7b03b67e87b915762",
-            "stop": {
-              "command": "run",
-              "id": "b2bddef170594fc6a5e243d651c80bcc",
+              "command": "spec-revise",
+              "id": "16b2ae64fa6946c88c4fe90b83dd09ee",
               "kind": "command",
               "outcome": "succeeded"
             },
             "waitedMinutes": 0
           },
           {
-            "answer": "sent back (problems)",
-            "answerId": "36292dc4328b4f5abd92666dddd822d2",
+            "answer": "answered",
+            "answerId": "b6af2d0f69274c4d9ba8f5aa68f4f72d",
             "stop": {
-              "command": "send-back",
-              "id": "770be33265f14aaf8fa73b0e32ea93e2",
+              "command": "spec-approve",
+              "id": "5a0df7037b764c658c08eff87d251f17",
+              "kind": "command",
+              "outcome": "stopped"
+            },
+            "waitedMinutes": 1
+          },
+          {
+            "answer": "approved",
+            "answerId": "7765625164874be28c267de06bc4de0c",
+            "stop": {
+              "command": "spec-review",
+              "id": "c0f13607371841ed9f28786febaca0f5",
               "kind": "command",
               "outcome": "succeeded"
             },
-            "waitedMinutes": 189
+            "waitedMinutes": 0
+          },
+          {
+            "answer": "allowed past review",
+            "answerId": "fe98f351a7124abd95db2ec9ffb283da",
+            "stop": {
+              "count": "1",
+              "escalation": "frozen tests",
+              "id": "dd4c08a961be450ba45331643e4edca5",
+              "kind": "escalated"
+            },
+            "waitedMinutes": 171
           },
           {
             "answer": "accepted (works)",
-            "answerId": "5e9c082169db4a4bb3ea025f2f8ea409",
+            "answerId": "93d1d7894ea2489fa203bc6f3fdf7c46",
             "stop": {
-              "command": "send-back",
-              "id": "2b349c94d6774591aa6c8bfe21323782",
+              "command": "allow",
+              "id": "3172479736074cc19e7278cc538defad",
               "kind": "command",
               "outcome": "succeeded"
             },
-            "waitedMinutes": 193
+            "waitedMinutes": 26
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "ef169f5229b248249087a7b7e4cf83c1",
+          "time": "2026-12-12T21:08:16+00:00"
+        },
+        "change": "release-files",
+        "counts": {
+          "buildAttempts": 1,
+          "codeReviews": 1,
+          "ruleStops": 0,
+          "specReviews": 0,
+          "timeouts": 0
+        },
+        "delivery": "5edcfd7470194f139b761c3c6fc27b2a",
+        "notes": [
+          {
+            "id": "6e0d450e1f284896996e2995d89f6a9e",
+            "note": "A three-line config edit whose exact text the owner gave (the [release] section of orc-project.toml) still needs a spec draft, a test and a full build cycle as a small change, since orc only releases a commit it merged.",
+            "time": "2026-12-12T17:48:08+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "approved",
+            "answerId": "0577751c88a14c588dd140af07af1bc6",
+            "stop": {
+              "kind": "none"
+            },
+            "waitedMinutes": null
+          },
+          {
+            "answer": "accepted (works)",
+            "answerId": "ef169f5229b248249087a7b7e4cf83c1",
+            "stop": {
+              "command": "run",
+              "id": "9cae3c40f348415a91abd107c02807b0",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 176
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "90ea09ea59a74cbe9c1ee70fd8205caf",
+          "time": "2026-12-13T06:47:45+00:00"
+        },
+        "change": "parallel-acceptance-tests",
+        "counts": {
+          "buildAttempts": 4,
+          "codeReviews": 2,
+          "ruleStops": 0,
+          "specReviews": 0,
+          "timeouts": 0
+        },
+        "delivery": "7bdfab909df0499994f61593ed8eb5ac",
+        "notes": [
+          {
+            "id": "cfba6c84a8e049959775d7baafa70431",
+            "note": "parallel-acceptance-tests: the spec put the whole change in acceptance/run, which is frozen with the tests and which the engineering agent may not edit, so the build could not pass until the owner ran orc tests-fix; all three engineering attempts changed nothing, and orc still spent all three. An attempt that leaves the code unchanged should stop the run at once and come to the owner.",
+            "time": "2026-12-13T04:29:53+00:00"
+          }
+        ],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "approved",
+            "answerId": "f6d5a6d269694303a47ad4c0426c08e1",
+            "stop": {
+              "kind": "none"
+            },
+            "waitedMinutes": null
+          },
+          {
+            "answer": "reopened",
+            "answerId": "3aaa65adc8534a2c873ec8d2066fd1ea",
+            "stop": {
+              "command": "spec-new",
+              "id": "a563c08fb6b84a19b5a73f0d58797bfc",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 14
+          },
+          {
+            "answer": "answered",
+            "answerId": "f002e9ce3358406c822b2cd2fb4fce7f",
+            "stop": {
+              "command": "spec-new",
+              "id": "a563c08fb6b84a19b5a73f0d58797bfc",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 14
+          },
+          {
+            "answer": "approved",
+            "answerId": "c5ab3adb3c944752a1840e5eb2cd4685",
+            "stop": {
+              "command": "spec-new",
+              "id": "a563c08fb6b84a19b5a73f0d58797bfc",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 15
+          },
+          {
+            "answer": "corrected tests",
+            "answerId": "8a4a60ed5c8248cfa73257ad9dbc8483",
+            "stop": {
+              "count": "3",
+              "escalation": "build attempts",
+              "id": "8edeb359e9ac4fd38f97737f16b4608a",
+              "kind": "escalated"
+            },
+            "waitedMinutes": 370
+          },
+          {
+            "answer": "accepted (works)",
+            "answerId": "90ea09ea59a74cbe9c1ee70fd8205caf",
+            "stop": {
+              "command": "run",
+              "id": "8439181537ac4e8a85a8da26cc33a42b",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 101
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "dbac72ca60b84fb9ba6807adc3f593c6",
+          "time": "2026-12-13T08:53:50+00:00"
+        },
+        "change": "audit-fix",
+        "counts": {
+          "buildAttempts": 1,
+          "codeReviews": 1,
+          "ruleStops": 0,
+          "specReviews": 0,
+          "timeouts": 0
+        },
+        "delivery": "8f53c86262a94e92a7dec9484efbad9a",
+        "notes": [],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "approved",
+            "answerId": "66f5374977734aa8ad7eaecb83d56c6b",
+            "stop": {
+              "kind": "none"
+            },
+            "waitedMinutes": null
+          },
+          {
+            "answer": "reopened",
+            "answerId": "f8daeaa83a7e4b05a1bc848f9d58dec8",
+            "stop": {
+              "command": "spec-new",
+              "id": "89c87fa36d074636b54209982d37ba75",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 77
+          },
+          {
+            "answer": "answered",
+            "answerId": "93784e2292eb4160b70959ac2b458898",
+            "stop": {
+              "command": "spec-new",
+              "id": "89c87fa36d074636b54209982d37ba75",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 77
+          },
+          {
+            "answer": "approved",
+            "answerId": "4480da528a8f4cd7a857e4d147e34d20",
+            "stop": {
+              "command": "spec-new",
+              "id": "89c87fa36d074636b54209982d37ba75",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 78
+          },
+          {
+            "answer": "accepted (works)",
+            "answerId": "dbac72ca60b84fb9ba6807adc3f593c6",
+            "stop": {
+              "command": "run",
+              "id": "3e3c8d431e4a4ba09efaf0370831dc1c",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 9
+          }
+        ]
+      },
+      {
+        "accepted": {
+          "id": "1b2e27aab7ae4ad49c68befef5d426a6",
+          "time": "2026-12-13T17:08:07+00:00"
+        },
+        "change": "npmrc-note",
+        "counts": {
+          "buildAttempts": 1,
+          "codeReviews": 1,
+          "ruleStops": 0,
+          "specReviews": 0,
+          "timeouts": 0
+        },
+        "delivery": "f4fe0b56e4714527b8b5ffda5203033b",
+        "notes": [],
+        "project": "flight-recorder",
+        "rows": [
+          {
+            "answer": "approved",
+            "answerId": "51322058829c4fbf909406d5c095f71e",
+            "stop": {
+              "kind": "none"
+            },
+            "waitedMinutes": null
+          },
+          {
+            "answer": "accepted (works)",
+            "answerId": "1b2e27aab7ae4ad49c68befef5d426a6",
+            "stop": {
+              "command": "run",
+              "id": "6fbb4a224c214a0d89540e5336fb39f8",
+              "kind": "command",
+              "outcome": "succeeded"
+            },
+            "waitedMinutes": 474
           }
         ]
       }
@@ -954,65 +826,44 @@
       {
         "cites": [
           {
-            "href": "/timeline/#a889d0f102634c5bb0922fa809e0e333",
-            "id": "a889d0f102634c5bb0922fa809e0e333"
+            "href": "/timeline/#93d1d7894ea2489fa203bc6f3fdf7c46",
+            "id": "93d1d7894ea2489fa203bc6f3fdf7c46"
           },
           {
-            "href": "/timeline/#00e8db01fcf743d6a6464c8ed2d26037",
-            "id": "00e8db01fcf743d6a6464c8ed2d26037"
+            "href": "/timeline/#ef169f5229b248249087a7b7e4cf83c1",
+            "id": "ef169f5229b248249087a7b7e4cf83c1"
           },
           {
-            "href": "/timeline/#79d56703209542c7b13265363a5a0a87",
-            "id": "79d56703209542c7b13265363a5a0a87"
+            "href": "/timeline/#90ea09ea59a74cbe9c1ee70fd8205caf",
+            "id": "90ea09ea59a74cbe9c1ee70fd8205caf"
           },
           {
-            "href": "/timeline/#10cf9d27644044329f0db1447d041be0",
-            "id": "10cf9d27644044329f0db1447d041be0"
+            "href": "/timeline/#dbac72ca60b84fb9ba6807adc3f593c6",
+            "id": "dbac72ca60b84fb9ba6807adc3f593c6"
           },
           {
-            "href": "/timeline/#cbe9f2124ebb48e88676d446c2ad4429",
-            "id": "cbe9f2124ebb48e88676d446c2ad4429"
+            "href": "/timeline/#1b2e27aab7ae4ad49c68befef5d426a6",
+            "id": "1b2e27aab7ae4ad49c68befef5d426a6"
           }
         ],
-        "text": "Every change ended with the owner accepting it and judging it as working."
+        "text": "The owner accepted all five changes and sent none back. Each was judged as working."
       },
       {
         "cites": [
           {
-            "href": "/timeline/#6cadacb80e2243e4bb05dd0d743a72c0",
-            "id": "6cadacb80e2243e4bb05dd0d743a72c0"
+            "href": "/timeline/#9d303e3711ec4cd1aaf022be301350b4",
+            "id": "9d303e3711ec4cd1aaf022be301350b4"
           },
           {
-            "href": "/timeline/#c8bf8a4993cc49a299f09fc2d9962772",
-            "id": "c8bf8a4993cc49a299f09fc2d9962772"
+            "href": "/timeline/#a7729d007bdc4cf8a398304e5f9557d2",
+            "id": "a7729d007bdc4cf8a398304e5f9557d2"
           },
           {
-            "href": "/timeline/#45e4fe6810b646499283077901a8d48c",
-            "id": "45e4fe6810b646499283077901a8d48c"
+            "href": "/timeline/#da7d9d9fcd5b4ba0aec51c4a46871c57",
+            "id": "da7d9d9fcd5b4ba0aec51c4a46871c57"
           }
         ],
-        "text": "retro-private-detail went through with one build attempt, a spec review pass and a code review pass, and was accepted without being sent back."
-      },
-      {
-        "cites": [
-          {
-            "href": "/timeline/#e3424491598946858341446c2833c307",
-            "id": "e3424491598946858341446c2833c307"
-          },
-          {
-            "href": "/timeline/#e1e326aaf5834ce8b36f91a3ea22f7b5",
-            "id": "e1e326aaf5834ce8b36f91a3ea22f7b5"
-          },
-          {
-            "href": "/timeline/#b1eebaabb49745c0ba07f93d68323b46",
-            "id": "b1eebaabb49745c0ba07f93d68323b46"
-          },
-          {
-            "href": "/timeline/#ea18f7e7b1be4146a5931ca3b5340137",
-            "id": "ea18f7e7b1be4146a5931ca3b5340137"
-          }
-        ],
-        "text": "curated-export was accepted without the owner sending it back. Code review sent it back twice and then passed it."
+        "text": "release-files, audit-fix and npmrc-note each needed one build attempt. Each passed CI and passed code review on the first round, with no escalation."
       }
     ]
   }

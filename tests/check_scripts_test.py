@@ -23,7 +23,7 @@ def load(name: str):
 check_packages = load("check_packages")
 check_site = load("check_site")
 
-CORE_URL = "https://github.com/richardkdrew/flight-recorder/releases/download/v0.7.0/flight-core-0.7.0.tgz"
+CORE_URL = "https://github.com/richardkdrew/flight-recorder/releases/download/v0.8.0/flight-core-0.8.0.tgz"
 
 ALLOWED = {
     "name": "site",
