@@ -8,6 +8,9 @@ const count = z.number().int().nonnegative();
 const stop = z.discriminatedUnion("kind", [
   z.strictObject({ command: z.string(), id: z.string().min(1), kind: z.literal("command"), outcome: z.string() }),
   z.strictObject({ count: z.string(), escalation: z.string(), id: z.string().min(1), kind: z.literal("escalated") }),
+  // No stop was recorded before the owner's answer (such as a spec approved with nothing stopping for it): no event,
+  // and the row's waitedMinutes is null.
+  z.strictObject({ kind: z.literal("none") }),
 ]);
 
 const change = z.strictObject({
@@ -23,7 +26,9 @@ const change = z.strictObject({
   delivery: z.string(),
   notes: z.array(z.strictObject({ id: z.string().min(1), note: z.string(), time: z.string() })),
   project: z.string(),
-  rows: z.array(z.strictObject({ answer: z.string(), answerId: z.string().min(1), stop, waitedMinutes: count })),
+  rows: z.array(
+    z.strictObject({ answer: z.string(), answerId: z.string().min(1), stop, waitedMinutes: count.nullable() }),
+  ),
 });
 
 export const preparedSchema = z.strictObject({

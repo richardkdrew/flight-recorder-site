@@ -149,11 +149,15 @@ const headings = [
               {change.rows.map((row) => (
                 <tr>
                   <td>
-                    <a href={event(row.stop.id)}>
-                      {row.stop.kind === "escalated"
-                        ? `Escalated: ${row.stop.escalation} (${row.stop.count})`
-                        : `${row.stop.command}, ${row.stop.outcome}`}
-                    </a>
+                    {row.stop.kind === "none" ? (
+                      "(none recorded)"
+                    ) : (
+                      <a href={event(row.stop.id)}>
+                        {row.stop.kind === "escalated"
+                          ? `Escalated: ${row.stop.escalation} (${row.stop.count})`
+                          : `${row.stop.command}, ${row.stop.outcome}`}
+                      </a>
+                    )}
                   </td>
                   <td>{row.waitedMinutes}</td>
                   <td>

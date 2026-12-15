@@ -19,7 +19,7 @@ export interface PreparedLinks {
       change: string;
       accepted: { id: string };
       notes: readonly { id: string }[];
-      rows: readonly { answerId: string; stop: { id: string } }[];
+      rows: readonly { answerId: string; stop: { kind: string; id?: string } }[];
     }[];
   };
 }
@@ -34,8 +34,8 @@ const TIMELINE = "/timeline/#";
 
 /**
  * The prepared file, unchanged, when it was written from the published data: its `dataSet` names the events file's
- * digest and number of events, and every citation's `href`, retro change's accepted id, note id, stop id and answer id
- * names an event in it. Throws an error naming the first problem otherwise, so answers about other data, or citations
+ * digest and number of events, and every citation's `href`, retro change's accepted id, note id, stop id (except a stop
+ * of kind `none`, which has no event) and answer id names an event in it. Throws an error naming the first problem otherwise, so answers about other data, or citations
  * that would land nowhere, fail the build (ADR 0003). A citation's `id` is not checked: two cite a delivery.
  */
 export function checkPrepared<T extends PreparedLinks>(prepared: T, { digest, ids }: PublishedData): T {
@@ -63,8 +63,10 @@ export function checkPrepared<T extends PreparedLinks>(prepared: T, { digest, id
       }
     });
   };
-  const checkId = (where: string, id: string): void => {
-    if (!ids.has(id)) throw new Error(`${where} is ${id}, which is not an event id of data/events.jsonl`);
+  const checkId = (where: string, id: string | undefined): void => {
+    if (id === undefined || !ids.has(id)) {
+      throw new Error(`${where} is ${String(id)}, which is not an event id of data/events.jsonl`);
+    }
   };
   answers.forEach((answer, i) => {
     checkCites(`answer ${String(i + 1)}`, answer.cites);
@@ -81,7 +83,10 @@ export function checkPrepared<T extends PreparedLinks>(prepared: T, { digest, id
       checkId(`the retro change ${change.change}'s note ${String(i + 1)} id`, note.id);
     });
     change.rows.forEach((row, i) => {
-      checkId(`the retro change ${change.change}'s row ${String(i + 1)} stop.id`, row.stop.id);
+      // A stop of kind "none" was not recorded, so it has no event to name; every other stop must name one.
+      if (row.stop.kind !== "none") {
+        checkId(`the retro change ${change.change}'s row ${String(i + 1)} stop.id`, row.stop.id);
+      }
       checkId(`the retro change ${change.change}'s row ${String(i + 1)} answerId`, row.answerId);
     });
   }
