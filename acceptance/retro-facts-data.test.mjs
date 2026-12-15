@@ -296,11 +296,18 @@ test("AC51 under Each change, each of the file's changes has its <h4>, accepted 
   const each = headingNamed(page, "Each change", "h3", retro.index);
   const headings = elementsIn(page, page.section(each), "h4");
   const changes = approved.retro.changes;
+  // One <h4> per change, in the file's order, each reading exactly that change's readable title (AC82 of
+  // docs/specs/start-here.md shows changes to visitors by title, not by name).
+  const titles = {
+    "flight-propose": "Proposals for the factory",
+    "front-door": "A README and checks on every pull request",
+    "curated-export": "Exporting the record for this site",
+    "retro-private-detail": "Keeping private detail out of the retro",
+    "prepared-answers": "Answers prepared ahead of time",
+  };
   const texts = headings.map((heading) => plain(page.text(heading)));
-  assert.ok(
-    texts.length === changes.length && changes.every((change, i) => texts[i].includes(change.change)),
-    `the <h4>s under Each change are ${JSON.stringify(texts)}, not ${JSON.stringify(changes.map((change) => change.change))}`,
-  );
+  const wantedTitles = changes.map((change) => titles[change.change]);
+  assert.deepEqual(texts, wantedTitles, `the <h4>s under Each change are ${JSON.stringify(texts)}, not ${JSON.stringify(wantedTitles)}`);
   changes.forEach((change, i) => {
     const range = underHeading(page, headings[i]);
     const links = timelineLinks(page, range);
