@@ -43,7 +43,7 @@ questions:
   - id: Q1
     question: "The note `Checked against the log` under the retro on `/answers/` belongs to the old answers file, so it must be rewritten or removed. I read the new retro (four causes, two went-well items, five changes) against the new export and found no error: its waits, counts, reopenings and escalations all match, and its \"passed CI and code review on the first round\" holds, since each failed CI run before it is the test agent's red run before any code was written. Shall the note go, or say the retro was checked and has no error?"
     recommendation: "Remove it: the note exists to correct the model, a sentence saying there is nothing to correct rests only on my reading, and the page already says the answers may be wrong and should be checked against their citations."
-    answer: null
+    answer: "Remove the note."
 ---
 
 # New data, and Flight Recorder v0.8.0
@@ -112,8 +112,7 @@ No title holds a digit, since the trace's rows are on the front page.
 `tests/timeline.test.ts` gains nothing new: its tests of `changeTitle` already cover a missing title.
 
 **The note on the retro** (AC91, Q1).
-As recommended in Q1, the `Aside` titled `Checked against the log` goes from `src/pages/answers.astro`, so the `Retro` heading is followed directly by `What went well`; the `On this page` list does not change, since the note was never in it.
-If you answer that the note should stay, it becomes the two sentences `The model's retro is shown below unedited.` and `Checked against the log, it has no error.`, and AC91 changes to match.
+As the owner answered in Q1, the `Aside` titled `Checked against the log` goes from `src/pages/answers.astro`, so the `Retro` heading is followed directly by `What went well`; the `On this page` list does not change, since the note was never in it.
 
 **The concept pages** (AC92 to AC94).
 
@@ -180,7 +179,7 @@ Until this change is built, leave the two approved files at the top level of you
 
 - The v0.8.0 release exists with `flight-core-0.8.0.tgz` attached by orc's release, as every release since v0.7.0 has; I could not see the release itself. Its core's exports, prompts' paths, tool names and the reply form the recorded replies use are as in the Flight Recorder checkout on this Mac, where the two totals are merged; if one differs, AC97's tests show it.
 - AC89's values are worked out by me from the export with the core's rules as that checkout has them; the new prepared answer gives the same figures.
-- I read the new retro against the export and found no error (Q1). The three changes it says passed CI on the first round each have one failed CI run, and each is the test agent's run before the engineering agent wrote code.
+- I read the new retro against the export and found no error, so no note replaces the old one (Q1). The three changes it says passed CI on the first round each have one failed CI run, and each is the test agent's run before the engineering agent wrote code.
 - The titles of the nine new changes are mine, from each change's spec; each is one line in `src/timeline.ts` to change.
 - The event-log page says v0.8.0 "adds changes this data does not cover" rather than "is not covered", since the data already holds three of the changes v0.8.0 releases.
 - The escalations page names the six first answers by the same rule as the core: the owner's first decision or verdict after each escalation in its delivery.
