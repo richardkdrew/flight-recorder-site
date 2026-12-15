@@ -3,7 +3,7 @@
 // AC57 (the retro's stream) of docs/specs/live-questions.md. No test reaches the model or spends money.
 //
 // Each test starts its own copy of the site, with its own storage, so one test's spending or hourly count cannot
-// reach another's. The recorded replies are written by hand in the form `@flight/core` v0.7.0 reads: a question's
+// reach another's. The recorded replies are written by hand in the form `@flight/core` v0.8.0 reads: a question's
 // final reply is a call of its `answer` tool, a retro's is a call of the retro's `answer` tool, and a proposal's is
 // JSON text.
 import assert from "node:assert/strict";

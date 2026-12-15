@@ -151,8 +151,9 @@ const statuses = {
 const statusLabels = ["Fixed", "Partly fixed", "Open"];
 const legend = ["Agent run", "Command", "Checks", "Review", "Owner", "Escalation", "Friction note"];
 
-/** The retro's changes under `Each change` on /answers/, in order (AC82). */
-const retroChanges = ["flight-propose", "front-door", "curated-export", "retro-private-detail", "prepared-answers"];
+/** The retro's changes under `Each change` on /answers/, in order (AC82): the new answers file's five (AC90 of
+ * docs/specs/data-and-core-0-8.md). */
+const retroChanges = ["live-questions", "release-files", "parallel-acceptance-tests", "audit-fix", "npmrc-note"];
 
 let site;
 let visit;
@@ -719,7 +720,7 @@ test("AC81 /architecture/'s <main> holds no digit after its <h1>", async () => {
 
 // --- AC82: the changes' titles ---
 
-test("AC82 /timeline/'s <h2>s read the seven titles in order, each with its change's name as its id, each section linking to its pull request", async () => {
+test("AC82 /timeline/'s <h2>s read the sixteen titles in order, each with its change's name as its id, each section linking to its pull request", async () => {
   const page = await open(timeline);
   const headings = page.elements("h2", page.main());
   const got = headings.map((h2) => ({ title: page.text(h2), id: h2.attrs.id ?? null }));
@@ -740,7 +741,7 @@ test("AC82 /timeline/'s <h2>s read the seven titles in order, each with its chan
   assert.deepEqual(problems, [], "the timeline's sections and their pull requests");
 });
 
-test("AC82 /timeline/'s On this page list links, after Overview, to the seven sections by title, in order", async () => {
+test("AC82 /timeline/'s On this page list links, after Overview, to the sixteen sections by title, in order", async () => {
   const page = await open(timeline);
   const wanted = [
     { href: "#_top", text: "Overview" },

@@ -20,8 +20,9 @@ import { visitor } from "./visitor.mjs";
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
-// AC49 of docs/specs/retro-facts-data.md: the approved file's digest, which replaces AC14's and AC36's (and AC14's size check).
-const approvedDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
+// AC87 of docs/specs/data-and-core-0-8.md: the approved file's digest, which replaces AC49's (itself replacing AC14's
+// and AC36's, and AC14's size check).
+const approvedDigest = "cc42f8f7b5c5aba7588bf4f5081e72cc781c4e5c1f72819926d3eb9c1b0fd034";
 // AC59 of docs/specs/live-questions.md replaces the notice's first paragraph, which said no model runs on the site.
 const notice =
   "A model wrote these answers and the retro from the published data, once, ahead of time. They are shown as the model " +
@@ -481,8 +482,10 @@ const broken = [
     names: [unknown],
   },
   {
+    // The new answers file's second change has one note, so this alters the first change's first note
+    // (docs/specs/data-and-core-0-8.md).
     problem: "a note's id is not an event",
-    alter: (copy) => (copy.retro.changes[1].notes[2].id = unknown),
+    alter: (copy) => (copy.retro.changes[0].notes[0].id = unknown),
     names: [unknown],
   },
   {
@@ -520,7 +523,7 @@ for (const { problem, alter, names } of broken) {
 
 // --- AC23: the links land ---
 
-test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 353 events", async () => {
+test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 559 events", async () => {
   const page = await open(answers);
   const ids = page.siteLinks().filter((link) => link.path === timeline && link.hash).map((link) => link.hash);
   assert.ok(ids.length > 0, "/answers/ links to no /timeline/#<id>");
@@ -528,7 +531,8 @@ test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and 
   const broken = [...new Set(ids)].filter((id) => timelinePage.byId(id).length === 0);
   assert.deepEqual(broken, [], "links on /answers/ to the timeline that land on no element");
   const events = readEvents();
-  assert.equal(events.length, 353, "the number of lines in data/events.jsonl");
+  // AC95 of docs/specs/data-and-core-0-8.md: 353 events become 559.
+  assert.equal(events.length, 559, "the number of lines in data/events.jsonl");
   const notOnce = events.filter((event) => timelinePage.byId(event.id).length !== 1).map((event) => event.id);
   assert.deepEqual(notOnce, [], "events that do not have exactly one element on /timeline/");
 });

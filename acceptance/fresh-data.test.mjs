@@ -2,8 +2,10 @@
 // have overtaken: the two data files read from disk, and the site's pages fetched from the running site.
 // AC35 to AC45 of docs/specs/fresh-data.md.
 //
-// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC49's digest
-// (docs/specs/retro-facts-data.md), which replaces AC36's; AC39's tests are gone, since AC50 replaces AC39.
+// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC87's digest
+// (docs/specs/data-and-core-0-8.md), which replaces AC49's and AC36's; AC39's tests are gone, since AC50 replaces AC39.
+// docs/specs/data-and-core-0-8.md replaces AC35 (now AC86, in data-and-core.test.mjs), AC37 (AC90), AC41 (AC92),
+// AC42 (AC93) and AC43 (AC94), so their tests are gone, and AC38's 353 events are 559 (AC95).
 // Text is compared after decoding HTML entities and turning curly quotes into straight ones.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -11,15 +13,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { eventBytes, readEvents, root } from "./events.mjs";
-import { pull, timeline } from "./expected.mjs";
+import { timeline } from "./expected.mjs";
 import { collapse, Page, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
 
-const eventsDigest = "6dffca538ca5d458d3c565bd08c3f62479d5525f7f205bc380238e2d25a56f94";
-// AC49 of docs/specs/retro-facts-data.md replaces AC36's digest.
-const answersDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
-const eventCount = 353;
+// AC87 of docs/specs/data-and-core-0-8.md replaces AC49's digest, which replaced AC36's.
+const answersDigest = "cc42f8f7b5c5aba7588bf4f5081e72cc781c4e5c1f72819926d3eb9c1b0fd034";
+// AC86's count of events, which replaces AC35's.
+const eventCount = 559;
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
 
@@ -59,16 +61,6 @@ const plain = (text) => straight(collapse(text));
 /** Whether `text` holds `phrase` as whole words, matching case. */
 function holds(text, phrase) {
   return new RegExp(`(^|[^A-Za-z0-9])${escape(phrase)}($|[^A-Za-z0-9])`).test(text);
-}
-
-/** Whether `text` holds a delivery's name, not as part of a longer name. */
-function namesDelivery(text, name) {
-  return new RegExp(`(^|[^A-Za-z0-9_-])${escape(name)}($|[^A-Za-z0-9_-])`).test(text);
-}
-
-/** Whether a heading's text names `name`: the name alone, or the name followed by anything that is not part of a name. */
-function headedBy(text, name) {
-  return text === name || (text.startsWith(name) && !/[A-Za-z0-9_-]/.test(text[name.length]));
 }
 
 /** The event ids a node range links to on the timeline, as /timeline/#<id>. */
@@ -163,22 +155,9 @@ function readerText(text) {
   );
 }
 
-// --- AC35 and AC36: the two files ---
+// --- AC36: the answers file ---
 
-test("AC35 data/events.jsonl is the approved export byte for byte: 353 events, one per line, with the approved digest", () => {
-  const bytes = eventBytes();
-  const text = bytes.toString("utf8");
-  assert.ok(text.endsWith("\n"), "the last line ends in a newline");
-  const lines = text.slice(0, -1).split("\n");
-  assert.equal(lines.length, eventCount, "the number of lines");
-  assert.ok(!lines.includes(""), "no line is empty");
-  for (const [i, line] of lines.entries()) {
-    assert.doesNotThrow(() => JSON.parse(line), `line ${i + 1} is not one JSON event`);
-  }
-  assert.equal(sha256(bytes), eventsDigest, "the file's SHA-256 digest");
-});
-
-test("AC36 data/prepared-answers.json is the approved file byte for byte, written from data/events.jsonl's 353 events", () => {
+test("AC36 data/prepared-answers.json is the approved file byte for byte, written from data/events.jsonl's 559 events", () => {
   assert.ok(existsSync(preparedFile), "data/prepared-answers.json does not exist");
   const bytes = readFileSync(preparedFile);
   assert.equal(sha256(bytes), answersDigest, "the file's SHA-256 digest");
@@ -187,53 +166,9 @@ test("AC36 data/prepared-answers.json is the approved file byte for byte, writte
   assert.equal(prepared.dataSet.events, eventCount, "dataSet.events");
 });
 
-// --- AC37 and AC38: the timeline ---
+// --- AC38: the timeline ---
 
-// The sections are headed by their changes' titles now, with their names as their ids (AC82 of docs/specs/start-here.md).
-const wantedDeliveries = [
-  ["flight-ask", 2, "Asking the record questions"],
-  ["flight-retro", 8, "A retro of recent changes"],
-  ["flight-propose", 14, "Proposals for the factory"],
-  ["front-door", 17, "A README and checks on every pull request"],
-  ["curated-export", 20, "Exporting the record for this site"],
-  ["retro-private-detail", 22, "Keeping private detail out of the retro"],
-  ["prepared-answers", 25, "Answers prepared ahead of time"],
-].map(([name, number, title]) => ({ name, title, pullRequest: pull(number) }));
-
-test("AC37 /timeline/ has seven sections, one per delivery, in order, each headed by its title and linking to its pull request", async () => {
-  const page = await open(timeline);
-  const found = timelineSections(page);
-  const headings = found.map((section) => section.heading);
-  const wanted = wantedDeliveries.map((delivery) => delivery.title);
-  assert.ok(
-    headings.length === wanted.length && headings.every((heading, i) => headedBy(heading, wanted[i])),
-    `the timeline's <h2> sections are ${JSON.stringify(headings)}, not ${JSON.stringify(wanted)}`,
-  );
-  wantedDeliveries.forEach((delivery, i) => {
-    assert.ok(found[i].links.has(delivery.pullRequest), `the section ${delivery.name} does not link to ${delivery.pullRequest}`);
-  });
-});
-
-test("AC37 /timeline/'s On this page list links, after Overview, to the seven sections in order, by title", async () => {
-  const page = await open(timeline);
-  const sections = timelineSections(page);
-  const navs = onThisPage(page);
-  assert.ok(navs.length > 0, `${timeline} has no <nav> outside <main> holding On this page`);
-  const wanted = wantedDeliveries.map((delivery) => delivery.title);
-  const ids = sections.map((section) => section.element.attrs.id);
-  const matches = (links) =>
-    links.length === wanted.length + 1 &&
-    links[0].href === "#_top" &&
-    links[0].text === "Overview" &&
-    wanted.every((name, i) => headedBy(links[i + 1].text, name) && ids[i] && links[i + 1].href === `#${ids[i]}`);
-  assert.ok(
-    navs.some(matches),
-    `no On this page <nav> on ${timeline} links to Overview and then to the sections ${JSON.stringify(wanted)} ` +
-      `(whose ids are ${JSON.stringify(ids)}), in order; their links are ${JSON.stringify(navs)}`,
-  );
-});
-
-test("AC38 each of the 353 events appears exactly once on /timeline/, in its delivery's section, in order, with its time, type and data", async () => {
+test("AC38 each of the 559 events appears exactly once on /timeline/, in its delivery's section, in order, with its time, type and data", async () => {
   const events = readEvents();
   assert.equal(events.length, eventCount, "the number of events in data/events.jsonl");
   const page = await open(timeline);
@@ -327,83 +262,7 @@ test("AC40 /answers/ still shows the retro's items as the file holds them, in or
   }
 });
 
-// --- AC41 to AC43 and AC45: the concept pages ---
-
-test("AC41 /concepts/event-log/ links to the release of v0.5.0 and the data's last event, says v0.5.1 is not covered, and drops v0.4.0", async () => {
-  const path = "/concepts/event-log/";
-  const page = await open(path);
-  const links = page.siteLinks().filter((link) => link.path === timeline);
-  const release = "e71ac2a1009c4996b6201891734810d1";
-  assert.ok(
-    links.some((link) => link.hash === release && plain(page.text(link.element)) === "release of v0.5.0"),
-    `${path} has no link whose text is "release of v0.5.0" to ${timeline}#${release}; its links to the timeline: ` +
-      JSON.stringify(links.map((link) => ({ hash: link.hash, text: page.text(link.element) }))),
-  );
-  const last = readEvents().at(-1).id;
-  assert.equal(last, "896b79bfb342494bb6048789cc2b7836", "the id of the last event in data/events.jsonl");
-  assert.ok(links.some((link) => link.hash === last), `${path} does not link to the data's last event, ${timeline}#${last}`);
-  const text = plain(page.text());
-  const sentence = "Flight Recorder has since released v0.5.1, which this data does not cover.";
-  assert.ok(text.includes(sentence), `${path} does not hold: ${sentence}`);
-  assert.ok(!text.includes("v0.4.0"), `${path} still holds v0.4.0`);
-});
-
-test("AC42 /concepts/pull-request-record/ names the seven deliveries in the published data, not five", async () => {
-  const path = "/concepts/pull-request-record/";
-  const text = plain((await open(path)).text());
-  assert.ok(text.includes("The seven deliveries in the published data"), `${path} does not hold: The seven deliveries in the published data`);
-  assert.ok(!text.includes("five deliveries"), `${path} still holds: five deliveries`);
-});
-
-test("AC42 /concepts/pull-request-record/'s table has seven body rows, in order, each with its delivery, pull request and first event", async () => {
-  const path = "/concepts/pull-request-record/";
-  const page = await open(path);
-  const events = readEvents();
-  const wanted = wantedDeliveries.map((delivery) => ({
-    ...delivery,
-    first: events.find((event) => event.change === delivery.name)?.id,
-  }));
-  assert.equal(wanted[5].first, "5a13d900360a45dabca0ecc762da896a", "the first event of retro-private-detail in data/events.jsonl");
-  assert.equal(wanted[6].first, "9da8bb74ad7e44669c3ff1061e896b90", "the first event of prepared-answers in data/events.jsonl");
-  const tables = page.elements("table", page.main());
-  assert.ok(tables.length > 0, `${path} has no table in <main>`);
-  const reasons = [];
-  for (const [t, table] of tables.entries()) {
-    const heads = page.elements("thead", table);
-    const rows = page
-      .elements("tr", table)
-      .filter((row) => !heads.some((head) => page.inside(row, head)))
-      .filter((row) => row.children.some((cell) => cell.tag === "td"));
-    const problems = [];
-    if (rows.length !== wanted.length) problems.push(`it has ${rows.length} body rows, not ${wanted.length}`);
-    else {
-      wanted.forEach((delivery, r) => {
-        const row = rows[r];
-        if (!namesDelivery(page.text(row), delivery.name)) problems.push(`row ${r + 1} does not hold ${delivery.name}`);
-        const outside = page.links(row).filter((link) => link.url).map((link) => link.url.href.replace(/\/$/, ""));
-        if (!outside.includes(delivery.pullRequest)) problems.push(`row ${r + 1} does not link to ${delivery.pullRequest}`);
-        if (!timelineIds(page, row).has(delivery.first)) problems.push(`row ${r + 1} does not link to ${timeline}#${delivery.first}`);
-      });
-    }
-    if (problems.length === 0) return;
-    reasons.push(`table ${t + 1}: ${problems.join("; ")}`);
-  }
-  assert.fail(`no table on ${path} holds the seven deliveries as AC42 asks:\n${reasons.join("\n")}`);
-});
-
-test("AC43 /concepts/escalations/ says the published data holds four escalations and links to each, and to the owner's answer to the fourth", async () => {
-  const path = "/concepts/escalations/";
-  const page = await open(path);
-  const text = plain(page.text());
-  assert.ok(text.includes("The published data holds four escalations"), `${path} does not hold: The published data holds four escalations`);
-  const escalations = readEvents()
-    .filter((event) => event.type === "orc.run.escalated.v1")
-    .map((event) => event.id);
-  assert.equal(escalations.length, 4, "the number of orc.run.escalated.v1 events in data/events.jsonl");
-  const linked = timelineIds(page);
-  const missing = [...escalations, "18ca6fc0e7f540d9abe4262eeb8cc61e"].filter((id) => !linked.has(id));
-  assert.deepEqual(missing.map((id) => `${timeline}#${id}`), [], `links ${path} does not have`);
-});
+// --- AC45: the concept pages ---
 
 test("AC45 /concepts/evals/'s section What the factory does instead says one eval runs today and the step evals are planned", async () => {
   const path = "/concepts/evals/";
