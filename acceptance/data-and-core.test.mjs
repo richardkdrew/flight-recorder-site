@@ -665,6 +665,30 @@ const counts = [
   ["timeouts", "timeouts"],
 ];
 
+/** The positions of a retro table's stop and minutes columns, found by the text of its header row's cells. */
+function retroColumns(page, table) {
+  const header = page.elements("tr", table)[0];
+  const heads = (header?.children ?? []).filter((cell) => cell.tag === "th" || cell.tag === "td").map((cell) => page.text(cell));
+  const stop = heads.findIndex((text) => /stop/i.test(text));
+  const minutes = heads.findIndex((text) => /minute/i.test(text));
+  assert.ok(stop !== -1 && minutes !== -1, `the table's header cells ${JSON.stringify(heads)} name no stop column or no minutes column`);
+  return { stop, minutes };
+}
+
+/** Check a row whose stop has kind "none": its stop cell reads "(none recorded)" and its minutes cell is empty, and
+ * neither holds a link. */
+function assertNoStop(page, table, row, where) {
+  const columns = retroColumns(page, table);
+  const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
+  const stopCell = cells[columns.stop];
+  const minutesCell = cells[columns.minutes];
+  assert.ok(stopCell && minutesCell, `${where} has no cell under its table's stop column or minutes column`);
+  assert.equal(page.text(stopCell), "(none recorded)", `${where}'s stop cell, for a stop of kind none`);
+  assert.equal(page.links(stopCell).length, 0, `${where}'s stop cell holds a link, though its stop has no event`);
+  assert.equal(page.text(minutesCell), "", `${where}'s minutes cell, for a waitedMinutes of null`);
+  assert.equal(page.links(minutesCell).length, 0, `${where}'s minutes cell holds a link`);
+}
+
 /** Whether `text` shows a count's label with its number next to it, either way round. */
 function showsCount(text, label, number) {
   const before = new RegExp(`(?:^|\\D)${number}\\s*(?:[:=–—-]\\s*)?${label}`, "i");
@@ -707,16 +731,23 @@ test("AC96 under Each change, each of the new file's changes has its titled <h4>
       const row = rows[r];
       const where = `${change.change}'s row ${r + 1}`;
       const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
-      const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
-      assert.ok(
-        cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
-        `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
-      );
+      // A stop of kind "none" has no event and its waitedMinutes is null (the owner's correction): such a row's stop
+      // cell reads "(none recorded)" and its minutes cell is empty, neither holding a link.
+      const noStop = wanted.stop.kind === "none";
+      if (noStop) assertNoStop(page, table, row, where);
+      else {
+        const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
+        assert.ok(
+          cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
+          `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
+        );
+      }
       const rowLinks = timelineLinks(page, { from: row.index, to: row.end });
       assert.ok(
         rowLinks.some((link) => link.address === `${timeline}#${wanted.answerId}` && link.text === plain(wanted.answer)),
         `${where} does not link "${wanted.answer}" to ${timeline}#${wanted.answerId}; its links: ${JSON.stringify(rowLinks)}`,
       );
+      if (noStop) return;
       const stop = wanted.stop;
       const words = (stop.kind === "escalated" ? [stop.escalation, stop.count] : [stop.command, stop.outcome]).map(String);
       assert.ok(
