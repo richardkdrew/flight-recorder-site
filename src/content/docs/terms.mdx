@@ -1,0 +1,41 @@
+---
+title: Terms
+description: The words this site uses, each in one or two plain sentences.
+tableOfContents: false
+---
+
+{/* Each <dt> has its id, so the front page can link a word to its definition (/terms/#<id>); the ids, the order and the
+    definitions are the table of terms in docs/specs/start-here.md. No number appears on the page. */}
+
+<dl class="fr-terms">
+  <dt id="factory">The factory</dt>
+  <dd>richardkdrew's software factory: AI agents, run by orc, that build software one change at a time while the owner approves each step that matters. It writes down every step it takes in the event log.</dd>
+  <dt id="orc">orc</dt>
+  <dd>The factory's program that runs a change from start to finish. It starts each agent in turn, stops at each gate for the owner, and writes every step to the event log.</dd>
+  <dt id="concierge">The concierge</dt>
+  <dd>The AI assistant the owner talks to. It turns what the owner asks for into orc's commands and reports back what happened.</dd>
+  <dt id="owner">The owner</dt>
+  <dd>The person the factory works for: richardkdrew. The owner asks for each change, approves its spec, judges its preview, and releases the project.</dd>
+  <dt id="agent">Agent</dt>
+  <dd>An AI model given one job in a change, such as writing the spec, the tests or the code, or reviewing one of them. Each agent works inside a harness.</dd>
+  <dt id="harness">Harness</dt>
+  <dd>The program an agent runs in, which gives it its tools and sets its limits. The factory builds with one vendor's harness and reviews with another's.</dd>
+  <dt id="change">Change (delivery)</dt>
+  <dd>One piece of work the owner asks for, taken from its spec to its merge in one pull request. The record calls a change's run through the factory a delivery.</dd>
+  <dt id="spec">Spec</dt>
+  <dd>The written plan for a change: what to build, how, and the criteria that say when it is done. The owner approves it before any code is written.</dd>
+  <dt id="gate">Gate</dt>
+  <dd>A point where orc stops a change until the owner decides. There is one to approve the spec, one to judge the preview, and one to release the change.</dd>
+  <dt id="escalation">Escalation</dt>
+  <dd>A stop orc makes when a change cannot go on by the factory's rules, such as a review that keeps failing. orc hands the decision to the owner and waits.</dd>
+  <dt id="friction-note">Friction note</dt>
+  <dd>A short note the owner adds to the record when something in the factory got in the way. Flight Recorder reads these notes to find problems that repeat.</dd>
+  <dt id="review-round">Review round</dt>
+  <dd>One review of a spec or of the code by a reviewing agent. It either passes the work or sends it back with findings to fix.</dd>
+  <dt id="retro">Retro</dt>
+  <dd>A look back over recent changes: where they stopped, why, and what keeps happening. Flight Recorder writes one from the record, with a model's help.</dd>
+  <dt id="event-log">The event log</dt>
+  <dd>The factory's record, one event for each step of each change, written by orc as it happens. This site shows the events about building Flight Recorder.</dd>
+  <dt id="flight-recorder">Flight Recorder</dt>
+  <dd>A tool the factory built to read its own event log. It answers questions about the record, writes retros, and proposes fixes to the factory.</dd>
+</dl>

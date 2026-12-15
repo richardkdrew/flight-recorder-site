@@ -1,4 +1,5 @@
 // The timeline, fetched from the running site, against data/events.jsonl. AC4, AC5 and AC7.
+// AC4's sections are headed by their changes' titles now, not their names (AC82 of docs/specs/start-here.md).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { readEvents } from "./events.mjs";
@@ -54,11 +55,11 @@ test("AC4 the timeline answers 200 and holds the cost sentences", async () => {
   assert.ok(page.text().includes(costSentences), `the timeline does not hold: ${costSentences}`);
 });
 
-test("AC4 the timeline has seven sections, one per delivery, in order, each linking to its pull request", async () => {
+test("AC4 the timeline has seven sections, one per delivery, in order, each headed by its title and linking to its pull request", async () => {
   const page = await openTimeline();
   const found = sections(page);
   const headings = found.map((section) => section.heading);
-  const wanted = deliveries.map((delivery) => delivery.name);
+  const wanted = deliveries.map((delivery) => delivery.title);
   assert.ok(
     headings.length === wanted.length && headings.every((heading, i) => headedBy(heading, wanted[i])),
     `the timeline's <h2> sections are ${JSON.stringify(headings)}, not ${JSON.stringify(wanted)}`,

@@ -1,29 +1,43 @@
 ---
 title: Flight Recorder
-description: A software factory of AI agents that turns approved specs into merged pull requests, records every step, and built Flight Recorder to read that record back.
+description: richardkdrew's software factory of AI agents, shown through the record of building Flight Recorder.
 template: splash
 hero:
-  tagline: A software factory of AI agents that turns approved specs into merged pull requests, records every step, and built Flight Recorder to read that record back.
-  actions:
-    - text: Ask a live question
-      link: /live/
-      icon: right-arrow
-    - text: See how it works
-      link: /architecture/
-      variant: secondary
+  title: Flight Recorder
 ---
 
-import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
+import { LinkButton } from "@astrojs/starlight/components";
 import AtAGlance from "../../components/AtAGlance.astro";
 import MenuCards from "../../components/MenuCards.astro";
+import OverviewDiagram from "../../components/OverviewDiagram.astro";
+import StoryLink from "../../components/StoryLink.astro";
+
+{/* What this is, who made it and why it matters, before anything else (AC77 of docs/specs/start-here.md); each word a
+    newcomer needs links to its definition on /terms/. The buttons follow the text, so a visitor reads what the site is
+    before being asked to act. No number appears outside At a glance (AC71). */}
+
+[richardkdrew](https://github.com/richardkdrew) runs a [software factory](/terms/#factory): [AI agents](/terms/#agent) that build software one [change](/terms/#change) at a time, with richardkdrew as the [owner](/terms/#owner) who approves each one.
+The factory records every step in its [event log](/terms/#event-log).
+
+[Flight Recorder](/terms/#flight-recorder) is a tool the factory built to read that record.
+This site shows the factory through the record of building Flight Recorder, so you can see how it works from what it did.
+
+Here you can look up [the terms](/terms/), see how the factory works, read stories of problems it found in itself, browse every event, and ask the record a question.
+
+**Why it matters:** Flight Recorder found a problem in the factory, and the factory fixed it. Read the story: <StoryLink id="stories/the-proposal-that-was-built" />.
+
+<div class="fr-actions">
+  <LinkButton href="/live/" icon="right-arrow">Ask a live question</LinkButton>
+  <LinkButton href="/architecture/" variant="secondary">See how it works</LinkButton>
+</div>
+
+## How it fits together
+
+<OverviewDiagram />
 
 ## At a glance
 
 <AtAGlance />
-
-## Architecture
-
-<ArchitectureDiagram />
 
 ## Explore
 

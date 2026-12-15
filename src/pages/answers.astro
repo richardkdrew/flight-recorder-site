@@ -13,7 +13,7 @@ import preparedText from "../../data/prepared-answers.json?raw";
 import { checkPrepared } from "../answers";
 import { parsePrepared } from "../answers.schema";
 import ModelText from "../components/ModelText.astro";
-import { inFileOrder, parseLines } from "../timeline";
+import { changeTitle, inFileOrder, parseLines } from "../timeline";
 
 const events = inFileOrder((await getCollection("events")).map((entry) => entry.data), parseLines(exported));
 const prepared = checkPrepared(parsePrepared(preparedText), {
@@ -132,7 +132,7 @@ const headings = [
   {
     retro.changes.map((change) => (
       <div class="fr-card">
-        <h4>{change.change}</h4>
+        <h4>{changeTitle(change.change)}</h4>
         <p>
           Accepted <a href={event(change.accepted.id)}>{change.accepted.time}</a>
         </p>

@@ -1,5 +1,5 @@
-// The timeline's logic: reading the export's lines, grouping its events into one section per delivery, the kind of each
-// event, and the record's numbers for the front page.
+// The timeline's logic: reading the export's lines, grouping its events into one section per delivery, each change's
+// readable title, the kind of each event, and the record's numbers for the front page.
 // Pure, with no imports, so Node's own test runner can run its tests directly (tests/timeline.test.ts).
 
 /** One event of the published format, as data/events.jsonl holds it. */
@@ -17,8 +17,10 @@ export interface PublishedEvent {
 
 /** One section of the timeline: a delivery's events, in the file's order. */
 export interface Section {
-  /** The heading: the change's name, or `Not linked to a delivery`. */
+  /** The change's name, or `Not linked to a delivery`. */
   name: string;
+  /** The heading a visitor reads: the change's title from `CHANGE_TITLES`, or `Not linked to a delivery`. */
+  title: string;
   /** The heading's `id`: the change's name, made unique if two deliveries share it. */
   anchor: string;
   /** The delivery's pull request, or null when its events have none. */
@@ -27,6 +29,29 @@ export interface Section {
 }
 
 export const UNLINKED = "Not linked to a delivery";
+
+/**
+ * The site's own readable title for each change, by its name (docs/specs/start-here.md). The data holds only the names,
+ * such as `flight-ask`; every page shows the title instead, and the name stays only in the section's anchor.
+ */
+export const CHANGE_TITLES: ReadonlyMap<string, string> = new Map([
+  ["flight-ask", "Asking the record questions"],
+  ["flight-retro", "A retro of recent changes"],
+  ["flight-propose", "Proposals for the factory"],
+  ["front-door", "A README and checks on every pull request"],
+  ["curated-export", "Exporting the record for this site"],
+  ["retro-private-detail", "Keeping private detail out of the retro"],
+  ["prepared-answers", "Answers prepared ahead of time"],
+]);
+
+/** A change's title. Throws for a change with no title, so an export with a new change fails the build until it has one. */
+export function changeTitle(name: string): string {
+  const title = CHANGE_TITLES.get(name);
+  if (title === undefined) {
+    throw new Error(`the change ${JSON.stringify(name)} has no title: add one to CHANGE_TITLES in src/timeline.ts`);
+  }
+  return title;
+}
 
 /**
  * The export's lines, each parsed as JSON, for Astro's `file()` loader.
@@ -141,9 +166,10 @@ export function fieldCount(data: Record<string, unknown>): string {
 
 /**
  * Group events into the timeline's sections.
- * One section per distinct delivery, in the order of each delivery's first event, named by its change; an event with no
- * delivery joins the delivery with the same pull request, and one that matches none goes in a last section,
- * `Not linked to a delivery`. Within a section, events keep the order they are given in.
+ * One section per distinct delivery, in the order of each delivery's first event, named by its change and titled by
+ * `changeTitle` (so a change with no title fails); an event with no delivery joins the delivery with the same pull
+ * request, and one that matches none goes in a last section, `Not linked to a delivery`. Within a section, events keep
+ * the order they are given in.
  */
 export function groupByDelivery(events: readonly PublishedEvent[]): Section[] {
   const byDelivery = new Map<string, Section>();
@@ -153,8 +179,10 @@ export function groupByDelivery(events: readonly PublishedEvent[]): Section[] {
     if (section) {
       section.pullRequest ??= event.pull_request;
     } else {
+      const name = event.change ?? event.delivery;
       byDelivery.set(event.delivery, {
-        name: event.change ?? event.delivery,
+        name,
+        title: changeTitle(name),
         anchor: "",
         pullRequest: event.pull_request,
         events: [],
@@ -162,7 +190,7 @@ export function groupByDelivery(events: readonly PublishedEvent[]): Section[] {
     }
   }
   const sections = [...byDelivery.values()];
-  const unlinked: Section = { name: UNLINKED, anchor: "", pullRequest: null, events: [] };
+  const unlinked: Section = { name: UNLINKED, title: UNLINKED, anchor: "", pullRequest: null, events: [] };
   for (const event of events) {
     const section =
       event.delivery !== null

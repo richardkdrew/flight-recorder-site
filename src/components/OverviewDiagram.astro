@@ -1,0 +1,121 @@
+---
+// The front page's overview (AC80 of docs/specs/start-here.md): the factory in six parts and six arrows, in one inline
+// <svg>, drawn by the same rules as the full diagram on /architecture/ (ArchitectureDiagram.astro) and with the same
+// helpers (src/diagram.ts): no colour attribute, no style element, only paths on the site, no frames, arrows hidden from
+// screen readers, colours from src/styles/site.css through the fr-arch classes and data-kind, and nothing orange.
+// Its loop is the front page's hook drawn as a picture: the owner asks, the factory builds and records, and Flight
+// Recorder reads the record and proposes fixes to the owner. It has no text version of its own: the front-page text
+// above it says the same in words, and each part's name is a link a screen reader reads. No number appears in it.
+import { arrowPaths, partLines, plate, type Anchor, type Point } from "../diagram";
+
+interface Part {
+  name: string;
+  /** The kind whose colour its bar takes; none for the text colour. */
+  kind?: "owner" | "agent" | "checks";
+  link?: string;
+  x: number;
+  y: number;
+  w: number;
+}
+
+/** Every part is one line high. */
+const height = 36;
+
+const parts: Part[] = [
+  { name: "The owner", kind: "owner", link: "/terms/#owner", x: 14, y: 16, w: 120 },
+  { name: "The factory", kind: "agent", link: "/terms/#factory", x: 300, y: 16, w: 130 },
+  { name: "The pull request", kind: "checks", link: "/concepts/pull-request-record/", x: 556, y: 16, w: 150 },
+  { name: "Flight Recorder", link: "/terms/#flight-recorder", x: 14, y: 112, w: 150 },
+  { name: "The event log", link: "/terms/#event-log", x: 300, y: 112, w: 140 },
+  { name: "This site", x: 14, y: 208, w: 120 },
+];
+
+interface Arrow {
+  from: string;
+  to: string;
+  label: string;
+  /** The path of a change or of the record: a heavier line in the text colour. */
+  heavy: boolean;
+  /** The line's corners, from its start to the tip of its head. */
+  points: Point[];
+  /** Where its label sits, and which end of the label is there. */
+  at: Point;
+  anchor: Anchor;
+}
+
+const arrows: Arrow[] = [
+  { from: "The owner", to: "The factory", label: "asks · approves", heavy: true, points: [[134, 34], [300, 34]], at: [217, 28], anchor: "middle" },
+  { from: "The factory", to: "The pull request", label: "opens", heavy: true, points: [[430, 34], [556, 34]], at: [493, 28], anchor: "middle" },
+  { from: "The factory", to: "The event log", label: "every step", heavy: true, points: [[365, 52], [365, 112]], at: [373, 87], anchor: "start" },
+  { from: "The event log", to: "Flight Recorder", label: "read by", heavy: true, points: [[300, 130], [164, 130]], at: [232, 124], anchor: "middle" },
+  { from: "Flight Recorder", to: "The owner", label: "proposes fixes", heavy: false, points: [[60, 112], [60, 52]], at: [68, 87], anchor: "start" },
+  { from: "Flight Recorder", to: "This site", label: "exports", heavy: false, points: [[60, 148], [60, 208]], at: [68, 183], anchor: "start" },
+];
+
+// Fail the build if an arrow names a part the overview does not draw.
+const names = new Set(parts.map((part) => part.name));
+for (const arrow of arrows) {
+  for (const end of [arrow.from, arrow.to]) {
+    if (!names.has(end)) throw new Error(`OverviewDiagram: an arrow names ${end}, which is not one of its parts`);
+  }
+}
+---
+
+<figure class="fr-arch fr-overview">
+  <div class="fr-arch-scroll">
+    <svg class="fr-arch-svg" viewBox="0 0 720 260" aria-labelledby="fr-overview-title">
+      <title id="fr-overview-title">
+        The factory in brief: the owner asks the factory for each change and approves it; the factory opens a pull
+        request and writes every step to the event log; Flight Recorder reads the log, proposes fixes to the owner and
+        exports this site
+      </title>
+      {
+        arrows.map((arrow) => {
+          const { line, tip } = arrowPaths(arrow.points);
+          const behind = plate(arrow.label, arrow.at, arrow.anchor);
+          return (
+            <g
+              class={arrow.heavy ? "fr-arch-arrow fr-arch-arrow-heavy" : "fr-arch-arrow"}
+              aria-hidden="true"
+              data-from={arrow.from}
+              data-to={arrow.to}
+            >
+              <path class="fr-arch-line" d={line} />
+              <path class="fr-arch-head" d={tip} />
+              <rect class="fr-arch-plate" x={behind.x} y={behind.y} width={behind.width} height={behind.height} rx="3" />
+              <text x={arrow.at[0]} y={arrow.at[1]} text-anchor={arrow.anchor}>
+                {arrow.label}
+              </text>
+            </g>
+          );
+        })
+      }
+      {
+        parts.map((part) => {
+          const [line] = partLines({ name: [part.name], y: part.y }).names;
+          const body = (
+            <>
+              <rect class="fr-arch-card" x={part.x} y={part.y} width={part.w} height={height} rx="6" />
+              <rect class="fr-arch-bar" x={part.x + 5} y={part.y + 6} width="3" height={height - 12} rx="1.5" />
+              <text class="fr-arch-name" x={part.x + 16} y={line?.y}>
+                {part.name}
+              </text>
+            </>
+          );
+          return part.link ? (
+            <a class="fr-arch-part" href={part.link} data-kind={part.kind}>
+              {body}
+            </a>
+          ) : (
+            <g class="fr-arch-part" data-kind={part.kind}>
+              {body}
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+  <figcaption>
+    The factory in brief. Every part is on the <a href="/architecture/">Architecture page</a>.
+  </figcaption>
+</figure>

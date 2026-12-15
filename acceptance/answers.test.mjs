@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { eventBytes, readEvents, root } from "./events.mjs";
-import { sidebar, timeline } from "./expected.mjs";
+import { changeTitle, sidebar, timeline } from "./expected.mjs";
 import { collapse, Page } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
@@ -297,18 +297,15 @@ test("AC18 Causes under Retro holds each item's text, rendered, its changes and 
   }
 });
 
-/** Each change's <h4> under Each change, checked to be one per retro change, in order, each holding its change. */
+/** Each change's <h4> under Each change, checked to be one per retro change. What each reads is checked by AC19's
+ * heading test: the change's title, not its name (AC82 of docs/specs/start-here.md). */
 async function changeHeadings() {
   const { page, range } = await retro();
   const each = headingNamed(page, "h3", "Each change", range);
   const headings = elementsIn(page, page.section(each), "h4");
-  const texts = headings.map((heading) => page.text(heading));
   const changes = expected.retro.changes;
   assert.equal(changes.length, 5, "the number of retro changes in the file");
-  assert.ok(
-    texts.length === changes.length && changes.every((change, i) => texts[i].includes(change.change)),
-    `the <h4>s under Each change are ${JSON.stringify(texts)}, not ${JSON.stringify(changes.map((change) => change.change))}`,
-  );
+  assert.equal(headings.length, changes.length, "the number of <h4>s under Each change");
   return { page, headings };
 }
 
@@ -327,8 +324,13 @@ function showsCount(text, label, number) {
   return before.test(text) || after.test(text);
 }
 
-test("AC19 Each change under Retro has one <h4> per change, in the file's order, each holding its change", async () => {
-  await changeHeadings();
+test("AC19 Each change under Retro has one <h4> per change, in the file's order, each reading its change's title", async () => {
+  const { page, headings } = await changeHeadings();
+  assert.deepEqual(
+    headings.map((heading) => page.text(heading)),
+    expected.retro.changes.map((change) => changeTitle(change.change)),
+    "the <h4>s under Each change, in order",
+  );
 });
 
 expected.retro.changes.forEach((change, i) => {

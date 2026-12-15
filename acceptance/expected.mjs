@@ -60,24 +60,34 @@ export const sidebar = [...concepts.map((page) => page.path), ...stories.map((pa
 /** Every page the spec names, the front page included. */
 export const pages = ["/", ...sidebar];
 
-/** The menu of docs/specs/front-door-and-map.md (AC64): its four groups, in order, each with its pages in order. */
+/** The menu of docs/specs/start-here.md (AC74, which replaces AC64's four groups): its five groups, in order, each with
+ * its pages in order. */
 export const menu = [
-  { label: "See it run", pages: ["/live/", timeline] },
-  { label: "How it works", pages: ["/architecture/", ...concepts.map((page) => page.path)] },
-  { label: "What happened", pages: [...stories.map((page) => page.path), "/answers/"] },
-  { label: "What it costs", pages: ["/live/paid-for/"] },
+  { label: "The factory: start here", pages: ["/terms/", "/architecture/"] },
+  { label: "The factory: how it works", pages: concepts.map((page) => page.path) },
+  { label: "The factory: stories", pages: stories.map((page) => page.path) },
+  { label: "Flight Recorder: the record", pages: [timeline] },
+  { label: "Flight Recorder: answers", pages: ["/live/", "/answers/", "/live/paid-for/"] },
 ];
 
-/** The timeline's sections, in order, with their deliveries' pull requests: AC37's seven (docs/specs/fresh-data.md). */
+/** The timeline's sections, in order, with their deliveries' pull requests: AC37's seven (docs/specs/fresh-data.md), each
+ * with its title from the table of change titles in docs/specs/start-here.md (AC82). */
 export const deliveries = [
-  { name: "flight-ask", pullRequest: pull(2) },
-  { name: "flight-retro", pullRequest: pull(8) },
-  { name: "flight-propose", pullRequest: pull(14) },
-  { name: "front-door", pullRequest: pull(17) },
-  { name: "curated-export", pullRequest: pull(20) },
-  { name: "retro-private-detail", pullRequest: pull(22) },
-  { name: "prepared-answers", pullRequest: pull(25) },
+  { name: "flight-ask", title: "Asking the record questions", pullRequest: pull(2) },
+  { name: "flight-retro", title: "A retro of recent changes", pullRequest: pull(8) },
+  { name: "flight-propose", title: "Proposals for the factory", pullRequest: pull(14) },
+  { name: "front-door", title: "A README and checks on every pull request", pullRequest: pull(17) },
+  { name: "curated-export", title: "Exporting the record for this site", pullRequest: pull(20) },
+  { name: "retro-private-detail", title: "Keeping private detail out of the retro", pullRequest: pull(22) },
+  { name: "prepared-answers", title: "Answers prepared ahead of time", pullRequest: pull(25) },
 ];
+
+/** A change's title, by its name (AC82). */
+export const changeTitle = (name) => {
+  const found = deliveries.find((delivery) => delivery.name === name);
+  if (!found) throw new Error(`no title for the change ${name}`);
+  return found.title;
+};
 
 export const costSentences =
   "cost_usd is the harness's estimate of each run at API prices, not money spent: the factory runs on subscriptions. " +

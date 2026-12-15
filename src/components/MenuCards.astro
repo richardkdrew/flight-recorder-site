@@ -1,12 +1,12 @@
 ---
-// The front page's Explore section (AC70 of docs/specs/front-door-and-map.md): one card per group of the menu in
-// src/menu.mjs, with the group's label as its <h3>, its line, and its pages as links in the menu's order, each reading
-// the page's label in the sidebar (a docs page's title, or the label the menu gives it). A story's link holds its
-// status badge, read from its frontmatter (AC28, AC44). Fails the build for a page the menu names that does not exist,
-// or a story with no status.
+// The front page's Explore section (AC83 of docs/specs/start-here.md): one card per group of the menu in src/menu.mjs,
+// with the group's label as its <h3>, its line, and its pages as links in the menu's order, each reading the page's
+// label in the sidebar (a docs page's title, or the label the menu gives it). A story's link is a StoryLink, holding its
+// status badge from its frontmatter (AC28, AC44). Fails the build for a page the menu names that does not exist, or a
+// story with no status (StoryLink.astro).
 import { getEntry } from "astro:content";
 import { menu } from "../menu.mjs";
-import StatusBadge from "./StatusBadge.astro";
+import StoryLink from "./StoryLink.astro";
 
 const cards = await Promise.all(
   menu.map(async (group) => ({
@@ -14,14 +14,11 @@ const cards = await Promise.all(
     line: group.line,
     pages: await Promise.all(
       group.items.map(async (item) => {
-        if (typeof item !== "string") return { label: item.label, href: item.link, status: undefined };
+        if (typeof item !== "string") return { id: undefined, label: item.label, href: item.link };
         const page = await getEntry("docs", item);
         if (!page) throw new Error(`src/menu.mjs names ${item}, which is not a page in src/content/docs/`);
-        const { title, status } = page.data;
-        if (item.startsWith("stories/") && !status) {
-          throw new Error(`${item} is a story with no status in its frontmatter: give it fixed, partly-fixed or open`);
-        }
-        return { label: title, href: `/${item}/`, status };
+        // A story is a page under stories/, whatever its group is called.
+        return { id: item.startsWith("stories/") ? item : undefined, label: page.data.title, href: `/${item}/` };
       }),
     ),
   })),
@@ -37,14 +34,13 @@ const cards = await Promise.all(
         <ul class="fr-menu-card-pages">
           {card.pages.map((page) => (
             <li>
-              <a href={page.href}>
-                {page.status ? (
-                  <>
-                    <StatusBadge status={page.status} />{" "}
-                  </>
-                ) : null}
-                <span>{page.label}</span>
-              </a>
+              {page.id ? (
+                <StoryLink id={page.id} />
+              ) : (
+                <a href={page.href}>
+                  <span>{page.label}</span>
+                </a>
+              )}
             </li>
           ))}
         </ul>

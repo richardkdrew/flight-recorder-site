@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  CHANGE_TITLES,
+  changeTitle,
   fieldCount,
   groupByDelivery,
   inFileOrder,
@@ -63,17 +65,18 @@ test("fieldCount says how many fields an event's data holds", () => {
   assert.equal(fieldCount({ command: "run", outcome: null }), "2 fields");
 });
 
-test("one section per delivery, in the order of each delivery's first event, named by its change", () => {
+// The sections' changes are real ones, since a change with no title in CHANGE_TITLES fails.
+test("one section per delivery, in the order of each delivery's first event, named and titled by its change", () => {
   const sections = groupByDelivery([
-    event("1", "d1", "first", pr(2)),
-    event("2", "d2", "second", pr(8)),
-    event("3", "d1", "first", pr(2)),
+    event("1", "d1", "flight-ask", pr(2)),
+    event("2", "d2", "flight-retro", pr(8)),
+    event("3", "d1", "flight-ask", pr(2)),
   ]);
   assert.deepEqual(
-    sections.map((s) => [s.name, s.anchor, s.pullRequest, ids(s.events)]),
+    sections.map((s) => [s.name, s.title, s.anchor, s.pullRequest, ids(s.events)]),
     [
-      ["first", "first", pr(2), ["1", "3"]],
-      ["second", "second", pr(8), ["2"]],
+      ["flight-ask", "Asking the record questions", "flight-ask", pr(2), ["1", "3"]],
+      ["flight-retro", "A retro of recent changes", "flight-retro", pr(8), ["2"]],
     ],
   );
 });
@@ -81,58 +84,97 @@ test("one section per delivery, in the order of each delivery's first event, nam
 test("an event with no delivery joins the delivery with the same pull request, even one that comes later", () => {
   const sections = groupByDelivery([
     event("note", null, null, pr(8)),
-    event("1", "d1", "first", pr(2)),
-    event("2", "d2", "second", pr(8)),
+    event("1", "d1", "flight-ask", pr(2)),
+    event("2", "d2", "flight-retro", pr(8)),
   ]);
   assert.deepEqual(
     sections.map((s) => [s.name, ids(s.events)]),
     [
-      ["first", ["1"]],
-      ["second", ["note", "2"]],
+      ["flight-ask", ["1"]],
+      ["flight-retro", ["note", "2"]],
     ],
   );
 });
 
-test("an event that matches no delivery goes in a last section, Not linked to a delivery", () => {
-  const sections = groupByDelivery([event("1", "d1", "first", pr(2)), event("x", null, null, pr(99)), event("y", null, null, null)]);
+test("an event that matches no delivery goes in a last section, Not linked to a delivery, titled the same", () => {
+  const sections = groupByDelivery([
+    event("1", "d1", "flight-ask", pr(2)),
+    event("x", null, null, pr(99)),
+    event("y", null, null, null),
+  ]);
   assert.deepEqual(
-    sections.map((s) => [s.name, s.pullRequest, ids(s.events)]),
+    sections.map((s) => [s.name, s.title, s.pullRequest, ids(s.events)]),
     [
-      ["first", pr(2), ["1"]],
-      [UNLINKED, null, ["x", "y"]],
+      ["flight-ask", "Asking the record questions", pr(2), ["1"]],
+      [UNLINKED, UNLINKED, null, ["x", "y"]],
     ],
   );
   assert.equal(sections[1]?.anchor, "not-linked-to-a-delivery");
 });
 
 test("a delivery whose events have no pull request has none, and takes the first one it finds otherwise", () => {
-  const sections = groupByDelivery([event("1", "d1", "first", null), event("2", "d1", "first", pr(5)), event("3", "d2", "second", null)]);
+  const sections = groupByDelivery([
+    event("1", "d1", "flight-ask", null),
+    event("2", "d1", "flight-ask", pr(5)),
+    event("3", "d2", "flight-retro", null),
+  ]);
   assert.deepEqual(
     sections.map((s) => [s.name, s.pullRequest]),
     [
-      ["first", pr(5)],
-      ["second", null],
+      ["flight-ask", pr(5)],
+      ["flight-retro", null],
     ],
   );
 });
 
 test("an event with no delivery never joins a delivery that has no pull request", () => {
-  const sections = groupByDelivery([event("1", "d1", "first", null), event("note", null, null, null)]);
+  const sections = groupByDelivery([event("1", "d1", "flight-ask", null), event("note", null, null, null)]);
   assert.deepEqual(
     sections.map((s) => [s.name, ids(s.events)]),
     [
-      ["first", ["1"]],
+      ["flight-ask", ["1"]],
       [UNLINKED, ["note"]],
     ],
   );
 });
 
-test("two deliveries of the same change get distinct anchors", () => {
-  const sections = groupByDelivery([event("1", "d1", "same", pr(2)), event("2", "d2", "same", pr(3))]);
+test("two deliveries of the same change get distinct anchors and the same title", () => {
+  const sections = groupByDelivery([event("1", "d1", "flight-ask", pr(2)), event("2", "d2", "flight-ask", pr(3))]);
   assert.deepEqual(
-    sections.map((s) => s.anchor),
-    ["same", "same-2"],
+    sections.map((s) => [s.anchor, s.title]),
+    [
+      ["flight-ask", "Asking the record questions"],
+      ["flight-ask-2", "Asking the record questions"],
+    ],
   );
+});
+
+test("a delivery whose change has no title fails, naming the change", () => {
+  assert.throws(() => groupByDelivery([event("1", "d1", "flight-ask", pr(2)), event("2", "d2", "new-change", pr(3))]), /"new-change" has no title/);
+});
+
+test("a delivery with no change is named by its delivery, which needs a title too", () => {
+  assert.throws(() => groupByDelivery([event("1", "d1", null, pr(2))]), /"d1" has no title/);
+});
+
+test("changeTitle gives each of the seven changes its title from the spec's table", () => {
+  const table: [string, string][] = [
+    ["flight-ask", "Asking the record questions"],
+    ["flight-retro", "A retro of recent changes"],
+    ["flight-propose", "Proposals for the factory"],
+    ["front-door", "A README and checks on every pull request"],
+    ["curated-export", "Exporting the record for this site"],
+    ["retro-private-detail", "Keeping private detail out of the retro"],
+    ["prepared-answers", "Answers prepared ahead of time"],
+  ];
+  for (const [name, title] of table) assert.equal(changeTitle(name), title, name);
+  assert.deepEqual([...CHANGE_TITLES.keys()], table.map(([name]) => name));
+});
+
+test("changeTitle throws for a change it has no title for, including an object's own property names", () => {
+  for (const name of ["new-change", "", "Flight-Ask", "constructor", "__proto__", "toString"]) {
+    assert.throws(() => changeTitle(name), /has no title: add one to CHANGE_TITLES in src\/timeline\.ts/, name);
+  }
 });
 
 test("kindOf maps each type in the spec's table of kinds to its label and key", () => {

@@ -1,5 +1,7 @@
 // The site design: the served pages, the pages and CSS in dist/, and src/styles/site.css, against data/events.jsonl.
-// AC24 to AC32 of docs/specs/site-design.md; AC29 is now AC65 (docs/specs/front-door-and-map.md, front-door.test.mjs).
+// AC24 to AC32 of docs/specs/site-design.md; AC29 is now AC75 (docs/specs/start-here.md, start-here.test.mjs).
+// The timeline's sections and the trace's rows are named by their changes' titles now, not their names (AC82 of
+// docs/specs/start-here.md): AC24's timeline list and AC27's row links read the titles, and link to the change's name.
 //
 // Starlight 0.43.2 renders its menu button as a <button popovertarget="starlight__sidebar"> with the text Menu, not as a
 // starlight-menu-button element; AC32 checks that button, the same feature (the spec's Assumptions allow for this).
@@ -8,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { readEvents, root } from "./events.mjs";
-import { concepts, deliveries, stories, timeline } from "./expected.mjs";
+import { changeTitle, concepts, deliveries, stories, timeline } from "./expected.mjs";
 import { collapse, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { builtPages, visitor } from "./visitor.mjs";
@@ -41,8 +43,8 @@ const statuses = {
 };
 const labels = ["Fixed", "Partly fixed", "Open"];
 
-/** The pages AC32 checks that have a sidebar. Their group labels and places (AC29) are now AC65's
- * (docs/specs/front-door-and-map.md, front-door.test.mjs). */
+/** The pages AC32 checks that have a sidebar. Their group labels and places (AC29) are now AC75's
+ * (docs/specs/start-here.md, start-here.test.mjs). */
 const sidebarPages = [...concepts.map((page) => page.path), ...stories.map((page) => page.path), timeline, answers];
 
 /** Every page the site serves, and those of them that have a sidebar. */
@@ -154,7 +156,7 @@ test("AC24 /answers/ has an On this page list linking, after Overview, to each <
 test("AC24 /timeline/ has an On this page list linking, after Overview, to each delivery's <h2>, in order", async () => {
   await checkOnThisPage(
     timeline,
-    deliveries.map((delivery) => delivery.name),
+    deliveries.map((delivery) => delivery.title),
   );
 });
 
@@ -218,15 +220,14 @@ test("AC26 the front page's At a glance section lists the record's five numbers,
 test("AC27 the At a glance <figure> has one row per delivery, each linking to its section with its count and one mark per event", async () => {
   const groups = byDelivery(readEvents());
   const timelinePage = await open(timeline);
-  const anchors = new Map(timelinePage.elements("h2", timelinePage.main()).map((h2) => [timelinePage.text(h2), h2.attrs.id]));
+  const ids = new Set(timelinePage.elements("h2", timelinePage.main()).map((h2) => h2.attrs.id));
   const { page, within } = await atAGlance();
   const figures = page.all.filter((node) => within(node) && node.type === "element" && node.tag === "figure");
   assert.ok(figures.length > 0, "the At a glance section holds no <figure>");
 
   const targets = groups.map((group) => {
-    const id = anchors.get(group.name);
-    assert.ok(id, `/timeline/ has no <h2> ${group.name} with an id`);
-    return `${timeline}#${id}`;
+    assert.ok(ids.has(group.name), `/timeline/ has no <h2> whose id is ${group.name}`);
+    return `${timeline}#${group.name}`;
   });
   const reasons = [];
   for (const figure of figures) {
@@ -234,7 +235,7 @@ test("AC27 the At a glance <figure> has one row per delivery, each linking to it
       .siteLinks(figure)
       .filter((link) => link.path === timeline && link.hash)
       .map((link) => ({ element: link.element, address: `${link.path}#${link.hash}`, text: page.text(link.element) }));
-    const wanted = groups.map((group, i) => ({ address: targets[i], text: group.name }));
+    const wanted = groups.map((group, i) => ({ address: targets[i], text: changeTitle(group.name) }));
     const got = links.map(({ address, text }) => ({ address, text }));
     if (JSON.stringify(got) !== JSON.stringify(wanted)) {
       reasons.push(`a <figure> links to ${JSON.stringify(got)}, not, in order, ${JSON.stringify(wanted)}`);

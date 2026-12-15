@@ -4,7 +4,8 @@
  * rules after them use only tokens, Starlight's own or the site's. The one exception is a media query's width, since a
  * custom property cannot stand there: the owner chose plain media queries over named breakpoints.
  * Every font-size after the :root blocks is a --fr-text-… token, and every margin, padding and gap is made of
- * --fr-space-… tokens, 0 or auto; the diagram's and the group cards' rules use no orange (tests/design_rules_test.py).
+ * --fr-space-… tokens, 0 or auto; the diagrams', the group cards' and the terms' rules use no orange, and the diagrams'
+ * label plates are the page's colour (tests/design_rules_test.py).
  * Starlight's own styles sit in cascade layers, so these unlayered rules win over them without raising specificity.
  * No @import and no url(): nothing is loaded from another address (AC30).
  */
@@ -74,23 +75,24 @@
   /* The start of an event's id, eight characters, and the ellipsis after it. */
   --fr-chip-id: 9.25ch;
   --fr-trace-height: 1rem;
-  --fr-trace-name: 9.5rem;
+  /* The trace's column of change titles: wide enough for most on one line, the longest on two. */
+  --fr-trace-name: 15rem;
   /* The front page's figures: each at least this wide, so its longest label fits on one line, and a phone fits two to a
-     row. */
+     row; and where the rule dividing two side by side sits: half their gap (--fr-space-xl) before the figure. */
   --fr-figure-min: 9.5rem;
-  /* The front page's group cards: each at least this wide, so a wide screen fits two to a row and a phone one. */
+  --fr-figure-rule-at: calc(var(--fr-space-xl) / -2);
+  /* The front page's group cards: each column at least this wide, so a wide screen fits two columns and a phone one. */
   --fr-menu-card-min: 24rem;
   /* How far a group card's link's underline sits below its text. */
   --fr-underline-offset: 0.2em;
   /* The menu's current page: a subtle neutral background, a step lighter than the sidebar's. */
   --fr-current-bg: var(--sl-color-gray-5);
-  /* The architecture diagram: its thin and heavier lines, the halo that keeps its labels clear of the lines under
-     them, and the width under which it scrolls sideways rather than shrinking. */
+  /* The diagrams: their thin and heavier lines, and the width under which they scroll sideways rather than shrinking. */
   --fr-arch-thin: 1px;
   --fr-arch-heavy: 2.5px;
-  --fr-arch-halo: 8px;
   --fr-arch-min: 40rem;
-  /* ... and the width it never grows past, the docs pages' column, so its labels stay at the type scale's sizes. */
+  /* ... and the width the front page's overview never grows past, the docs pages' column, so its labels stay near the
+     type scale's sizes on the wide front page. The full diagram on /architecture/ fills that column. */
   --fr-arch-max: 45rem;
   --fr-time-column: 14rem;
   --fr-type-column: 13rem;
@@ -228,7 +230,7 @@ h1#_top,
   margin-top: 0;
 }
 
-/* --- Front page: the hero --- */
+/* --- Front page: the hero, which holds only the title, and the text after it --- */
 /* Less empty space above and below it than Starlight's, which grows with the window. */
 .hero {
   padding-block: 0 var(--fr-space-xs);
@@ -239,10 +241,31 @@ h1#_top,
   line-height: var(--sl-line-height-headings);
 }
 
-.hero .tagline {
-  max-inline-size: var(--fr-measure);
-  font-size: var(--fr-text-lg);
-  color: var(--sl-color-gray-2);
+/* The words of the front-page text link to their terms, underlined in the text colour, not orange: they are not actions.
+   The overview's caption links the same way, as do the group cards' pages below. */
+.hero ~ .sl-markdown-content > p a,
+.sl-markdown-content .fr-overview figcaption a {
+  color: var(--sl-color-white);
+  text-decoration: underline;
+  text-decoration-color: var(--sl-color-gray-3);
+  text-underline-offset: var(--fr-underline-offset);
+}
+
+.hero ~ .sl-markdown-content > p a:hover,
+.sl-markdown-content .fr-overview figcaption a:hover {
+  text-decoration-color: var(--sl-color-white);
+}
+
+/* The two buttons after the text, side by side, wrapping on a phone. */
+.sl-markdown-content .fr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fr-space-md);
+  margin-top: var(--fr-space-lg);
+}
+
+.sl-markdown-content .fr-actions .sl-link-button {
+  margin: 0;
 }
 
 /* The primary action is the orange button; the secondary is outlined in the text colour. */
@@ -256,13 +279,10 @@ h1#_top,
   color: var(--fr-on-accent);
 }
 
-/* The front page's sections, At a glance, Architecture and Explore, sit well apart, each heading close to its content. */
+/* The front page's sections, How it fits together, At a glance and Explore, sit well apart, each heading close to its
+   content. */
 .hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2 {
   margin-top: var(--fr-space-2xl);
-}
-
-.hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2:first-child {
-  margin-top: var(--fr-space-xl);
 }
 
 .hero ~ .sl-markdown-content .sl-heading-wrapper.level-h2 + * {
@@ -270,53 +290,62 @@ h1#_top,
 }
 
 /* --- Front page: At a glance --- */
-/* The record's numbers as figures: a row of read-outs divided by thin rules, each number large over its label. */
-.fr-tiles {
+/* The record's numbers as figures: a row of read-outs divided by thin rules, each number large over its label. Each
+   rule is drawn in the gap before its figure, and the list clips what falls outside it, so the first figure of every
+   row has none, however many fit on a row. The list's small padding keeps the links' focus rings inside the clip. */
+.sl-markdown-content .fr-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--fr-figure-min), 1fr));
-  gap: var(--fr-space-md) 0;
-  padding: 0;
+  gap: var(--fr-space-md) var(--fr-space-xl);
+  overflow: hidden;
+  padding: var(--fr-space-3xs);
   list-style: none;
 }
 
 /* Starlight lets a list item's text break anywhere; a figure's label, and the legend's, wrap only between words. */
 .sl-markdown-content .fr-tiles > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fr-space-2xs);
   margin: 0;
-  border-inline-start: var(--fr-border) solid var(--sl-color-gray-5);
-  padding-inline: var(--fr-space-md);
   overflow-wrap: normal;
 }
 
-.sl-markdown-content .fr-tiles > li:first-child {
-  border-inline-start: 0;
-  padding-inline-start: 0;
+.sl-markdown-content .fr-tiles > li::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--fr-figure-rule-at);
+  border-inline-start: var(--fr-border) solid var(--sl-color-gray-5);
 }
 
-.sl-markdown-content .fr-tiles a {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fr-space-2xs);
-  color: var(--sl-color-gray-3);
-  text-decoration: none;
-}
-
-.sl-markdown-content .fr-tiles a:hover .fr-tile-label {
-  color: var(--sl-color-white);
-}
-
-.fr-tile-number {
+/* The number links to the timeline; the label beside it, to its term, underlined in the muted text colour, lifting to
+   the text colour on hover as the group cards' links do. */
+.sl-markdown-content .fr-tiles a.fr-tile-number {
   font-size: var(--fr-text-figure);
   font-weight: var(--fr-heading-weight);
   line-height: var(--sl-line-height-headings);
   font-variant-numeric: tabular-nums;
   color: var(--sl-color-white);
+  text-decoration: none;
 }
 
-.fr-tile-label {
+.sl-markdown-content .fr-tiles a.fr-tile-label {
   font-size: var(--fr-text-xs);
   font-weight: var(--fr-strong-weight);
   letter-spacing: var(--fr-label-tracking);
   text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  text-decoration: underline;
+  text-decoration-color: var(--sl-color-gray-4);
+  text-underline-offset: var(--fr-underline-offset);
+}
+
+.sl-markdown-content .fr-tiles a.fr-tile-label:hover {
+  color: var(--sl-color-white);
+  text-decoration-color: var(--sl-color-white);
 }
 
 .sl-markdown-content .fr-trace {
@@ -347,9 +376,8 @@ h1#_top,
 }
 
 .sl-markdown-content .fr-trace-row a {
-  font-family: var(--sl-font-system-mono);
   font-size: var(--fr-text-sm);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .fr-trace svg {
@@ -399,8 +427,8 @@ h1#_top,
   }
 }
 
-/* --- The architecture diagram (/architecture/ and the front page) --- */
-/* No orange anywhere in it: the parts take their kind's colour or the text colour, the paths of a change and of the
+/* --- The diagrams: the full one on /architecture/ and the overview on the front page --- */
+/* No orange anywhere in them: the parts take their kind's colour or the text colour, the paths of a change and of the
    record are heavier lines in the text colour, and the rest is grey. Every colour follows the theme. */
 .sl-markdown-content .fr-arch {
   margin: var(--fr-space-md) 0 0;
@@ -416,31 +444,33 @@ h1#_top,
   display: block;
   inline-size: 100%;
   min-inline-size: var(--fr-arch-min);
-  max-inline-size: var(--fr-arch-max);
   block-size: auto;
 }
 
-.fr-arch-frame rect {
+/* The overview stays at most the docs column's width on the wider front page. */
+.fr-overview .fr-arch-svg {
+  max-inline-size: var(--fr-arch-max);
+}
+
+.fr-arch-frame-box {
   fill: none;
   stroke: var(--sl-color-gray-5);
   stroke-width: var(--fr-arch-thin);
 }
 
-/* A frame's label sits on its top edge, with a halo of the page's colour that breaks the edge under it. */
+/* Each small label sits on a plate of the page's colour drawn behind it, which breaks the lines and frame edges under
+   it without painting over its letters. */
+.fr-arch-plate {
+  fill: var(--sl-color-bg);
+}
+
+/* A frame's label sits on its top edge. */
 .fr-arch-frame text {
-  font-size: var(--fr-text-xs);
+  font-size: var(--fr-text-sm);
   font-weight: var(--fr-strong-weight);
   letter-spacing: var(--fr-label-tracking);
   text-transform: uppercase;
-  fill: var(--sl-color-gray-3);
-}
-
-.fr-arch-frame text,
-.fr-arch-arrow text {
-  paint-order: stroke;
-  stroke: var(--sl-color-bg);
-  stroke-width: var(--fr-arch-halo);
-  stroke-linejoin: round;
+  fill: var(--sl-color-gray-2);
 }
 
 .fr-arch-line {
@@ -463,8 +493,8 @@ h1#_top,
 }
 
 .fr-arch-arrow text {
-  font-size: var(--fr-text-xs);
-  fill: var(--sl-color-gray-3);
+  font-size: var(--fr-text-sm);
+  fill: var(--sl-color-gray-2);
 }
 
 /* Each part is a card like the site's others, with a bar down its left edge in its kind's colour or the text colour. */
@@ -510,20 +540,28 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   margin: var(--fr-space-md) 0 0;
 }
 
+.sl-markdown-content .fr-overview figcaption {
+  margin-top: var(--fr-space-sm);
+  font-size: var(--fr-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
 .fr-arch-words summary {
   font-weight: var(--fr-strong-weight);
 }
 
 /* --- Front page: Explore, one card per group of the menu, each as tall as its content --- */
+/* CSS columns, not a grid, so each card sits directly under the one above it and no short card leaves a tall empty space
+   beside it; one column on a phone. The cards keep the menu's order in the source, which a screen reader and the
+   keyboard follow; on a wide screen the eye reads down the first column, then the second. */
 .sl-markdown-content .fr-menu-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--fr-menu-card-min), 100%), 1fr));
-  align-items: start;
-  gap: var(--fr-space-md);
+  column-width: var(--fr-menu-card-min);
+  column-gap: var(--fr-space-md);
 }
 
 .sl-markdown-content .fr-menu-card {
-  margin: 0;
+  break-inside: avoid;
+  margin: 0 0 var(--fr-space-md);
 }
 
 .sl-markdown-content .fr-menu-card > * {
@@ -562,6 +600,25 @@ a.fr-arch-part:focus-visible .fr-arch-card {
 
 .sl-markdown-content .fr-menu-card-pages a:hover {
   text-decoration-color: var(--sl-color-white);
+}
+
+/* --- Terms: each word bold, its definition under it at the measure --- */
+.sl-markdown-content .fr-terms {
+  max-inline-size: var(--fr-measure);
+}
+
+.sl-markdown-content .fr-terms dt {
+  font-weight: var(--fr-heading-weight);
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .fr-terms dd + dt {
+  margin-top: var(--fr-space-lg);
+}
+
+.sl-markdown-content .fr-terms dd {
+  margin: var(--fr-space-2xs) 0 0;
+  padding: 0;
 }
 
 /* --- Stories: a friction note quoted from the log reads as a log entry --- */
