@@ -70,8 +70,8 @@ export const menu = [
   { label: "Flight Recorder: answers", pages: ["/live/", "/answers/", "/live/paid-for/"] },
 ];
 
-/** The timeline's sections, in order, with their deliveries' pull requests: AC37's seven (docs/specs/fresh-data.md), each
- * with its title from the table of change titles in docs/specs/start-here.md (AC82). */
+/** The timeline's sections, in order, with their deliveries' pull requests and titles: the sixteen of the table of
+ * change titles in docs/specs/data-and-core-0-8.md (AC90, which replaces AC37's and AC82's seven). */
 export const deliveries = [
   { name: "flight-ask", title: "Asking the record questions", pullRequest: pull(2) },
   { name: "flight-retro", title: "A retro of recent changes", pullRequest: pull(8) },
@@ -80,9 +80,18 @@ export const deliveries = [
   { name: "curated-export", title: "Exporting the record for this site", pullRequest: pull(20) },
   { name: "retro-private-detail", title: "Keeping private detail out of the retro", pullRequest: pull(22) },
   { name: "prepared-answers", title: "Answers prepared ahead of time", pullRequest: pull(25) },
+  { name: "counted-answers", title: "Counts worked out by code, not the model", pullRequest: pull(30) },
+  { name: "site-link", title: "A link to this site from the README", pullRequest: pull(32) },
+  { name: "retro-facts", title: "Counted facts for the retro", pullRequest: pull(33) },
+  { name: "robust-timing-tests", title: "Timing tests that hold on a busy machine", pullRequest: pull(34) },
+  { name: "live-questions", title: "Packing the core for live questions", pullRequest: pull(35) },
+  { name: "release-files", title: "Attaching the core to each release", pullRequest: pull(36) },
+  { name: "parallel-acceptance-tests", title: "Acceptance tests run all at once", pullRequest: pull(37) },
+  { name: "audit-fix", title: "Clearing two security advisories", pullRequest: pull(38) },
+  { name: "npmrc-note", title: "Correcting the note on .npmrc", pullRequest: pull(39) },
 ];
 
-/** A change's title, by its name (AC82). */
+/** A change's title, by its name (AC82, AC90). */
 export const changeTitle = (name) => {
   const found = deliveries.find((delivery) => delivery.name === name);
   if (!found) throw new Error(`no title for the change ${name}`);

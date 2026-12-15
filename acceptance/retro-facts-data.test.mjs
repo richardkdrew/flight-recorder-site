@@ -1,29 +1,29 @@
 // The new answers file and the note on its retro: the data files read from disk, and /answers/ and /timeline/ fetched
 // from the running site. AC49 to AC51 of docs/specs/retro-facts-data.md.
 //
-// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC49's digest.
+// The expected answers come from acceptance/prepared-answers.json, the approved file, checked here against AC87's digest
+// (docs/specs/data-and-core-0-8.md). That spec replaces AC49 (now AC86 and AC87, in data-and-core.test.mjs) and AC50
+// (now AC91), so their tests are gone; AC51's titles are the new answers file's five changes.
 // Text is compared after decoding HTML entities, collapsing whitespace and turning curly quotes into straight ones.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
-import { eventBytes, root } from "./events.mjs";
+import { root } from "./events.mjs";
 import { timeline } from "./expected.mjs";
 import { collapse, Page, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
 
-const answersDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
-const eventsDigest = "6dffca538ca5d458d3c565bd08c3f62479d5525f7f205bc380238e2d25a56f94";
-const eventCount = 353;
+// AC87 of docs/specs/data-and-core-0-8.md replaces AC49's digest.
+const answersDigest = "cc42f8f7b5c5aba7588bf4f5081e72cc781c4e5c1f72819926d3eb9c1b0fd034";
 const answers = "/answers/";
-const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-/** The approved file's bytes, checked against AC49's digest. */
+/** The approved file's bytes, checked against AC87's digest. */
 const approvedBytes = (() => {
   const bytes = readFileSync(approvedFile);
   assert.equal(sha256(bytes), answersDigest, "acceptance/prepared-answers.json is not the approved file");
@@ -127,88 +127,6 @@ function readerText(text) {
   );
 }
 
-// --- AC49: the file ---
-
-test("AC49 data/prepared-answers.json is the approved file byte for byte, written from data/events.jsonl, still AC35's 353 events", () => {
-  assert.ok(existsSync(preparedFile), "data/prepared-answers.json does not exist");
-  const bytes = readFileSync(preparedFile);
-  assert.equal(sha256(bytes), answersDigest, "the file's SHA-256 digest");
-  assert.ok(bytes.equals(approvedBytes), "data/prepared-answers.json is not acceptance/prepared-answers.json byte for byte");
-  const events = eventBytes();
-  assert.equal(sha256(events), eventsDigest, "data/events.jsonl's SHA-256 digest is no longer AC35's");
-  const prepared = JSON.parse(bytes.toString("utf8"));
-  assert.equal(prepared.dataSet?.sha256, sha256(events), "dataSet.sha256 is not the SHA-256 digest of data/events.jsonl");
-  assert.equal(prepared.dataSet?.events, eventCount, "dataSet.events");
-});
-
-// --- AC50: the note on the retro ---
-
-const title = "Checked against the log";
-const note = [
-  "The model's retro is shown below unedited, and it has one error.",
-  "It says only retro-private-detail passed review on its first run. Flight-propose's first code review passed too.",
-];
-const review = "5611ea56bbca4833b03a2c05271c5fb3";
-const oldText = [
-  "three errors",
-  "It says prepared-answers was sent back four times. The owner sent it back five times.",
-  "It says every change ended with a passing code review. Front-door's last review asked for changes, and the owner allowed it past.",
-  "It ties a note about the design agent citing docs the project can't see to flight-propose. The note is about prepared-answers.",
-];
-
-/** The <aside>s on /answers/ between the <h2> Retro and the <h3> What went well. */
-async function retroAsides() {
-  const page = await open(answers);
-  const retro = headingNamed(page, "Retro", "h2");
-  const wentWell = headingNamed(page, "What went well", "h3", retro.index);
-  const asides = page.elements("aside").filter((aside) => aside.index > retro.end && aside.end < wentWell.index);
-  assert.ok(asides.length > 0, "there is no <aside> between the <h2> Retro and the <h3> What went well");
-  return { page, asides };
-}
-
-/** Whether `text` holds each of `parts`, in order. */
-function holdsInOrder(text, parts) {
-  let at = 0;
-  for (const part of parts) {
-    const found = text.indexOf(part, at);
-    if (found === -1) return false;
-    at = found + part.length;
-  }
-  return true;
-}
-
-/** The <aside>s between Retro and What went well that hold the note's title and its two sentences, in order. */
-async function noteAsides() {
-  const { page, asides } = await retroAsides();
-  const found = asides.filter((aside) => holdsInOrder(plain(page.text(aside)), [title, ...note]));
-  assert.ok(
-    found.length > 0,
-    `no <aside> between Retro and What went well holds, in order, ${JSON.stringify([title, ...note])}; ` +
-      `they read ${JSON.stringify(asides.map((aside) => plain(page.text(aside))))}`,
-  );
-  return { page, asides: found };
-}
-
-test("AC50 /answers/ has an <aside> between Retro and What went well holding Checked against the log and the note's two sentences, in order", async () => {
-  await noteAsides();
-});
-
-test("AC50 in that <aside>, a link whose text is first code review goes to flight-propose's first code review on /timeline/", async () => {
-  const { page, asides } = await noteAsides();
-  const links = asides.flatMap((aside) => page.siteLinks(aside));
-  assert.ok(
-    links.some((link) => link.path === timeline && link.hash === review && plain(page.text(link.element)) === "first code review"),
-    `the note has no link whose text is "first code review" to ${timeline}#${review}; its links: ` +
-      JSON.stringify(links.map((link) => ({ address: `${link.path}#${link.hash}`, text: plain(page.text(link.element)) }))),
-  );
-});
-
-test("AC50 /answers/ holds neither three errors nor any of the three items AC39 listed", async () => {
-  const text = plain((await open(answers)).text());
-  const still = oldText.filter((phrase) => text.includes(phrase));
-  assert.deepEqual(still, [], `${answers} still holds`);
-});
-
 // --- AC51: the page against the new file ---
 
 test("AC51 /answers/'s On this page list is still Overview, Answers, the five questions, Retro and its three headings, with no entry for the note", async () => {
@@ -283,6 +201,30 @@ const counts = [
   ["timeouts", "timeouts"],
 ];
 
+/** The positions of a retro table's stop and minutes columns, found by the text of its header row's cells. */
+function retroColumns(page, table) {
+  const header = page.elements("tr", table)[0];
+  const heads = (header?.children ?? []).filter((cell) => cell.tag === "th" || cell.tag === "td").map((cell) => page.text(cell));
+  const stop = heads.findIndex((text) => /stop/i.test(text));
+  const minutes = heads.findIndex((text) => /minute/i.test(text));
+  assert.ok(stop !== -1 && minutes !== -1, `the table's header cells ${JSON.stringify(heads)} name no stop column or no minutes column`);
+  return { stop, minutes };
+}
+
+/** Check a row whose stop has kind "none": its stop cell reads "(none recorded)" and its minutes cell is empty, and
+ * neither holds a link. */
+function assertNoStop(page, table, row, where) {
+  const columns = retroColumns(page, table);
+  const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
+  const stopCell = cells[columns.stop];
+  const minutesCell = cells[columns.minutes];
+  assert.ok(stopCell && minutesCell, `${where} has no cell under its table's stop column or minutes column`);
+  assert.equal(page.text(stopCell), "(none recorded)", `${where}'s stop cell, for a stop of kind none`);
+  assert.equal(page.links(stopCell).length, 0, `${where}'s stop cell holds a link, though its stop has no event`);
+  assert.equal(page.text(minutesCell), "", `${where}'s minutes cell, for a waitedMinutes of null`);
+  assert.equal(page.links(minutesCell).length, 0, `${where}'s minutes cell holds a link`);
+}
+
 /** Whether `text` shows a count's label with its number next to it, either way round. */
 function showsCount(text, label, number) {
   const before = new RegExp(`(?:^|\\D)${number}\\s*(?:[:=–—-]\\s*)?${label}`, "i");
@@ -297,13 +239,14 @@ test("AC51 under Each change, each of the file's changes has its <h4>, accepted 
   const headings = elementsIn(page, page.section(each), "h4");
   const changes = approved.retro.changes;
   // One <h4> per change, in the file's order, each reading exactly that change's readable title (AC82 of
-  // docs/specs/start-here.md shows changes to visitors by title, not by name).
+  // docs/specs/start-here.md shows changes to visitors by title, not by name; AC90 of docs/specs/data-and-core-0-8.md
+  // names the new file's five).
   const titles = {
-    "flight-propose": "Proposals for the factory",
-    "front-door": "A README and checks on every pull request",
-    "curated-export": "Exporting the record for this site",
-    "retro-private-detail": "Keeping private detail out of the retro",
-    "prepared-answers": "Answers prepared ahead of time",
+    "live-questions": "Packing the core for live questions",
+    "release-files": "Attaching the core to each release",
+    "parallel-acceptance-tests": "Acceptance tests run all at once",
+    "audit-fix": "Clearing two security advisories",
+    "npmrc-note": "Correcting the note on .npmrc",
   };
   const texts = headings.map((heading) => plain(page.text(heading)));
   const wantedTitles = changes.map((change) => titles[change.change]);
@@ -334,16 +277,23 @@ test("AC51 under Each change, each of the file's changes has its <h4>, accepted 
       const row = rows[r];
       const where = `${change.change}'s row ${r + 1}`;
       const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
-      const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
-      assert.ok(
-        cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
-        `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
-      );
+      // A stop of kind "none" has no event and its waitedMinutes is null (the owner's correction): such a row's stop
+      // cell reads "(none recorded)" and its minutes cell is empty, neither holding a link.
+      const noStop = wanted.stop.kind === "none";
+      if (noStop) assertNoStop(page, table, row, where);
+      else {
+        const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
+        assert.ok(
+          cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
+          `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
+        );
+      }
       const rowLinks = timelineLinks(page, { from: row.index, to: row.end });
       assert.ok(
         rowLinks.some((link) => link.address === `${timeline}#${wanted.answerId}` && link.text === plain(wanted.answer)),
         `${where} does not link "${wanted.answer}" to ${timeline}#${wanted.answerId}; its links: ${JSON.stringify(rowLinks)}`,
       );
+      if (noStop) return;
       const stop = wanted.stop;
       const words = (stop.kind === "escalated" ? [stop.escalation, stop.count] : [stop.command, stop.outcome]).map(String);
       assert.ok(

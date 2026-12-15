@@ -95,7 +95,7 @@ function prepared(): PreparedLinks {
           change: "flight-ask",
           accepted: { id: "e1" },
           notes: [{ id: "e2" }],
-          rows: [{ answerId: "e3", stop: { id: "e4" } }],
+          rows: [{ answerId: "e3", stop: { kind: "command", id: "e4" } }],
         },
       ],
     },
@@ -140,11 +140,24 @@ test("checkPrepared throws, naming the id, when a retro change's accepted, note,
   made.first.notes[0] = { id: "gone" };
   assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's note 1 id is gone/);
   made = change();
-  made.first.rows[0] = { answerId: "e3", stop: { id: "gone" } };
+  made.first.rows[0] = { answerId: "e3", stop: { kind: "command", id: "gone" } };
   assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's row 1 stop\.id is gone/);
   made = change();
-  made.first.rows[0] = { answerId: "gone", stop: { id: "e4" } };
+  made.first.rows[0] = { answerId: "gone", stop: { kind: "command", id: "e4" } };
   assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's row 1 answerId is gone/);
+  made = change();
+  made.first.rows[0] = { answerId: "e3", stop: { kind: "escalated" } };
+  assert.throws(() => checkPrepared(made.file, { digest, ids }), /flight-ask's row 1 stop\.id is undefined/);
+});
+
+test("checkPrepared accepts a row whose stop has kind none and no id, but still checks its answer id", () => {
+  const file = prepared();
+  const first = file.retro.changes[0];
+  assert.ok(first);
+  first.rows[0] = { answerId: "e3", stop: { kind: "none" } };
+  assert.equal(checkPrepared(file, { digest, ids }), file);
+  first.rows[0] = { answerId: "gone", stop: { kind: "none" } };
+  assert.throws(() => checkPrepared(file, { digest, ids }), /flight-ask's row 1 answerId is gone/);
 });
 
 test("checkPrepared accepts the repository's own two data files", () => {

@@ -20,8 +20,9 @@ import { visitor } from "./visitor.mjs";
 const answers = "/answers/";
 const preparedFile = resolve(root, "data/prepared-answers.json");
 const approvedFile = resolve(root, "acceptance/prepared-answers.json");
-// AC49 of docs/specs/retro-facts-data.md: the approved file's digest, which replaces AC14's and AC36's (and AC14's size check).
-const approvedDigest = "21327ad72621168e65a0d90ac9d8dbe0088fb193e97639f182e75f8412598e2a";
+// AC87 of docs/specs/data-and-core-0-8.md: the approved file's digest, which replaces AC49's (itself replacing AC14's
+// and AC36's, and AC14's size check).
+const approvedDigest = "cc42f8f7b5c5aba7588bf4f5081e72cc781c4e5c1f72819926d3eb9c1b0fd034";
 // AC59 of docs/specs/live-questions.md replaces the notice's first paragraph, which said no model runs on the site.
 const notice =
   "A model wrote these answers and the retro from the published data, once, ahead of time. They are shown as the model " +
@@ -317,6 +318,30 @@ const counts = [
   ["timeouts", "timeouts"],
 ];
 
+/** The positions of a retro table's stop and minutes columns, found by the text of its header row's cells. */
+function retroColumns(page, table) {
+  const header = page.elements("tr", table)[0];
+  const heads = (header?.children ?? []).filter((cell) => cell.tag === "th" || cell.tag === "td").map((cell) => page.text(cell));
+  const stop = heads.findIndex((text) => /stop/i.test(text));
+  const minutes = heads.findIndex((text) => /minute/i.test(text));
+  assert.ok(stop !== -1 && minutes !== -1, `the table's header cells ${JSON.stringify(heads)} name no stop column or no minutes column`);
+  return { stop, minutes };
+}
+
+/** Check a row whose stop has kind "none": its stop cell reads "(none recorded)" and its minutes cell is empty, and
+ * neither holds a link. */
+function assertNoStop(page, table, row, where) {
+  const columns = retroColumns(page, table);
+  const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
+  const stopCell = cells[columns.stop];
+  const minutesCell = cells[columns.minutes];
+  assert.ok(stopCell && minutesCell, `${where} has no cell under its table's stop column or minutes column`);
+  assert.equal(page.text(stopCell), "(none recorded)", `${where}'s stop cell, for a stop of kind none`);
+  assert.equal(page.links(stopCell).length, 0, `${where}'s stop cell holds a link, though its stop has no event`);
+  assert.equal(page.text(minutesCell), "", `${where}'s minutes cell, for a waitedMinutes of null`);
+  assert.equal(page.links(minutesCell).length, 0, `${where}'s minutes cell holds a link`);
+}
+
 /** Whether `text` shows a count's label with its number next to it, either way round. */
 function showsCount(text, label, number) {
   const before = new RegExp(`(?:^|\\D)${number}\\s*(?:[:=–—-]\\s*)?${label}`, "i");
@@ -371,17 +396,24 @@ expected.retro.changes.forEach((change, i) => {
       const row = rows[r];
       const where = `${change.change}'s row ${r + 1}`;
       const cells = row.children.filter((cell) => cell.tag === "td" || cell.tag === "th");
-      const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
-      assert.ok(
-        cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
-        `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
-      );
+      // A stop of kind "none" has no event and its waitedMinutes is null (the owner's correction): such a row's stop
+      // cell reads "(none recorded)" and its minutes cell is empty, neither holding a link.
+      const noStop = wanted.stop.kind === "none";
+      if (noStop) assertNoStop(page, table, row, where);
+      else {
+        const minutes = new RegExp(`(?:^|\\D)${wanted.waitedMinutes}(?!\\d)`);
+        assert.ok(
+          cells.some((cell) => page.links(cell).length === 0 && minutes.test(page.text(cell))),
+          `${where} does not show its waitedMinutes ${wanted.waitedMinutes} in a cell of its own`,
+        );
+      }
       const links = timelineLinks(page, { from: row.index, to: row.end });
       const answer = { address: `${timeline}#${wanted.answerId}`, text: wanted.answer };
       assert.ok(
         links.some((link) => link.address === answer.address && link.text === answer.text),
         `${where} does not link "${wanted.answer}" to ${answer.address}; its links: ${JSON.stringify(links)}`,
       );
+      if (noStop) return;
       const stop = wanted.stop;
       const words = stop.kind === "escalated" ? [stop.escalation, stop.count] : [stop.command, stop.outcome];
       assert.ok(
@@ -481,8 +513,10 @@ const broken = [
     names: [unknown],
   },
   {
+    // The new answers file's second change has one note, so this alters the first change's first note
+    // (docs/specs/data-and-core-0-8.md).
     problem: "a note's id is not an event",
-    alter: (copy) => (copy.retro.changes[1].notes[2].id = unknown),
+    alter: (copy) => (copy.retro.changes[0].notes[0].id = unknown),
     names: [unknown],
   },
   {
@@ -520,7 +554,7 @@ for (const { problem, alter, names } of broken) {
 
 // --- AC23: the links land ---
 
-test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 353 events", async () => {
+test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and the timeline still holds 559 events", async () => {
   const page = await open(answers);
   const ids = page.siteLinks().filter((link) => link.path === timeline && link.hash).map((link) => link.hash);
   assert.ok(ids.length > 0, "/answers/ links to no /timeline/#<id>");
@@ -528,7 +562,8 @@ test("AC23 every link on /answers/ to /timeline/#<id> lands on its element, and 
   const broken = [...new Set(ids)].filter((id) => timelinePage.byId(id).length === 0);
   assert.deepEqual(broken, [], "links on /answers/ to the timeline that land on no element");
   const events = readEvents();
-  assert.equal(events.length, 353, "the number of lines in data/events.jsonl");
+  // AC95 of docs/specs/data-and-core-0-8.md: 353 events become 559.
+  assert.equal(events.length, 559, "the number of lines in data/events.jsonl");
   const notOnce = events.filter((event) => timelinePage.byId(event.id).length !== 1).map((event) => event.id);
   assert.deepEqual(notOnce, [], "events that do not have exactly one element on /timeline/");
 });
