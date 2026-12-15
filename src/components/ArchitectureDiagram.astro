@@ -1,21 +1,17 @@
 ---
-// The architecture diagram (AC66, AC67 and AC73 of docs/specs/front-door-and-map.md): every part of the factory and of
-// this site in one inline <svg>, then its text version, "The diagram in words". Used by /architecture/ (open) and the
-// front page (folded).
+// The architecture diagram (AC66, AC67 and AC73 of docs/specs/front-door-and-map.md, AC81 of docs/specs/start-here.md):
+// every part of the factory and of this site in one inline <svg>, then its text version, "The diagram in words". Used
+// by /architecture/ only; the front page shows the six-part overview instead (OverviewDiagram.astro).
 //
-// The parts' and arrows' positions are constants here, written as SVG attributes, in a viewBox about the content
-// column's width, so the labels render near the type scale's sizes on a wide screen. No colour is an attribute: every
-// fill and stroke comes from src/styles/site.css through the fr-arch classes and data-kind (a part's colour bar is its
-// kind's colour, as in the trace and the legend; orc, the record and this site take the text colour). Nothing here is
-// orange: on the site, orange is for actions only. Frames and arrows are hidden from screen readers; the parts' names
-// and links are not, and the text version says how the parts connect.
-
-interface Props {
-  /** Whether the text version starts open: on /architecture/, not on the front page. */
-  open?: boolean;
-}
-
-const { open = false } = Astro.props;
+// The parts' and arrows' positions are constants here, written as SVG attributes, in a viewBox the content column's
+// width, which the diagram fills. No colour is an attribute: every fill and stroke comes from src/styles/site.css
+// through the fr-arch classes and data-kind (a part's colour bar is its kind's colour, as in the trace and the legend;
+// orc, the record and this site take the text colour). Nothing here is orange: on the site, orange is for actions only.
+// Each small label (a frame's, an arrow's) has a plate of the page's colour drawn behind it (src/diagram.ts), which
+// breaks the lines and frame edges under it. The frames' labels are drawn after the arrows, so an arrow that crosses a
+// frame's edge under its label is broken by the label's plate rather than drawn over its letters. Frames and arrows are
+// hidden from screen readers; the parts' names and links are not, and the text version says how the parts connect.
+import { arrowPaths, FRAME_LABEL_EM, partLines, plate, type Anchor, type Point } from "../diagram";
 
 type Kind = "owner" | "command" | "agent" | "review" | "checks" | "other";
 
@@ -45,8 +41,8 @@ const parts: Part[] = [
   { name: ["GitHub pull", "request and CI"], kind: "checks", link: "/concepts/pull-request-record/", x: 574, y: 24, w: 132, h: 50 },
   { name: ["Event log"], link: "/concepts/event-log/", x: 14, y: 163, w: 86, h: 36 },
   { name: ["Flight Recorder", "export"], link: "/concepts/event-log/", x: 14, y: 395, w: 132, h: 50 },
-  { name: ["This site"], note: ["timeline · stories", "answers · live questions"], x: 214, y: 388, w: 190, h: 65 },
-  { name: ["AI Gateway"], kind: "other", x: 516, y: 402, w: 100, h: 36 },
+  { name: ["This site"], note: ["timeline · stories", "answers · live questions"], x: 232, y: 388, w: 180, h: 65 },
+  { name: ["AI Gateway"], kind: "other", x: 524, y: 402, w: 100, h: 36 },
 ];
 
 /** The frames around the parts, each labelled on its top edge, 12 units in unless a line crosses the edge there. */
@@ -57,11 +53,9 @@ const frames: { label: string; x: number; y: number; w: number; h: number; label
   { label: "Builders", x: 330, y: 136, w: 378, h: 88 },
   { label: "Reviewers · a different vendor", x: 330, y: 256, w: 378, h: 86 },
   { label: "The record", x: 0, y: 118, w: 160, h: 344 },
-  { label: "This site", x: 190, y: 374, w: 230, h: 88 },
+  { label: "This site", x: 208, y: 374, w: 216, h: 88 },
   { label: "Cloudflare", x: 500, y: 374, w: 132, h: 88 },
 ];
-
-type Point = [number, number];
 
 interface Arrow {
   from: string;
@@ -73,7 +67,7 @@ interface Arrow {
   points: Point[];
   /** Where its label sits, and which end of the label is there. */
   at: Point;
-  anchor: "start" | "middle";
+  anchor: Anchor;
 }
 
 const arrows: Arrow[] = [
@@ -83,14 +77,14 @@ const arrows: Arrow[] = [
   { from: "Design agent", to: "Test agent", label: "spec", heavy: true, points: [[432, 181], [480, 181]], at: [456, 175], anchor: "middle" },
   { from: "Test agent", to: "Engineering agent", label: "tests", heavy: true, points: [[544, 181], [592, 181]], at: [568, 175], anchor: "middle" },
   { from: "Engineering agent", to: "GitHub pull request and CI", label: "code", heavy: true, points: [[644, 156], [644, 74]], at: [650, 104], anchor: "start" },
-  { from: "Spec review agent", to: "Design agent", label: "reviews", heavy: false, points: [[396, 276], [396, 206]], at: [402, 243], anchor: "start" },
-  { from: "Code review agent", to: "Engineering agent", label: "reviews", heavy: false, points: [[644, 276], [644, 206]], at: [650, 243], anchor: "start" },
+  { from: "Spec review agent", to: "Design agent", label: "reviews", heavy: false, points: [[396, 276], [396, 206]], at: [402, 240], anchor: "start" },
+  { from: "Code review agent", to: "Engineering agent", label: "reviews", heavy: false, points: [[644, 276], [644, 206]], at: [650, 240], anchor: "start" },
   { from: "GitHub pull request and CI", to: "orc", label: "checks", heavy: false, points: [[574, 49], [340, 49], [340, 104], [290, 104], [290, 156]], at: [457, 43], anchor: "middle" },
   { from: "orc", to: "Event log", label: "every step", heavy: true, points: [[190, 181], [100, 181]], at: [145, 175], anchor: "middle" },
   { from: "Event log", to: "Flight Recorder export", label: "exports", heavy: true, points: [[57, 199], [57, 395]], at: [63, 300], anchor: "start" },
-  { from: "Flight Recorder export", to: "This site", label: "built from", heavy: true, points: [[146, 420], [214, 420]], at: [180, 414], anchor: "middle" },
-  { from: "This site", to: "AI Gateway", label: "live questions", heavy: false, points: [[404, 420], [516, 420]], at: [460, 414], anchor: "middle" },
-  { from: "orc", to: "The owner", label: "approve · judge · release", heavy: false, points: [[210, 156], [210, 104], [62, 104], [62, 67]], at: [140, 98], anchor: "middle" },
+  { from: "Flight Recorder export", to: "This site", label: "built from", heavy: true, points: [[146, 420], [232, 420]], at: [189, 414], anchor: "middle" },
+  { from: "This site", to: "AI Gateway", label: "live questions", heavy: false, points: [[412, 420], [524, 420]], at: [468, 414], anchor: "middle" },
+  { from: "orc", to: "The owner", label: "approve · judge · release", heavy: false, points: [[210, 156], [210, 104], [30, 104], [30, 67]], at: [136, 98], anchor: "middle" },
 ];
 
 const fullName = (part: Part) => part.name.join(" ");
@@ -103,30 +97,11 @@ for (const arrow of arrows) {
   }
 }
 
-/** The arrow's head: a small triangle whose tip is the last point, pointing along the last segment. */
-const head = 7;
-const wing = 4;
-function heads(points: Point[]) {
-  const [x1, y1] = points[points.length - 2];
-  const [x2, y2] = points[points.length - 1];
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  const [dx, dy] = [(x2 - x1) / length, (y2 - y1) / length];
-  const [bx, by] = [x2 - dx * head, y2 - dy * head];
-  const line = [...points.slice(0, -1), [bx, by]].map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
-  const tip = `M${x2} ${y2} L${bx - dy * wing} ${by + dx * wing} L${bx + dy * wing} ${by - dx * wing} Z`;
-  return { line, tip };
-}
-
-/** Each part's lines of text, with their baselines. */
-const nameTop = 22;
-const nameStep = 17;
-const noteStep = 15;
-function lines(part: Part) {
-  const names = part.name.map((text, i) => ({ text, y: part.y + nameTop + i * nameStep }));
-  const last = names[names.length - 1].y;
-  const notes = (part.note ?? []).map((text, i) => ({ text, y: last + 16 + i * noteStep }));
-  return { names, notes };
-}
+/** A frame's label: on its top edge, `labelAt` units in (12 unless a line crosses the edge there). */
+const frameLabels = frames.map((frame) => {
+  const at: Point = [frame.x + (frame.labelAt ?? 12), frame.y + 5];
+  return { text: frame.label, at, plate: plate(frame.label, at, "start", FRAME_LABEL_EM) };
+});
 ---
 
 <figure class="fr-arch">
@@ -137,20 +112,12 @@ function lines(part: Part) {
         site and Cloudflare's AI Gateway
       </title>
       <g aria-hidden="true">
-        {
-          frames.map((frame) => (
-            <g class="fr-arch-frame">
-              <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx="8" />
-              <text x={frame.x + (frame.labelAt ?? 12)} y={frame.y + 4}>
-                {frame.label}
-              </text>
-            </g>
-          ))
-        }
+        {frames.map((frame) => <rect class="fr-arch-frame-box" x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx="8" />)}
       </g>
       {
         arrows.map((arrow) => {
-          const { line, tip } = heads(arrow.points);
+          const { line, tip } = arrowPaths(arrow.points);
+          const behind = plate(arrow.label, arrow.at, arrow.anchor);
           return (
             <g
               class={arrow.heavy ? "fr-arch-arrow fr-arch-arrow-heavy" : "fr-arch-arrow"}
@@ -160,6 +127,7 @@ function lines(part: Part) {
             >
               <path class="fr-arch-line" d={line} />
               <path class="fr-arch-head" d={tip} />
+              <rect class="fr-arch-plate" x={behind.x} y={behind.y} width={behind.width} height={behind.height} rx="3" />
               <text x={arrow.at[0]} y={arrow.at[1]} text-anchor={arrow.anchor}>
                 {arrow.label}
               </text>
@@ -167,9 +135,21 @@ function lines(part: Part) {
           );
         })
       }
+      <g aria-hidden="true">
+        {
+          frameLabels.map((label) => (
+            <g class="fr-arch-frame">
+              <rect class="fr-arch-plate" x={label.plate.x} y={label.plate.y} width={label.plate.width} height={label.plate.height} rx="3" />
+              <text x={label.at[0]} y={label.at[1]}>
+                {label.text}
+              </text>
+            </g>
+          ))
+        }
+      </g>
       {
         parts.map((part) => {
-          const { names, notes } = lines(part);
+          const { names, notes } = partLines(part);
           const body = (
             <>
               <rect class="fr-arch-card" x={part.x} y={part.y} width={part.w} height={part.h} rx="6" />
@@ -205,7 +185,7 @@ function lines(part: Part) {
       }
     </svg>
   </div>
-  <details class="fr-arch-words" open={open}>
+  <details class="fr-arch-words" open>
     <summary>The diagram in words</summary>
     {/* Each {" "} keeps the space before a link that starts a new line here, which Astro would otherwise drop. */}
     <ol>

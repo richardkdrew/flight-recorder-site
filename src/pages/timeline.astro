@@ -3,6 +3,8 @@
 // Every value goes through Astro's escaping expressions, never set:html: friction notes are untrusted text.
 // Each event's data is folded into a closed <details>; a friction note's stays open, since the note is what to read.
 // Its <h2>s are passed to StarlightPage as headings, so Starlight's own On this page list links to each delivery.
+// Each <h2> reads its change's title (changeTitle in src/timeline.ts) and keeps the change's name as its id, so links to
+// /timeline/#<change name> keep working.
 import { Aside } from "@astrojs/starlight/components";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { getCollection } from "astro:content";
@@ -13,7 +15,7 @@ import { fieldCount, groupByDelivery, inFileOrder, kindOf, parseLines, shown } f
 // logs, rather than fails on, a file it cannot read; inFileOrder restores the order and fails on a partial read.
 const collected = (await getCollection("events")).map((entry) => entry.data);
 const sections = groupByDelivery(inFileOrder(collected, parseLines(exported)));
-const headings = sections.map((section) => ({ depth: 2, slug: section.anchor, text: section.name }));
+const headings = sections.map((section) => ({ depth: 2, slug: section.anchor, text: section.title }));
 ---
 
 <StarlightPage
@@ -32,7 +34,7 @@ const headings = sections.map((section) => ({ depth: 2, slug: section.anchor, te
   {
     sections.map((section) => (
       <>
-        <h2 id={section.anchor}>{section.name}</h2>
+        <h2 id={section.anchor}>{section.title}</h2>
         {section.pullRequest ? (
           <p>
             Pull request: <a href={section.pullRequest}>{section.pullRequest}</a>

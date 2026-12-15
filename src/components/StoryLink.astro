@@ -1,0 +1,22 @@
+---
+// A link to a story: its status badge, a space, then its title, both read from the story's frontmatter, so every link to
+// a story on the front page holds its status (AC28 and AC44 of the earlier specs, AC85 of docs/specs/start-here.md).
+// Used by the front-page text and by MenuCards.astro, so the two cannot drift. Fails the build for an id that is not a
+// story, a story that does not exist, or a story with no status.
+import { getEntry } from "astro:content";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  /** The story's id in the docs collection, such as `stories/the-proposal-that-was-built`. */
+  id: string;
+}
+
+const { id } = Astro.props;
+if (!id.startsWith("stories/")) throw new Error(`StoryLink is for stories only, not ${id}`);
+const story = await getEntry("docs", id);
+if (!story) throw new Error(`StoryLink: ${id} is not a page in src/content/docs/`);
+const { title, status } = story.data;
+if (!status) throw new Error(`${id} is a story with no status in its frontmatter: give it fixed, partly-fixed or open`);
+---
+
+<a href={`/${id}/`}><StatusBadge status={status} />{" "}<span>{title}</span></a>

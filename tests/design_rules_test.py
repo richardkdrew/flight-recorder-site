@@ -7,8 +7,10 @@ The light theme sets links in the darker accent text colour: Starlight's own lig
 which is too light on white to read.
 The look (docs/specs/front-door-and-map.md): outside its :root blocks, the stylesheet sets every font-size from the type
 scale (--fr-text-…) and every margin, padding and gap from the spacing scale (--fr-space-…), 0 or auto; and the
-rules of the architecture diagram, the front page's group cards, the place line and the menu's current page use no
+rules of the diagrams, the front page's group cards, the place line, the terms and the menu's current page use no
 orange, since on the site orange is for actions.
+The diagrams' small labels sit on plates drawn behind them (docs/specs/start-here.md), filled with the page's colour so
+they break the lines under a label without showing as a box.
 """
 
 import re
@@ -50,9 +52,12 @@ FONT_SIZE_TOKEN = re.compile(r"var\(--fr-text-[a-z0-9-]+\)")
 SPACE_TOKEN = re.compile(r"var\(--fr-space-[a-z0-9-]+\)")
 # margin, padding and gap, and their -block, -inline and side forms, and row-gap and column-gap.
 SPACING = re.compile(r"(margin|padding)(-(block|inline)(-(start|end))?|-(top|right|bottom|left))?|(row-|column-)?gap")
-# Classes of the architecture diagram, of the front page's group cards and of the place line above each title, and the
-# menu's current page (Starlight marks it with aria-current).
-NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-menu-card|fr-place)[\w-]*|\[aria-current")
+# Classes of the diagrams (the full one and the front page's overview), of the front page's group cards, of the place
+# line above each title and of the terms, and the menu's current page (Starlight marks it with aria-current).
+NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-overview|fr-menu-card|fr-place|fr-terms)[\w-]*|\[aria-current")
+# The diagrams' label plates, and the page's colour they are filled with.
+PLATE_CLASS = re.compile(r"\.fr-arch-plate(?![\w-])")
+PAGE_COLOUR = "var(--sl-color-bg)"
 ORANGE = re.compile(r"--(fr-accent|sl-color-accent|sl-color-text-accent|fr-kind-friction)\b")
 
 
@@ -127,6 +132,27 @@ def orange_problems(css: str) -> list[str]:
     ]
 
 
+def plate_problems(css: str) -> list[str]:
+    """Why the diagrams' label plates are not filled with the page's colour: no rule fills `.fr-arch-plate` with it, or
+    a rule naming it sets its fill to anything else, or gives it a stroke."""
+    found = []
+    filled = False
+    for selector, declarations in css_rules(css):
+        if not PLATE_CLASS.search(selector):
+            continue
+        for name, value in declarations:
+            if name == "fill":
+                if value == PAGE_COLOUR:
+                    filled = True
+                else:
+                    found.append(f"{selector}: fill: {value} is not the page's colour, {PAGE_COLOUR}")
+            elif name.startswith("stroke") or name in {"opacity", "fill-opacity"}:
+                found.append(f"{selector}: {name}: {value} would show the plate; it only hides what is under its label")
+    if not filled:
+        found.append(f"no rule fills .fr-arch-plate with the page's colour, {PAGE_COLOUR}")
+    return found
+
+
 def problems(root: Path) -> list[str]:
     """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, each .astro file in
     src/ that holds a style element or a style attribute, and each .astro file but the two live components that holds a
@@ -163,8 +189,11 @@ class TheSiteKeepsItsDesignRules(unittest.TestCase):
     def test_every_margin_padding_and_gap_is_on_the_spacing_scale(self):
         self.assertEqual(spacing_scale_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
 
-    def test_the_diagram_the_group_cards_the_place_line_and_the_current_page_use_no_orange(self):
+    def test_the_diagrams_the_group_cards_the_place_line_the_terms_and_the_current_page_use_no_orange(self):
         self.assertEqual(orange_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
+
+    def test_the_diagrams_label_plates_are_filled_with_the_pages_colour(self):
+        self.assertEqual(plate_problems((ROOT / STYLESHEET).read_text(encoding="utf-8")), [])
 
 
 class TheLookIsChecked(unittest.TestCase):
@@ -216,6 +245,9 @@ class TheLookIsChecked(unittest.TestCase):
             ".sidebar-content a[aria-current='page'] { background-color: var(--sl-color-text-accent); }\n"
             ".sidebar-content a[aria-current='page'] { background-color: var(--fr-current-bg); }\n"
             ".fr-trace rect { fill: var(--fr-kind-friction); }\n"
+            ".sl-markdown-content .fr-overview figcaption a:hover { color: var(--sl-color-text-accent); }\n"
+            ".sl-markdown-content .fr-terms dt { color: var(--fr-accent); }\n"
+            ".fr-tile-label { color: var(--sl-color-accent-high); }\n"
         )
         self.assertEqual(
             orange_problems(css),
@@ -226,8 +258,33 @@ class TheLookIsChecked(unittest.TestCase):
                 ".fr-menu-card: border-top: 3px solid var(--fr-kind-friction) uses orange, which is for actions only",
                 ".fr-place: color: var(--sl-color-text-accent) uses orange, which is for actions only",
                 ".sidebar-content a[aria-current='page']: background-color: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".sl-markdown-content .fr-overview figcaption a:hover: color: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".sl-markdown-content .fr-terms dt: color: var(--fr-accent) uses orange, which is for actions only",
             ],
         )
+
+    def test_a_plate_filled_with_the_pages_colour_passes_and_any_other_fill_or_a_stroke_fails(self):
+        self.assertEqual(plate_problems(".fr-arch-plate { fill: var(--sl-color-bg); }"), [])
+        self.assertEqual(plate_problems(".fr-arch-frame-box, .fr-arch-plate { fill: var(--sl-color-bg); }"), [])
+        self.assertEqual(
+            plate_problems(".fr-arch-plate { fill: var(--sl-color-bg); }\n.fr-arch .fr-arch-plate { fill: var(--sl-color-gray-6); }"),
+            [".fr-arch .fr-arch-plate: fill: var(--sl-color-gray-6) is not the page's colour, var(--sl-color-bg)"],
+        )
+        self.assertEqual(
+            plate_problems(".fr-arch-plate { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-5); }"),
+            [".fr-arch-plate: stroke: var(--sl-color-gray-5) would show the plate; it only hides what is under its label"],
+        )
+
+    def test_no_plate_rule_or_one_for_another_class_fails(self):
+        missing = "no rule fills .fr-arch-plate with the page's colour, var(--sl-color-bg)"
+        for css in (
+            ".fr-arch-card { fill: var(--sl-color-bg); }",
+            ".fr-arch-plates { fill: var(--sl-color-bg); }",
+            "/* .fr-arch-plate { fill: var(--sl-color-bg); } */",
+            ".fr-arch-plate { fill: none; }",
+        ):
+            with self.subTest(css=css):
+                self.assertIn(missing, plate_problems(css))
 
 
 class TheCheckFindsWhatBreaksThem(unittest.TestCase):
