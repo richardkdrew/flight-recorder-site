@@ -1,6 +1,6 @@
 ---
 title: Start here
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC74
