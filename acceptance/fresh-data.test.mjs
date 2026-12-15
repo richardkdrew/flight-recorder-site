@@ -189,21 +189,22 @@ test("AC36 data/prepared-answers.json is the approved file byte for byte, writte
 
 // --- AC37 and AC38: the timeline ---
 
+// The sections are headed by their changes' titles now, with their names as their ids (AC82 of docs/specs/start-here.md).
 const wantedDeliveries = [
-  ["flight-ask", 2],
-  ["flight-retro", 8],
-  ["flight-propose", 14],
-  ["front-door", 17],
-  ["curated-export", 20],
-  ["retro-private-detail", 22],
-  ["prepared-answers", 25],
-].map(([name, number]) => ({ name, pullRequest: pull(number) }));
+  ["flight-ask", 2, "Asking the record questions"],
+  ["flight-retro", 8, "A retro of recent changes"],
+  ["flight-propose", 14, "Proposals for the factory"],
+  ["front-door", 17, "A README and checks on every pull request"],
+  ["curated-export", 20, "Exporting the record for this site"],
+  ["retro-private-detail", 22, "Keeping private detail out of the retro"],
+  ["prepared-answers", 25, "Answers prepared ahead of time"],
+].map(([name, number, title]) => ({ name, title, pullRequest: pull(number) }));
 
-test("AC37 /timeline/ has seven sections, one per delivery, in order, each headed by its name and linking to its pull request", async () => {
+test("AC37 /timeline/ has seven sections, one per delivery, in order, each headed by its title and linking to its pull request", async () => {
   const page = await open(timeline);
   const found = timelineSections(page);
   const headings = found.map((section) => section.heading);
-  const wanted = wantedDeliveries.map((delivery) => delivery.name);
+  const wanted = wantedDeliveries.map((delivery) => delivery.title);
   assert.ok(
     headings.length === wanted.length && headings.every((heading, i) => headedBy(heading, wanted[i])),
     `the timeline's <h2> sections are ${JSON.stringify(headings)}, not ${JSON.stringify(wanted)}`,
@@ -213,12 +214,12 @@ test("AC37 /timeline/ has seven sections, one per delivery, in order, each heade
   });
 });
 
-test("AC37 /timeline/'s On this page list links, after Overview, to the seven sections in order", async () => {
+test("AC37 /timeline/'s On this page list links, after Overview, to the seven sections in order, by title", async () => {
   const page = await open(timeline);
   const sections = timelineSections(page);
   const navs = onThisPage(page);
   assert.ok(navs.length > 0, `${timeline} has no <nav> outside <main> holding On this page`);
-  const wanted = wantedDeliveries.map((delivery) => delivery.name);
+  const wanted = wantedDeliveries.map((delivery) => delivery.title);
   const ids = sections.map((section) => section.element.attrs.id);
   const matches = (links) =>
     links.length === wanted.length + 1 &&

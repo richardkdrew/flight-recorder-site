@@ -1,8 +1,9 @@
-// AC9: no page the site serves holds a private path or an email address, or links to GitHub outside Flight Recorder.
+// AC9: no page the site serves holds a private path or an email address. Its test of links to GitHub is now AC84's
+// (docs/specs/start-here.md, start-here.test.mjs), since the front page links to the maker's GitHub profile.
 // Every HTML file in dist/ (which acceptance/run builds first) is checked, and the pages the spec names must be there.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pages, repository } from "./expected.mjs";
+import { pages } from "./expected.mjs";
 import { decode } from "./html.mjs";
 import { builtPages } from "./visitor.mjs";
 
@@ -28,15 +29,4 @@ test("AC9 no page holds /Users/, /home/, /private/ or an email address", () => {
     }
   }
   assert.deepEqual([...new Set(found)], []);
-});
-
-test("AC9 every link to github.com is Flight Recorder's repository or an address inside it", () => {
-  const found = [];
-  for (const { file, page } of checkedPages()) {
-    for (const { href, url } of page.hrefs()) {
-      if (!url || !/^(www\.)?github\.com$/i.test(url.hostname)) continue;
-      if (href !== repository && !href.startsWith(`${repository}/`)) found.push(`${file} links to ${href}`);
-    }
-  }
-  assert.deepEqual(found, []);
 });
