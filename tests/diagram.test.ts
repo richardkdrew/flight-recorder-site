@@ -20,15 +20,25 @@ test("arrowPaths fails for fewer than two points, or a last segment too short fo
   assert.throws(() => arrowPaths([[0, 0], [5, 0]]), /too short for its head/);
 });
 
-test("partLines sets a part's name lines and then its notes below its top", () => {
+test("partLines sets a part's name lines and then its notes below its top, and its card's height below its last line", () => {
   assert.deepEqual(partLines({ name: ["Design", "agent"], note: ["runs it"], y: 100 }), {
     names: [
       { text: "Design", y: 122 },
       { text: "agent", y: 139 },
     ],
     notes: [{ text: "runs it", y: 155 }],
+    height: 67,
   });
-  assert.deepEqual(partLines({ name: ["The owner"], y: 16 }), { names: [{ text: "The owner", y: 38 }], notes: [] });
+  assert.deepEqual(partLines({ name: ["The owner"], y: 16 }), { names: [{ text: "The owner", y: 38 }], notes: [], height: 34 });
+});
+
+test("partLines makes a card of a two-line name, a mark and two lines under it as tall as all five", () => {
+  const { notes, height } = partLines({ name: ["Design", "agent"], note: ["Agent", "Claude Code,", "Claude Opus"], y: 268 });
+  assert.deepEqual(
+    notes.map((line) => line.y),
+    [323, 338, 353],
+  );
+  assert.equal(height, 97);
 });
 
 test("partLines fails for a part with no name", () => {

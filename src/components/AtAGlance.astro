@@ -1,7 +1,8 @@
 ---
 // The front page's At a glance section, built from the published data (AC26 and AC27 of docs/specs/site-design.md,
-// AC78 and AC82 of docs/specs/start-here.md): the record's five numbers, each a figure whose number links to the
-// timeline and whose label links to its term on /terms/ (two links side by side, never one inside the other), then a
+// AC78 and AC82 of docs/specs/start-here.md, AC100 of docs/specs/orc-factory-first.md): the record's five numbers, each
+// a figure whose number links to the timeline and whose label links to its term on /terms/ (two links side by side,
+// never one inside the other), with a caption after the label saying what the number counts, in neither link, then a
 // trace of every event, one mark each, by delivery, in the timeline's order, each row's link reading its change's
 // title, with the legend of the kinds. The marks' positions are SVG attributes; their colours come from
 // src/styles/site.css through data-kind. Titles are shown only through Astro's expressions.
@@ -17,13 +18,13 @@ const events = inFileOrder(
 const counts = recordCounts(events);
 const sections = groupByDelivery(events);
 
-// Each figure: its number, its label, and the label's term on /terms/.
+// Each figure: its number, its label, the label's term on /terms/, and its caption, the owner's words.
 const numbers = [
-  [counts.deliveries, "deliveries", "change"],
-  [counts.events, "events", "event-log"],
-  [counts.reviews, "review rounds", "review-round"],
-  [counts.escalations, "escalations", "escalation"],
-  [counts.frictionNotes, "friction notes", "friction-note"],
+  [counts.deliveries, "deliveries", "change", "changes taken from request to release"],
+  [counts.events, "events", "event-log", "steps recorded in the event log"],
+  [counts.reviews, "review rounds", "review-round", "reviews of a spec or of code by a model from another vendor"],
+  [counts.escalations, "escalations", "escalation", "times the factory stopped to ask the owner"],
+  [counts.frictionNotes, "friction notes", "friction-note", "problems the owner noted for Flight Recorder to find"],
 ] as const;
 
 // One mark per event, on the same scale in every row, so a row's length is its number of events.
@@ -35,10 +36,11 @@ const viewBox = `0 0 ${longest * step - mark.gap} ${mark.height}`;
 
 <ul class="fr-tiles">
   {
-    numbers.map(([number, label, term]) => (
+    numbers.map(([number, label, term, caption]) => (
       <li>
         <a class="fr-tile-number" href="/timeline/">{number}</a>{" "}
-        <a class="fr-tile-label" href={`/terms/#${term}`}>{label}</a>
+        <a class="fr-tile-label" href={`/terms/#${term}`}>{label}</a>{" "}
+        <span class="fr-tile-caption">{caption}</span>
       </li>
     ))
   }

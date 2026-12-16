@@ -74,14 +74,21 @@ const NAME_TOP = 22;
 const NAME_STEP = 17;
 const NOTE_GAP = 16;
 const NOTE_STEP = 15;
+/** How far a part's card reaches below its last line's baseline: the descenders, and the same padding as above. */
+const CARD_BOTTOM = 12;
 
-/** Each line of a part's name and notes, with its baseline. */
-export function partLines(part: PartText): { names: { text: string; y: number }[]; notes: { text: string; y: number }[] } {
+/** Each line of a part's name and notes, with its baseline, and the height of the card that holds them. */
+export function partLines(part: PartText): {
+  names: { text: string; y: number }[];
+  notes: { text: string; y: number }[];
+  height: number;
+} {
   const names = part.name.map((text, i) => ({ text, y: part.y + NAME_TOP + i * NAME_STEP }));
   const last = names[names.length - 1];
   if (!last) throw new Error("a part needs a name");
   const notes = (part.note ?? []).map((text, i) => ({ text, y: last.y + NOTE_GAP + i * NOTE_STEP }));
-  return { names, notes };
+  const bottom = notes[notes.length - 1] ?? last;
+  return { names, notes, height: bottom.y - part.y + CARD_BOTTOM };
 }
 
 /** A label's estimated width, from its length and its characters' average width in ems. */

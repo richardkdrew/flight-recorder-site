@@ -1,60 +1,70 @@
-// The site's menu, written once (docs/specs/start-here.md): five groups, each label starting with what it is about (the
-// factory or Flight Recorder) and each holding one kind of page, each with its label, a line for its card on the front
-// page, and its pages in Starlight's sidebar form, in order.
+// The site's menu, written once (docs/specs/orc-factory-first.md, AC102 and AC104): two groups by subject, The Orc
+// Factory and Flight Recorder, each with its card's line on the front page and its items in Starlight's sidebar form, in
+// order. An item is a page or a subgroup of pages (`How it works`, `What it found`), which Starlight nests.
 // astro.config.mjs builds Starlight's sidebar from it, so each page's place above its title follows it
 // (src/components/PageTitle.astro), and src/components/MenuCards.astro shows one card per group on the front page.
 // Plain JavaScript holding data only, since astro.config.mjs imports it. A new page joins a group here.
 
-/** @typedef {string | { label: string, link: string }} MenuItem A docs page's id, or a page Astro builds, with its label. */
-/** @typedef {{ label: string, line: string, items: MenuItem[] }} MenuGroup */
+/**
+ * A docs page's id; a docs page with a sidebar label of its own (`{ slug, label }`, its title staying as it is); or a
+ * page Astro builds, with its label (`{ label, link }`).
+ * @typedef {string | { slug: string, label: string } | { label: string, link: string }} MenuPage
+ */
+/** @typedef {{ label: string, items: MenuPage[] }} MenuSubgroup A subgroup: its label, and its pages. */
+/** @typedef {{ label: string, line: string, items: (MenuPage | MenuSubgroup)[] }} MenuGroup */
 
 /** @type {MenuGroup[]} */
 export const menu = [
   {
-    label: "The factory: start here",
-    line: "What the words mean, and every part of the factory in one picture.",
-    items: ["terms", "architecture"],
-  },
-  {
-    label: "The factory: how it works",
-    line: "Each idea the factory rests on, a page each.",
+    label: "The Orc Factory",
+    line: "How a change moves through the factory, what checks each step, and what it runs on.",
     items: [
-      "concepts/stages-and-gates",
-      "concepts/different-vendors",
-      "concepts/frozen-tests",
-      "concepts/breaking-reviews",
-      "concepts/escalations",
-      "concepts/pull-request-record",
-      "concepts/event-log",
-      "concepts/evals",
+      "architecture",
+      {
+        label: "How it works",
+        items: [
+          "concepts/stages-and-gates",
+          "concepts/different-vendors",
+          // The menu's label; the page's title stays `Acceptance tests frozen before the build`.
+          { slug: "concepts/frozen-tests", label: "Tests frozen before the build" },
+          "concepts/breaking-reviews",
+          "concepts/escalations",
+          "concepts/pull-request-record",
+          "concepts/event-log",
+          "concepts/evals",
+        ],
+      },
+      "terms",
     ],
   },
   {
-    label: "The factory: stories",
-    line: "Problems Flight Recorder found in the factory, and how each was fixed.",
+    label: "Flight Recorder",
+    line: "Ask the record a question, read what it found, or browse every event.",
     items: [
-      "stories/the-proposal-that-was-built",
-      "stories/the-file-the-harness-would-not-write",
-      "stories/guessed-event-values",
-      "stories/adrs-that-piled-up",
-    ],
-  },
-  {
-    label: "Flight Recorder: the record",
-    line: "Every published event of Flight Recorder's own changes, as it happened.",
-    items: [{ label: "Timeline", link: "/timeline/" }],
-  },
-  {
-    label: "Flight Recorder: answers",
-    line: "Ask the record a question, read the answers a model prepared from it, and see what live questions cost.",
-    items: [
-      { label: "Live questions", link: "/live/" },
-      // After the timeline in the sidebar, as AC21 asks.
+      // The menu's label; the page's title stays `Live questions`.
+      { label: "Ask a question", link: "/live/" },
       { label: "Prepared answers", link: "/answers/" },
-      "live/paid-for",
+      { label: "Timeline", link: "/timeline/" },
+      {
+        label: "What it found",
+        items: [
+          "stories/the-proposal-that-was-built",
+          "stories/the-file-the-harness-would-not-write",
+          "stories/guessed-event-values",
+          "stories/adrs-that-piled-up",
+        ],
+      },
+      // The menu's label; the page's title stays `How live questions are paid for`.
+      { slug: "live/paid-for", label: "What live questions cost" },
     ],
   },
 ];
 
-/** Starlight's `sidebar` setting: the menu's groups without their cards' lines. */
-export const sidebar = menu.map(({ label, items }) => ({ label, items }));
+/** An item, and any items under it, without the cards' lines, which Starlight's sidebar schema does not take. */
+const withoutLines = (item) => {
+  if (typeof item === "string" || !("items" in item)) return item;
+  return { label: item.label, items: item.items.map(withoutLines) };
+};
+
+/** Starlight's `sidebar` setting: the menu's groups, and their subgroups, without the cards' lines. */
+export const sidebar = menu.map(withoutLines);

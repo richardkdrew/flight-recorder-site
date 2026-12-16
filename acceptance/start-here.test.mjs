@@ -1,19 +1,19 @@
-// Start here: the five menu groups, the Terms page, the front page's text, overview and cards, the changes' titles, and
-// the one GitHub profile link, fetched from the site served locally (and, for AC84, read from dist/).
+// Start here: the Terms page, the front page's overview, numbers and sections, the changes' titles, and the one GitHub
+// profile link, fetched from the site served locally (and, for AC84, read from dist/).
 // AC74 to AC85 of docs/specs/start-here.md. AC81 holds the /architecture/ half of AC66, AC67 and AC73
 // (docs/specs/front-door-and-map.md), whose tests moved here from front-door.test.mjs.
+// docs/specs/orc-factory-first.md replaces AC74 by AC102, AC75 by AC103, AC77 by AC98 and AC83 by AC104, whose tests
+// are in orc-factory-first.test.mjs; AC80's part The factory is now The Orc Factory (AC99); the list of numbers' items
+// read each number with its label and its caption (AC100); and AC81's no-digit check on /architecture/ is gone.
 //
 // Text is read as a visitor sees it: entities decoded and whitespace collapsed. Where a criterion reads text that runs
 // across elements, every element starts and ends a word except an inline one (such as <span>, <strong> or a link in
 // a sentence); a link styled as a button (Starlight's `sl-link-button`) is a box of its own, so it starts and ends a
 // word too, and two buttons never run into one word.
-//
-// Starlight puts an anchor link (`Section titled ...`, to `#<id>`) after each Markdown heading; under the front page's
-// `Explore`, that link to the heading itself is Starlight's, not one of the page's links, so AC83 leaves it out.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { readEvents } from "./events.mjs";
-import { concepts, deliveries, menu, repository, stories, timeline } from "./expected.mjs";
+import { concepts, deliveries, repository, stories, timeline } from "./expected.mjs";
 import { collapse, pagePath, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { builtPages, visitor } from "./visitor.mjs";
@@ -42,55 +42,31 @@ const termTable = [
   { term: "Flight Recorder", id: "flight-recorder" },
 ];
 
-/** The Approach's front-page text, from the end of the <h1> to the first <h2>. */
-const frontText =
-  "richardkdrew runs a software factory: AI agents that build software one change at a time, with richardkdrew as the " +
-  "owner who approves each one. The factory records every step in its event log. Flight Recorder is a tool the factory " +
-  "built to read that record. This site shows the factory through the record of building Flight Recorder, so you can " +
-  "see how it works from what it did. Here you can look up the terms, see how the factory works, read stories of " +
-  "problems it found in itself, browse every event, and ask the record a question. Why it matters: Flight Recorder " +
-  "found a problem in the factory, and the factory fixed it. Read the story: Fixed The proposal that was built. Ask a " +
-  "live question See how it works";
-
-/** AC77's links, in order: each link's text and where it goes. */
-const frontLinks = [
-  { text: "richardkdrew", to: profile },
-  { text: "software factory", to: "/terms/#factory" },
-  { text: "AI agents", to: "/terms/#agent" },
-  { text: "change", to: "/terms/#change" },
-  { text: "owner", to: "/terms/#owner" },
-  { text: "event log", to: "/terms/#event-log" },
-  { text: "Flight Recorder", to: "/terms/#flight-recorder" },
-  { text: "the terms", to: "/terms/" },
-  { text: "Fixed The proposal that was built", to: "/stories/the-proposal-that-was-built/" },
-  { text: "Ask a live question", to: "/live/" },
-  { text: "See how it works", to: architecture },
-];
-
-/** AC78: each figure's label and the term it links to. */
+/** AC78: each figure's label and the term it links to, and its caption (AC100 of docs/specs/orc-factory-first.md). */
 const figureTerms = [
-  { label: "deliveries", to: "/terms/#change" },
-  { label: "events", to: "/terms/#event-log" },
-  { label: "review rounds", to: "/terms/#review-round" },
-  { label: "escalations", to: "/terms/#escalation" },
-  { label: "friction notes", to: "/terms/#friction-note" },
+  { label: "deliveries", to: "/terms/#change", caption: "changes taken from request to release" },
+  { label: "events", to: "/terms/#event-log", caption: "steps recorded in the event log" },
+  { label: "review rounds", to: "/terms/#review-round", caption: "reviews of a spec or of code by a model from another vendor" },
+  { label: "escalations", to: "/terms/#escalation", caption: "times the factory stopped to ask the owner" },
+  { label: "friction notes", to: "/terms/#friction-note", caption: "problems the owner noted for Flight Recorder to find" },
 ];
 
-/** The Approach's table of overview parts: each part's name, and the address it links to, if any. */
+/** The Approach's table of overview parts: each part's name, and the address it links to, if any; The factory is now
+ * The Orc Factory (AC99 of docs/specs/orc-factory-first.md). */
 const overviewParts = [
   { name: "The owner", link: "/terms/#owner" },
-  { name: "The factory", link: "/terms/#factory" },
+  { name: "The Orc Factory", link: "/terms/#factory" },
   { name: "The pull request", link: "/concepts/pull-request-record/" },
   { name: "The event log", link: "/terms/#event-log" },
   { name: "Flight Recorder", link: "/terms/#flight-recorder" },
   { name: "This site", link: null },
 ];
 
-/** The Approach's table of overview arrows. */
+/** The Approach's table of overview arrows, with The Orc Factory for The factory (AC99). */
 const overviewArrows = [
-  { from: "The owner", to: "The factory", label: "asks · approves" },
-  { from: "The factory", to: "The pull request", label: "opens" },
-  { from: "The factory", to: "The event log", label: "every step" },
+  { from: "The owner", to: "The Orc Factory", label: "asks · approves" },
+  { from: "The Orc Factory", to: "The pull request", label: "opens" },
+  { from: "The Orc Factory", to: "The event log", label: "every step" },
   { from: "The event log", to: "Flight Recorder", label: "read by" },
   { from: "Flight Recorder", to: "The owner", label: "proposes fixes" },
   { from: "Flight Recorder", to: "This site", label: "exports" },
@@ -131,15 +107,6 @@ const archArrows = [
   { from: "orc", to: "The owner", label: "approve · judge · release" },
 ];
 const gates = "approve · judge · release";
-
-/** AC74's 18 pages, in order, each with its group's label and its place in the group. */
-const placed = menu.flatMap((group) =>
-  group.pages.map((path, i) => ({ path, group: group.label, place: `${i + 1} of ${group.pages.length}` })),
-);
-/** AC74's order of group labels and pages, as one list. */
-const order = menu.flatMap((group) => [group.label, ...group.pages]);
-const labels = new Set(menu.map((group) => group.label));
-const menuPages = new Set(placed.map((page) => page.path));
 
 /** The stories' status labels (AC28, AC44). */
 const statuses = {
@@ -323,14 +290,6 @@ function svgArrows(page, svg, arrows) {
   };
 }
 
-/** The text inside <main> before the page's <h1>. */
-function beforeTitle(page) {
-  const main = page.main();
-  const h1 = page.h1();
-  assert.ok(h1 && page.inside(h1, main), `${new URL(page.url).pathname} has no <h1> inside <main>`);
-  return page.rangeText(main.index + 1, h1.index - 1);
-}
-
 /** The <nav>s outside <main> that hold the text On this page, each with its links as `{ href, text }`. */
 function onThisPage(page) {
   const main = page.main();
@@ -343,17 +302,17 @@ function onThisPage(page) {
 /** The words in a text that hold a digit. */
 const digits = (text) => [...text.matchAll(/[^\s]*[0-9][^\s]*/g)].map((match) => match[0]);
 
-/** AC26's five numbers, as their items read. */
+/** AC26's five numbers, as their items read: each number, its label and its caption (AC100). */
 function fiveNumbers() {
   const events = readEvents();
   const count = (type) => events.filter((event) => event.type === type).length;
   return [
-    `${new Set(events.map((event) => event.delivery).filter((delivery) => delivery !== null)).size} deliveries`,
-    `${events.length} events`,
-    `${count("orc.review.recorded.v1")} review rounds`,
-    `${count("orc.run.escalated.v1")} escalations`,
-    `${count("orc.friction.noted.v1")} friction notes`,
-  ];
+    new Set(events.map((event) => event.delivery).filter((delivery) => delivery !== null)).size,
+    events.length,
+    count("orc.review.recorded.v1"),
+    count("orc.run.escalated.v1"),
+    count("orc.friction.noted.v1"),
+  ].map((n, i) => `${n} ${figureTerms[i].label} ${figureTerms[i].caption}`);
 }
 
 /** The lists in <main> whose items read AC26's five numbers, with their items. */
@@ -402,58 +361,6 @@ function starlightChrome(page, path) {
   }
   if (!page.elements("h1").some((h1) => h1.attrs.id === "_top")) problems.push(`${path} has no <h1> whose id is _top`);
   return problems;
-}
-
-// --- AC74: the sidebar ---
-
-/** The group labels and the links to AC74's pages in a <nav>, in document order. */
-function menuOrder(page, nav) {
-  const found = [];
-  for (let i = nav.index; i <= nav.end; i += 1) {
-    const node = page.all[i];
-    if (node.type === "text" && labels.has(collapse(node.text))) found.push(collapse(node.text));
-    if (node.type === "element" && node.tag === "a") {
-      const to = target(page, node);
-      if (to && !to.hash && menuPages.has(to.path)) found.push(to.path);
-      i = node.end;
-    }
-  }
-  return found;
-}
-
-for (const { path } of placed) {
-  test(`AC74 ${path} answers 200 and has a sidebar with the five groups and their 18 pages in the menu's order`, async () => {
-    const page = await open(path);
-    const main = page.main();
-    const navs = page.elements("nav").filter((nav) => !page.inside(nav, main));
-    const orders = navs.map((nav) => menuOrder(page, nav));
-    assert.ok(
-      orders.some((found) => JSON.stringify(found) === JSON.stringify(order)),
-      `${path} has no sidebar (a <nav> outside <main>) whose group labels and links read, in order, ${JSON.stringify(order)}; ` +
-        `its <nav>s outside <main> read ${JSON.stringify(orders)}`,
-    );
-  });
-}
-
-// --- AC75: the place line and the lede ---
-
-for (const { path, group, place } of placed) {
-  test(`AC75 ${path} shows ${group} and ${place} before its <h1>, and its description as the <p> after it`, async () => {
-    const page = await open(path);
-    const shown = beforeTitle(page);
-    assert.ok(holds(shown, group), `${path} does not show ${group} inside <main> before its <h1>; there it reads: ${JSON.stringify(shown)}`);
-    assert.ok(
-      new RegExp(`(^|\\D)${escape(place)}($|\\D)`).test(shown),
-      `${path} does not show ${place} inside <main> before its <h1>; there it reads: ${JSON.stringify(shown)}`,
-    );
-    const meta = page.elements("meta").find((element) => element.attrs.name === "description");
-    assert.ok(meta && meta.attrs.content, `${path} has no <meta name="description"> with a content`);
-    const h1 = page.h1();
-    const next = page.all.slice(h1.end + 1).find((node) => node.type === "element");
-    assert.ok(next, `${path} has no element after its <h1>`);
-    assert.equal(next.tag, "p", `the first element after ${path}'s <h1> is a <${next.tag}>, not a <p>`);
-    assert.equal(page.text(next), collapse(meta.attrs.content), `the text of the <p> after ${path}'s <h1>`);
-  });
 }
 
 // --- AC76: the Terms page ---
@@ -511,26 +418,6 @@ test("AC76 /terms/ answers 200 with Terms as its <h1> and a <dl> of the 15 terms
     reasons.some((problems) => problems.length === 0),
     `no <dl> in ${terms}'s <main> holds AC76's terms:\n${reasons.map((problems) => problems.join("\n")).join("\n---\n")}`,
   );
-});
-
-// --- AC77: the front page's text ---
-
-test("AC77 the front page's text from its <h1> to its first <h2> is the Approach's front-page text, with its eleven links in order", async () => {
-  const page = await open("/");
-  const h1 = page.h1();
-  assert.ok(h1 && page.text(h1) === "Flight Recorder", `the front page's <h1> is ${JSON.stringify(h1 ? page.text(h1) : null)}, not Flight Recorder`);
-  const first = page.elements("h2")[0];
-  assert.ok(first && first.index > h1.end, "the front page has no <h2> after its <h1>");
-  assert.equal(
-    straight(words(page, h1.end + 1, first.index - 1)),
-    straight(frontText),
-    "the front page's text from the end of its <h1> to the start of its first <h2>",
-  );
-  const links = page
-    .links()
-    .filter((link) => link.element.index > h1.end && link.element.index < first.index)
-    .map((link) => ({ text: straight(wordsOf(page, link.element)), to: address(page, link.element) }));
-  assert.deepEqual(links, frontLinks, "the links between the front page's <h1> and its first <h2>, in order");
 });
 
 // --- AC78: the figures' labels link to their terms ---
@@ -711,13 +598,6 @@ test("AC81 the architecture <svg> on /architecture/ has exactly the 14 arrows of
   );
 });
 
-test("AC81 /architecture/'s <main> holds no digit after its <h1>", async () => {
-  const page = await open(architecture);
-  const h1 = page.h1();
-  assert.ok(h1 && page.inside(h1, page.main()), "/architecture/ has no <h1> inside <main>");
-  assert.deepEqual(digits(page.rangeText(h1.end + 1, page.main().end)), [], "words with a digit in /architecture/'s <main> after its <h1>");
-});
-
 // --- AC82: the changes' titles ---
 
 test("AC82 /timeline/'s <h2>s read the sixteen titles in order, each with its change's name as its id, each section linking to its pull request", async () => {
@@ -783,68 +663,6 @@ test("AC82 the <h4>s under Each change on /answers/ read the titles of its five 
     .map((h4) => page.text(h4));
   const wanted = retroChanges.map((name) => deliveries.find((delivery) => delivery.name === name).title);
   assert.deepEqual(got, wanted, `the <h4>s under Each change on ${answers}`);
-});
-
-// --- AC83: the Explore cards ---
-
-/** Each page's label in the sidebar, from the sidebar of a page in the menu. */
-async function sidebarLabels() {
-  const page = await open(timeline);
-  const main = page.main();
-  const found = new Map();
-  for (const nav of page.elements("nav").filter((nav) => !page.inside(nav, main))) {
-    for (const link of page.siteLinks(nav)) {
-      if (menuPages.has(link.path) && !link.hash && !found.has(link.path)) found.set(link.path, wordsOf(page, link.element));
-    }
-  }
-  const missing = [...menuPages].filter((path) => !found.has(path));
-  assert.deepEqual(missing, [], `the sidebar on ${timeline} has no link to these pages of the menu`);
-  return found;
-}
-
-test("AC83 under Explore are five cards, one per group, each linking to exactly its group's pages in order, each link holding its sidebar label", async () => {
-  const page = await open("/");
-  const explore = frontSection(page, "Explore");
-  const h3s = page.all.filter((node) => node.type === "element" && node.tag === "h3" && inRange(node, explore));
-  assert.deepEqual(
-    h3s.map((h3) => page.text(h3)),
-    menu.map((group) => group.label),
-    "the <h3>s under the front page's Explore",
-  );
-  // A card: the largest element around its <h3>, under Explore, that holds no other <h3>.
-  const cards = h3s.map((h3) => {
-    let card = h3;
-    while (card.parent && card.parent.index >= explore.from && page.elements("h3", card.parent).length === 1) card = card.parent;
-    return card;
-  });
-  const sidebar = await sidebarLabels();
-  const problems = [];
-  menu.forEach((group, i) => {
-    const card = cards[i];
-    if (card === h3s[i]) {
-      problems.push(`${group.label}: its <h3> sits in no element of its own under Explore`);
-      return;
-    }
-    const links = page.links(card).map((link) => ({ address: address(page, link.element), text: straight(wordsOf(page, link.element)) }));
-    const addresses = links.map((link) => link.address);
-    if (JSON.stringify(addresses) !== JSON.stringify(group.pages)) {
-      problems.push(`${group.label}: its card links to ${JSON.stringify(addresses)}, not, in order, ${JSON.stringify(group.pages)}`);
-      return;
-    }
-    links.forEach((link, j) => {
-      const label = straight(sidebar.get(group.pages[j]));
-      if (!link.text.includes(label)) problems.push(`${group.label}: its link to ${link.address} reads ${JSON.stringify(link.text)}, not holding ${JSON.stringify(label)}`);
-    });
-  });
-  const own = `#${explore.heading.attrs.id ?? ""}`;
-  const stray = page
-    .links()
-    .filter((link) => inRange(link.element, explore))
-    .filter((link) => !(explore.heading.attrs.id && link.href === own))
-    .filter((link) => !cards.some((card, i) => card !== h3s[i] && page.inside(link.element, card)))
-    .map((link) => `${link.href} (${JSON.stringify(wordsOf(page, link.element))})`);
-  if (stray.length) problems.push(`links under Explore outside the five cards: ${stray.join(", ")}`);
-  assert.deepEqual(problems, [], "the cards under the front page's Explore");
 });
 
 // --- AC84: GitHub links ---

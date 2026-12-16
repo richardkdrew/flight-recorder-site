@@ -1,8 +1,9 @@
 ---
-// The front page's overview (AC80 of docs/specs/start-here.md): the factory in six parts and six arrows, in one inline
-// <svg>, drawn by the same rules as the full diagram on /architecture/ (ArchitectureDiagram.astro) and with the same
-// helpers (src/diagram.ts): no colour attribute, no style element, only paths on the site, no frames, arrows hidden from
-// screen readers, colours from src/styles/site.css through the fr-arch classes and data-kind, and nothing orange.
+// The front page's overview (AC80 of docs/specs/start-here.md, AC99 of docs/specs/orc-factory-first.md): the factory in
+// six parts and six arrows, the factory's own part named The Orc Factory, in one inline <svg>, drawn by the same rules
+// as the full diagram on /architecture/ (ArchitectureDiagram.astro) and with the same helpers (src/diagram.ts): no colour
+// attribute, no style element, only paths on the site, no frames, arrows hidden from screen readers, colours from
+// src/styles/site.css through the fr-arch classes and data-kind, and nothing orange.
 // Its loop is the front page's hook drawn as a picture: the owner asks, the factory builds and records, and Flight
 // Recorder reads the record and proposes fixes to the owner. It has no text version of its own: the front-page text
 // above it says the same in words, and each part's name is a link a screen reader reads. No number appears in it.
@@ -23,7 +24,7 @@ const height = 36;
 
 const parts: Part[] = [
   { name: "The owner", kind: "owner", link: "/terms/#owner", x: 14, y: 16, w: 120 },
-  { name: "The factory", kind: "agent", link: "/terms/#factory", x: 300, y: 16, w: 130 },
+  { name: "The Orc Factory", kind: "agent", link: "/terms/#factory", x: 285, y: 16, w: 160 },
   { name: "The pull request", kind: "checks", link: "/concepts/pull-request-record/", x: 556, y: 16, w: 150 },
   { name: "Flight Recorder", link: "/terms/#flight-recorder", x: 14, y: 112, w: 150 },
   { name: "The event log", link: "/terms/#event-log", x: 300, y: 112, w: 140 },
@@ -44,9 +45,9 @@ interface Arrow {
 }
 
 const arrows: Arrow[] = [
-  { from: "The owner", to: "The factory", label: "asks · approves", heavy: true, points: [[134, 34], [300, 34]], at: [217, 28], anchor: "middle" },
-  { from: "The factory", to: "The pull request", label: "opens", heavy: true, points: [[430, 34], [556, 34]], at: [493, 28], anchor: "middle" },
-  { from: "The factory", to: "The event log", label: "every step", heavy: true, points: [[365, 52], [365, 112]], at: [373, 87], anchor: "start" },
+  { from: "The owner", to: "The Orc Factory", label: "asks · approves", heavy: true, points: [[134, 34], [285, 34]], at: [210, 28], anchor: "middle" },
+  { from: "The Orc Factory", to: "The pull request", label: "opens", heavy: true, points: [[445, 34], [556, 34]], at: [500, 28], anchor: "middle" },
+  { from: "The Orc Factory", to: "The event log", label: "every step", heavy: true, points: [[365, 52], [365, 112]], at: [373, 87], anchor: "start" },
   { from: "The event log", to: "Flight Recorder", label: "read by", heavy: true, points: [[300, 130], [164, 130]], at: [232, 124], anchor: "middle" },
   { from: "Flight Recorder", to: "The owner", label: "proposes fixes", heavy: false, points: [[60, 112], [60, 52]], at: [68, 87], anchor: "start" },
   { from: "Flight Recorder", to: "This site", label: "exports", heavy: false, points: [[60, 148], [60, 208]], at: [68, 183], anchor: "start" },

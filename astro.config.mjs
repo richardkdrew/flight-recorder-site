@@ -14,8 +14,8 @@ export default defineConfig({
       customCss: ["./src/styles/site.css"],
       // Wraps Starlight's own PageTitle: a page's place in its sidebar group before the <h1>, a story's status, the lede.
       components: { PageTitle: "./src/components/PageTitle.astro" },
-      // The menu's four groups, in order; the acceptance tests check it (AC64). PageTitle reads each page's group label
-      // and place from Starlight's sidebar, so the place line follows it.
+      // The menu's two groups and their subgroups, in order; the acceptance tests check it (AC102). PageTitle reads each
+      // page's top group and place from Starlight's sidebar, so the place line follows it.
       sidebar,
     }),
   ],

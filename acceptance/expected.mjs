@@ -60,14 +60,30 @@ export const sidebar = [...concepts.map((page) => page.path), ...stories.map((pa
 /** Every page the spec names, the front page included. */
 export const pages = ["/", ...sidebar];
 
-/** The menu of docs/specs/start-here.md (AC74, which replaces AC64's four groups): its five groups, in order, each with
- * its pages in order. */
+/** The menu of docs/specs/orc-factory-first.md (AC102, which replaces AC74's five groups): its two groups, in order,
+ * each with its card's line (AC104), its subgroup's label, its items (a page, or the subgroup and its pages) and all its
+ * pages in order. */
+const group = (label, line, items) => ({
+  label,
+  line,
+  items,
+  subgroup: items.find((item) => typeof item !== "string").label,
+  pages: items.flatMap((item) => (typeof item === "string" ? [item] : item.pages)),
+});
+
 export const menu = [
-  { label: "The factory: start here", pages: ["/terms/", "/architecture/"] },
-  { label: "The factory: how it works", pages: concepts.map((page) => page.path) },
-  { label: "The factory: stories", pages: stories.map((page) => page.path) },
-  { label: "Flight Recorder: the record", pages: [timeline] },
-  { label: "Flight Recorder: answers", pages: ["/live/", "/answers/", "/live/paid-for/"] },
+  group("The Orc Factory", "How a change moves through the factory, what checks each step, and what it runs on.", [
+    "/architecture/",
+    { label: "How it works", pages: concepts.map((page) => page.path) },
+    "/terms/",
+  ]),
+  group("Flight Recorder", "Ask the record a question, read what it found, or browse every event.", [
+    "/live/",
+    "/answers/",
+    timeline,
+    { label: "What it found", pages: stories.map((page) => page.path) },
+    "/live/paid-for/",
+  ]),
 ];
 
 /** The timeline's sections, in order, with their deliveries' pull requests and titles: the sixteen of the table of
