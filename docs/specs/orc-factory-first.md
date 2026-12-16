@@ -26,7 +26,7 @@ criteria:
     text: "Under the front page's `<h2>` `Explore` are exactly two `<h3>`s, `The Orc Factory` then `Flight Recorder`, each in a card of its own (an element holding no other `<h3>`) that holds its line, exactly `How a change moves through the factory, what checks each step, and what it runs on.` and `Ask the record a question, read what it found, or browse every event.` respectively; each card links to exactly its group's pages in AC102's order, each link's text holding that page's label in the sidebar, and holds the text `How it works` (in the first) or `What it found` (in the second) before its first link to a concept page or a story; and every link under `Explore` is in one of the two cards."
   - id: AC105
     kind: new
-    text: "On `/architecture/`, the `<meta name=\"description\">` is `The Orc Factory has two kinds of part: programs and agents.`, and the text of the page's Markdown content (`.sl-markdown-content`) before its diagram `<figure>`, whitespace collapsed, is exactly `Programs do the same thing every time and decide what happens next. Agents reason, and each works on one step only.`; and in the diagram's `<svg>`, each of the 13 parts is one element with the class `fr-arch-part` whose text, whitespace collapsed and curly quotes made straight, is exactly its row of the Approach's table of marks: its name, then its mark if it has one, then what it runs on if the table gives it."
+    text: "On `/architecture/`, the `<meta name=\"description\">` is `The Orc Factory has two kinds of part: programs and agents.`, and the text of the page's Markdown content (`.sl-markdown-content`) before its diagram `<figure>`, whitespace collapsed, is exactly `Programs do the same thing every time and decide what happens next. Agents reason, and each works on one step only.`; and in the diagram's `<svg>`, each of the 13 parts is one element with the class `fr-arch-part` whose text, whitespace collapsed and curly quotes made straight, is exactly its row of the Approach's table of marks: its name, then its mark, then what it runs on if the table gives it."
   - id: AC106
     kind: new
     text: "On `/architecture/`, the `<h2>`s inside `<main>` are exactly, in order, `How a change moves`, `Decisions behind it`, `Flight Recorder and this site`, `Controls` and `Where the code is`; the text of the page's Markdown content (`.sl-markdown-content`) after its diagram `<figure>`, whitespace collapsed, curly quotes made straight and Starlight's heading anchor links left out, is exactly the Approach's architecture text read the same way; and under `How a change moves`, one `<table>` has the header cells `Step`, `Done by`, `Kind` and `Runs on` and exactly the eleven body rows of the Approach's table of steps, in order, cell for cell."
@@ -43,7 +43,7 @@ questions:
   - id: Q1
     question: "Your table says what runs each step of a change, so it marks nine of the diagram's 13 parts (the owner, the concierge, orc, the five agents, and GitHub pull request and CI). Four parts are not steps: Event log, Flight Recorder export, This site and AI Gateway. How should they be marked?"
     recommendation: "Mark them from your own words in part D, so every box says what it is and what it runs on: Event log with no mark and `SQLite`; Flight Recorder export `Program` and `TypeScript`; This site `Program` and `Cloudflare Worker`; AI Gateway `Program` and `Cloudflare`. The other choice is to leave those four with only their names."
-    answer: null
+    answer: "As recommended, except the event log is marked `Data`, running on `SQLite`."
 ---
 
 # The Orc Factory first
@@ -51,7 +51,7 @@ questions:
 ## What
 
 The site now leads with the Orc Factory: what it is, why it is built the way it is, and how Flight Recorder helps it improve.
-Your fixed text goes in word for word: a new front-page text and buttons, a caption under each `At a glance` number, a menu of two groups (`The Orc Factory` and `Flight Recorder`) that the Explore cards follow, and an Architecture page with your text, a table of the steps, and a diagram whose parts are marked program, agent or gate, with what each runs on.
+Your fixed text goes in word for word: a new front-page text and buttons, a caption under each `At a glance` number, a menu of two groups (`The Orc Factory` and `Flight Recorder`) that the Explore cards follow, and an Architecture page with your text, a table of the steps, and a diagram whose parts are marked program, agent or gate (the event log, data), with what each runs on.
 Your guide (part E) goes into the site's `AGENTS.md`, so every later change is written to it.
 
 ## Approach
@@ -66,6 +66,7 @@ It follows `UI.md`: the weight rule (no new part), tokens for every new size and
 Every sentence, heading, label and cell of the request's text appears as the request gives it.
 Only placement is added: the links on words of the front-page text, Markdown headings, list items, bold and the table.
 Markdown turns straight quotes curly; the criteria compare text with curly quotes made straight.
+The text includes your two corrections to part D: the `Code review` row's `Done by` reads `Code review agent, up to 3 rounds, or 2 for a small change, then the owner decides`, and the `Cost` control reads `each visitor at 10 questions or retros an hour`.
 
 **The front page** (AC98, AC99, AC100, AC108).
 `src/content/docs/index.mdx` keeps the splash template, its `Flight Recorder` `<h1>` and its sections.
@@ -164,7 +165,7 @@ Agents reason, and each works on one step only.
 | Tests | Test agent, then orc freezes them | Agent, then program | Claude Code, Claude Opus |
 | Build | Engineering agent, up to 3 attempts, then the owner decides | Agent | Claude Code, Claude Opus |
 | Checks | CI | Program | GitHub Actions |
-| Code review | Code review agent, up to 3 rounds, then the owner decides | Agent | Codex, GPT-6 Luna |
+| Code review | Code review agent, up to 3 rounds, or 2 for a small change, then the owner decides | Agent | Codex, GPT-6 Luna |
 | Preview | orc | Program | The owner's Mac, or Cloudflare |
 | Accept | The owner; orc merges | Gate | GitHub |
 | Release | The owner; orc tags it, CI deploys | Gate | GitHub |
@@ -197,7 +198,7 @@ Events live in a Durable Object's SQLite database; spending is tracked in D1.
 
 ## Controls
 
-- **Cost:** live questions are capped at $0.50 a day, the site's Anthropic workspace at $16 a month, and each visitor at 10 questions an hour.
+- **Cost:** live questions are capped at $0.50 a day, the site's Anthropic workspace at $16 a month, and each visitor at 10 questions or retros an hour.
 - **Abuse:** Cloudflare Turnstile checks that each question comes from a person.
 - **Secrets:** the site's API key lives only in Cloudflare's secret store, never in a repository.
 - **Private data:** the published record holds only Flight Recorder's own events, with paths and personal details filtered out of the notes, and the owner approves it before it goes out.
@@ -226,12 +227,12 @@ Each part's muted note lines (`runs orc`, `runs the stages`, the site's two line
 | Spec review agent | Agent | Codex, GPT-6 Luna |
 | Code review agent | Agent | Codex, GPT-6 Luna |
 | GitHub pull request and CI | Program | GitHub Actions |
-| Event log | | SQLite |
+| Event log | Data | SQLite |
 | Flight Recorder export | Program | TypeScript |
 | This site | Program | Cloudflare Worker |
 | AI Gateway | Program | Cloudflare |
 
-The first nine rows are the table of steps; the last four are Q1's recommendation, and become name-only rows if the owner answers otherwise.
+The first nine rows are the table of steps; the last four are your answer to Q1, the event log marked `Data`, since it is neither a program, an agent nor a gate.
 So, for example, the design agent's element reads `Design agent Agent Claude Code, Claude Opus`, and the owner's `The owner Gate`.
 Each part, linked or not, is one element with the class `fr-arch-part` (as now: an `<a>` or a `<g>`) holding its name, its mark and what it runs on, and nothing else.
 The mark is in small capitals, in the muted text colour, like the frames' labels; what it runs on is a muted line under it; no mark is coloured, since the bar already carries the kind's colour.
@@ -240,7 +241,7 @@ The `<svg>`'s `<title>` and the frame `The factory` stay as they are ("as now").
 
 **Numbers on `/architecture/`, a departure from the site's look.**
 "The look" in `docs/ARCHITECTURE.md` keeps numbers out of sentences, and AC71 and AC81 kept every digit off `/architecture/` after its `<h1>`.
-Your text puts `GPT-6`, `up to 3 attempts`, `Claude Sonnet 5.5`, `$0.50 a day`, `$16 a month` and `10 questions an hour` on that page, and it is fixed, so `/architecture/` leaves that rule: it shows your text as you wrote it.
+Your text puts `GPT-6`, `up to 3 attempts`, `Claude Sonnet 5.5`, `up to 3 rounds, or 2 for a small change`, `$0.50 a day`, `$16 a month` and `10 questions or retros an hour` on that page, and it is fixed, so `/architecture/` leaves that rule: it shows your text as you wrote it.
 The front page keeps the rule (AC108).
 `docs/ARCHITECTURE.md` and `AGENTS.md` say so.
 
