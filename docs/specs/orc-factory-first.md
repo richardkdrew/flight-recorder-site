@@ -1,6 +1,6 @@
 ---
 title: The Orc Factory first
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC98
