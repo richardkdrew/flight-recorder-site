@@ -89,11 +89,15 @@ async function eventLog(env: Env): Promise<LogReader> {
   };
 }
 
-/** What one run spent, for its log line. */
+/** What one run spent, for its log line: the cost of the replies that were not cached, how many were, and of how many. */
 interface Tally {
   usd: number;
   cached: number;
+  replies: number;
 }
+
+/** Whether a run got at least one model reply and every reply it got came from AI Gateway's cache, so it cost nothing. */
+const allCached = (tally: Tally): boolean => tally.replies > 0 && tally.cached === tally.replies;
 
 /**
  * The ledger as the core's Spending for one run: each call holds its share of the day's budget before it is sent,
@@ -105,6 +109,7 @@ function tallied(ledger: Ledger, run: number, lastWasHit: () => boolean, tally: 
     allow: spending.allow,
     release: spending.release,
     spend: async (usd) => {
+      tally.replies += 1;
       if (lastWasHit()) tally.cached += 1;
       else tally.usd += usd;
       await spending.spend(usd);
@@ -188,7 +193,7 @@ async function askRoute(request: Request, env: Env): Promise<Response> {
   if (!admitted.ok) return problemResponse(admitted.refusal);
   const { body, config, ledger, run } = admitted;
   const started = clock();
-  const tally: Tally = { usd: 0, cached: 0 };
+  const tally: Tally = { usd: 0, cached: 0, replies: 0 };
   const { model, cache } = gatewayRunner(config);
   const spending = tallied(ledger, run, cache.lastWasHit, tally);
   try {
@@ -205,9 +210,10 @@ async function askRoute(request: Request, env: Env): Promise<Response> {
     logRun({ route: "ask", ...record, tally, started, outcome: record.outcome });
     if (!result.ok) return problemResponse(stopped(result.error.kind));
     const outcome = result.value;
+    const cached = allCached(tally);
     return outcome.kind === "answer"
-      ? json({ kind: "answer", text: outcome.text, cites: outcome.cites })
-      : json({ kind: "not_enough_data", needs: outcome.needs });
+      ? json({ kind: "answer", text: outcome.text, cites: outcome.cites, cached })
+      : json({ kind: "not_enough_data", needs: outcome.needs, cached });
   } catch (error) {
     logRun({ route: "ask", promptHash: null, calls: 0, inputTokens: 0, outputTokens: 0, tally, started, outcome: "error" });
     console.error(JSON.stringify({ level: "error", message: "live ask failed", error: String(error) }));
@@ -239,7 +245,7 @@ async function retroRoute(request: Request, env: Env, ctx: ExecutionContext): Pr
   if (!admitted.ok) return problemResponse(admitted.refusal);
   const { config, ledger, run } = admitted;
   const started = clock();
-  const tally: Tally = { usd: 0, cached: 0 };
+  const tally: Tally = { usd: 0, cached: 0, replies: 0 };
   const { model, cache } = gatewayRunner(config);
   const spending = tallied(ledger, run, cache.lastWasHit, tally);
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();

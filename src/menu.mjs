@@ -1,4 +1,5 @@
-// The site's menu, written once (docs/specs/orc-factory-first.md, AC102 and AC104): two groups by subject, The Orc
+// The site's menu, written once (docs/specs/orc-factory-first.md, AC102 and AC104, and docs/specs/live-two-pages.md,
+// AC113, which adds the Retro page after the Ask page): two groups by subject, The Orc
 // Factory and Flight Recorder, each with its card's line on the front page and its items in Starlight's sidebar form, in
 // order. An item is a page or a subgroup of pages (`How it works`, `What it found`), which Starlight nests.
 // astro.config.mjs builds Starlight's sidebar from it, so each page's place above its title follows it
@@ -41,8 +42,8 @@ export const menu = [
     label: "Flight Recorder",
     line: "Ask the record a question, read what it found, or browse every event.",
     items: [
-      // The menu's label; the page's title stays `Live questions`.
       { label: "Ask a question", link: "/live/" },
+      { label: "Run a retro", link: "/live/retro/" },
       { label: "Prepared answers", link: "/answers/" },
       { label: "Timeline", link: "/timeline/" },
       {

@@ -6,6 +6,8 @@
 // (docs/specs/data-and-core-0-8.md), which replaces AC49's and AC36's; AC39's tests are gone, since AC50 replaces AC39.
 // docs/specs/data-and-core-0-8.md replaces AC35 (now AC86, in data-and-core.test.mjs), AC37 (AC90), AC41 (AC92),
 // AC42 (AC93) and AC43 (AC94), so their tests are gone, and AC38's 353 events are 559 (AC95).
+// docs/specs/live-two-pages.md (AC116) shows each cited id in a model's text as a link reading `[n]`, so AC40's text
+// tests read each cited id in the file's text as its number.
 // Text is compared after decoding HTML entities and turning curly quotes into straight ones.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -13,6 +15,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { eventBytes, readEvents, root } from "./events.mjs";
+import { numbered, withNumbers } from "./citations.mjs";
 import { timeline } from "./expected.mjs";
 import { collapse, Page, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
@@ -123,6 +126,9 @@ function timelineSections(page) {
 function shown(value) {
   return collapse(typeof value === "string" ? value : JSON.stringify(value));
 }
+
+/** A text with each cited id read as its number, `[n]`, as AC116 of docs/specs/live-two-pages.md shows it. */
+const numberedText = (text, cites) => withNumbers(text, numbered([text], cites));
 
 /** The text a model's text shows to a reader under the owner's four rules: list markers, backticks and the bold
  * markers gone, whitespace collapsed. */
@@ -242,7 +248,10 @@ test("AC40 /answers/ still shows the file's five answers, each under its questio
   approved.answers.forEach((answer, i) => {
     assert.ok(plain(page.text(questions[i])).includes(plain(answer.question)), `the <h3> of answer ${i + 1} does not hold its question`);
     const text = plain(sectionText(page, questions[i]));
-    assert.ok(text.includes(readerText(answer.text)), `answer ${i + 1}'s text, as the file holds it, is not shown under its question`);
+    assert.ok(
+      text.includes(readerText(numberedText(answer.text, answer.cites))),
+      `answer ${i + 1}'s text, as the file holds it with each cited id read as [n], is not shown under its question`,
+    );
   });
 });
 
@@ -255,7 +264,7 @@ test("AC40 /answers/ still shows the retro's items as the file holds them, in or
     const text = plain(sectionText(page, headingNamed(page, title, "h3")));
     let at = 0;
     items.forEach((item, i) => {
-      const found = text.indexOf(readerText(item.text), at);
+      const found = text.indexOf(readerText(numberedText(item.text, item.cites)), at);
       assert.ok(found !== -1, `under ${title}, item ${i + 1}'s text, as the file holds it, is not shown after the item before it`);
       at = found + 1;
     });

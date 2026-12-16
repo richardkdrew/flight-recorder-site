@@ -72,8 +72,6 @@
   --fr-chip-dot-at: 0.6em;
   --fr-chip-dot: 0.2em;
   --fr-chip-dot-edge: 0.24em;
-  /* The start of an event's id, eight characters, and the ellipsis after it. */
-  --fr-chip-id: 9.25ch;
   --fr-trace-height: 1rem;
   /* The trace's column of change titles: wide enough for most on one line, the longest on two. */
   --fr-trace-name: 15rem;
@@ -189,8 +187,9 @@ h1#_top,
 }
 
 /* --- Links to the record: every link to an event on the timeline is a small chip with an orange dot --- */
-/* The dot is drawn in the chip's own padding, so it never wraps apart from the chip's text. */
-.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a) {
+/* The dot is drawn in the chip's own padding, so it never wraps apart from the chip's text. The model's numbered
+   citations ([n]) and their Sources lists are plain links instead (docs/specs/live-two-pages.md). */
+.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a, .fr-cite, .fr-sources a) {
   padding: 0 var(--fr-space-xs) 0 var(--fr-space-md);
   border-radius: var(--fr-radius-pill);
   background:
@@ -204,7 +203,7 @@ h1#_top,
   -webkit-box-decoration-break: clone;
 }
 
-.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a):hover {
+.sl-markdown-content a[href^='/timeline/#']:not(.fr-trace a, .fr-cite, .fr-sources a):hover {
   text-decoration: underline;
 }
 
@@ -773,21 +772,40 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   padding-inline: var(--fr-space-xs);
 }
 
-/* --- Prepared answers --- */
-.sl-markdown-content .fr-cites {
-  font-size: var(--fr-text-sm);
-}
-
-/* A citation's chip shows the start of its event's id; the markup holds the whole id. */
-.sl-markdown-content .fr-cites a {
-  display: inline-block;
-  max-inline-size: calc(var(--fr-space-md) + var(--fr-chip-id) + var(--fr-space-xs));
-  overflow: hidden;
-  line-height: var(--sl-line-height-headings);
-  text-overflow: ellipsis;
-  vertical-align: middle;
+/* --- The model's citations, on /answers/ and the live pages --- */
+/* A cited id in the text is a small numbered link, [n], a reference like an id, not a figure; underlined only on hover
+   or focus, so a paragraph with many stays easy to read. */
+.fr-cite {
+  font-size: var(--fr-text-xs);
+  text-decoration: none;
   white-space: nowrap;
 }
+
+.fr-cite:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+/* The Sources list under the text: smaller and muted, the title a paragraph so it stays out of On this page. */
+.sl-markdown-content .fr-sources-title,
+.sl-markdown-content .fr-sources {
+  font-size: var(--fr-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content .fr-sources-title {
+  margin-bottom: 0;
+  font-weight: var(--fr-strong-weight);
+}
+
+.sl-markdown-content .fr-sources {
+  margin-top: var(--fr-space-3xs);
+}
+
+.sl-markdown-content .fr-sources li {
+  margin-top: 0;
+}
+
+/* --- Prepared answers --- */
 
 /* A cause's two counts as badges; the comma between them is for screen readers only (Starlight's sr-only). */
 .fr-badges {
@@ -873,6 +891,76 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   cursor: progress;
 }
 
-.sl-markdown-content .fr-live-output:empty {
+.sl-markdown-content .fr-live-output:empty,
+.sl-markdown-content .fr-live-progress:empty {
   display: none;
+}
+
+/* The Retro page's button and the line under it, hidden until the script shows them, as the Ask page's form is. */
+.sl-markdown-content .fr-live-start[hidden] {
+  display: none;
+}
+
+.sl-markdown-content .fr-live-start > * {
+  margin-top: var(--fr-space-xs);
+}
+
+.sl-markdown-content .fr-live-start > :first-child {
+  margin-top: 0;
+}
+
+/* The line under the box or button, and the progress line while a run goes: muted, a step smaller. */
+.sl-markdown-content .fr-live-note,
+.sl-markdown-content .fr-live-progress {
+  font-size: var(--fr-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+/* The form's parts are spaced by its gap alone, not by Starlight's margins between siblings. */
+.sl-markdown-content .fr-live-form > * {
+  margin: 0;
+}
+
+/* The five examples: a wrapping row of small outlined buttons; buttons are actions, so the accent is allowed. */
+.sl-markdown-content .fr-live-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fr-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Starlight gives each list item's last child a bottom margin, which would space the rows apart; the gap spaces them. */
+.sl-markdown-content .fr-live-examples li,
+.sl-markdown-content .fr-live-examples li > * {
+  margin: 0;
+}
+
+.fr-live-example {
+  border: var(--fr-border) solid var(--sl-color-gray-4);
+  border-radius: var(--fr-radius-pill);
+  padding: var(--fr-space-3xs) var(--fr-space-sm);
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: var(--fr-text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.fr-live-example:is(:hover, :focus-visible) {
+  border-color: var(--fr-accent);
+}
+
+/* The label under an answer that came from the cache. */
+.sl-markdown-content .fr-live-cached {
+  font-size: var(--fr-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+/* The closed "About live questions and retros" section, last on both live pages, set apart from the run above it;
+   Starlight draws the <details> and its <summary>. */
+.sl-markdown-content .fr-live-about {
+  margin-top: var(--fr-space-xl);
 }

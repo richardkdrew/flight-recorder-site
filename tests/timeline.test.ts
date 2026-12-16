@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   CHANGE_TITLES,
   changeTitle,
+  eventLabels,
   fieldCount,
   groupByDelivery,
   inFileOrder,
@@ -94,6 +95,16 @@ test("an event with no delivery joins the delivery with the same pull request, e
       ["flight-retro", ["note", "2"]],
     ],
   );
+});
+
+test("eventLabels gives each event its kind's label and its section's title, a note without a delivery its pull request's", () => {
+  const owner = { ...event("2", "d2", "flight-retro", pr(8)), type: "orc.owner.decided.v1" };
+  const labels = eventLabels(groupByDelivery([event("note", null, null, pr(8)), event("1", "d1", "flight-ask", pr(2)), owner]));
+  assert.deepEqual(labels, {
+    note: { kind: "Agent run", title: "A retro of recent changes" },
+    "1": { kind: "Agent run", title: "Asking the record questions" },
+    "2": { kind: "Owner", title: "A retro of recent changes" },
+  });
 });
 
 test("an event that matches no delivery goes in a last section, Not linked to a delivery, titled the same", () => {

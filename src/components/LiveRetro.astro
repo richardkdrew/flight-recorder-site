@@ -1,0 +1,25 @@
+---
+// The Retro page's button, status line and output area, and its script (ADR 0008): one of the three components that
+// hold a <script>. The button and the line under it are hidden until the script shows them, so a visitor without
+// JavaScript reads only the status line, which the script replaces with how many runs are left. The script renders
+// Turnstile's widget with the site key from GET /api/live/status, shows the retro's current step while it runs, and
+// shows every part of it through textContent, never as HTML (src/live/retro-page.ts). Turnstile's own script is the one
+// address on another origin the page loads (AC120).
+---
+
+<div id="fr-live-retro-start" class="fr-live-start" hidden>
+  <button id="fr-live-retro" type="button" class="fr-live-button">Run a retro</button>
+  <p class="fr-live-note">It takes a minute or two, and you can read each part as it's written.</p>
+  <div id="fr-live-turnstile" class="fr-live-turnstile"></div>
+</div>
+<p id="fr-live-status" class="fr-live-status" aria-live="polite">
+  Questions and retros need JavaScript. The prepared answers <a href="/answers/">work without it</a>.
+</p>
+<p id="fr-live-step" class="fr-live-progress" aria-live="polite"></p>
+<div id="fr-live-retro-output" class="fr-live-output" aria-live="polite"></div>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" id="fr-turnstile-script" async defer
+></script>
+<script>
+  import "../live/retro-page.ts";
+</script>

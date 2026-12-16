@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkPrepared, type PreparedLinks, spans, textBlocks } from "../src/answers.ts";
+import { checkPrepared, citedBlocks, type PreparedLinks, sourceText, spans, textBlocks } from "../src/answers.ts";
 
 const text = (value: string) => ({ kind: "text", text: value });
 const code = (value: string) => ({ kind: "code", text: value });
@@ -75,6 +75,73 @@ test("HTML in the text stays text, for Astro to escape", () => {
 test("an empty text has no blocks", () => {
   assert.deepEqual(textBlocks(""), []);
   assert.deepEqual(textBlocks("\n \n"), []);
+});
+
+// --- citedBlocks and sourceText ---
+
+const A = "0a1b2c3d4e5f60718293a4b5c6d7e8f9";
+const B = "b0c1d2e3f405162738495a6b7c8d9e0f";
+const C = "c9d8e7f60514233241505f6e7d8c9bab";
+const citeSpan = (n: number, id: string) => ({ kind: "cite", n, href: `/timeline/#${id}` });
+
+test("citedBlocks numbers citations by first occurrence across the texts, a repeat keeping its number", () => {
+  const { blocks, sources } = citedBlocks([`See ${B} and ${A}.`, `Again ${B}, then ${A}.`], [cite(A), cite(B)]);
+  assert.deepEqual(blocks, [
+    [{ kind: "paragraph", lines: [[text("See "), citeSpan(1, B), text(" and "), citeSpan(2, A), text(".")]] }],
+    [{ kind: "paragraph", lines: [[text("Again "), citeSpan(1, B), text(", then "), citeSpan(2, A), text(".")]] }],
+  ]);
+  assert.deepEqual(sources, [
+    { n: 1, id: B, href: `/timeline/#${B}` },
+    { n: 2, id: A, href: `/timeline/#${A}` },
+  ]);
+});
+
+test("citedBlocks keeps a span's kind around a cite, drops a span left empty, and finds ids in code and bold", () => {
+  const { blocks } = citedBlocks([`**${A} first** and \`${B}\``], [cite(A), cite(B)]);
+  assert.deepEqual(blocks, [
+    [{ kind: "paragraph", lines: [[citeSpan(1, A), bold(" first"), text(" and "), citeSpan(2, B)]] }],
+  ]);
+});
+
+test("citedBlocks gives a citation the text never names a number after the named ones, in the order given", () => {
+  const { sources } = citedBlocks([`Only ${B}.`], [cite(C), cite(A), cite(B), cite(C)]);
+  assert.deepEqual(
+    sources.map((source) => [source.n, source.id]),
+    [
+      [1, B],
+      [2, C],
+      [3, A],
+    ],
+  );
+});
+
+test("citedBlocks leaves an id joined to a letter or digit, or not cited, as text", () => {
+  const { blocks } = citedBlocks([`x${A} ${A}9 é${A} ${C}`], [cite(A)]);
+  assert.deepEqual(blocks, [[{ kind: "paragraph", lines: [[text(`x${A} ${A}9 é${A} ${C}`)]] }]]);
+  const listed = citedBlocks([`- (${A})`], [cite(A)]);
+  assert.deepEqual(listed.blocks, [[{ kind: "list", items: [[text("("), citeSpan(1, A), text(")")]] }]]);
+});
+
+test("citedBlocks reads a letter or digit outside the Basic Multilingual Plane as one character", () => {
+  // U+10400 DESERET CAPITAL LETTER LONG I and U+1D7D7 MATHEMATICAL BOLD DIGIT NINE: each a surrogate pair.
+  const letter = "\u{10400}";
+  const digit = "\u{1D7D7}";
+  for (const joined of [`${letter}${A}`, `${A}${letter}`, `${digit}${A}`, `${A}${digit}`]) {
+    const { blocks } = citedBlocks([joined], [cite(A)]);
+    assert.deepEqual(blocks, [[{ kind: "paragraph", lines: [[text(joined)]] }]], joined);
+  }
+  // U+1F600 GRINNING FACE is a surrogate pair too, but not a letter or digit, so the id beside it is cited.
+  const { blocks } = citedBlocks([`\u{1F600}${A}\u{1F600}`], [cite(A)]);
+  assert.deepEqual(blocks, [[{ kind: "paragraph", lines: [[text("\u{1F600}"), citeSpan(1, A), text("\u{1F600}")]] }]]);
+});
+
+test("citedBlocks with no citations is textBlocks", () => {
+  const source = "One **two**\n- `three`";
+  assert.deepEqual(citedBlocks([source], []), { blocks: [textBlocks(source)], sources: [] });
+});
+
+test("sourceText reads [n], the event's kind and its change's title", () => {
+  assert.equal(sourceText(2, "Owner", "Acceptance tests run all at once"), "[2] Owner · Acceptance tests run all at once");
 });
 
 // --- checkPrepared ---

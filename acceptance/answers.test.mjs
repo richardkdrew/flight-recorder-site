@@ -5,12 +5,16 @@
 // against the approved digest; AC14 checks that data/prepared-answers.json is the same file.
 // AC16's expected elements are worked out from each answer's text by this file's own reading of the owner's four rules,
 // not by the site's renderer.
+// docs/specs/live-two-pages.md (AC116) changes AC16 to AC18 on /answers/: a cited id in the model's text is now an <a>
+// reading `[n]` to its citation's href, the Cites: paragraphs go, and each item's links to /timeline/ are its `[n]`
+// links and then its Sources list's links, each reading `[n] <kind> · <title>` (acceptance/citations.mjs).
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { citationLinks, numbered, sourceLabels, splitCited } from "./citations.mjs";
 import { eventBytes, readEvents, root } from "./events.mjs";
 import { changeTitle, timeline } from "./expected.mjs";
 import { collapse, Page } from "./html.mjs";
@@ -84,11 +88,15 @@ function timelineLinks(page, range) {
     .map((link) => ({ address: `${link.path}${link.hash ? `#${link.hash}` : ""}`, text: page.text(link.element) }));
 }
 
-/** A citation as its link should read: the citation's href as address, its id as text. */
-const citationLink = (cite) => ({ address: cite.href, text: cite.id });
+/** A text's links to the timeline as they should read: each cited id in the text a link reading `[n]` to its href, then
+ * each Sources item, `[n] <kind> · <title>`, to its href. */
+async function citedLinks(text, cites) {
+  const label = sourceLabels(await open(timeline), readEvents());
+  return citationLinks(text, cites, label);
+}
 
-/** The inline content of a <p> (lines split at <br>) or an <li> (one line), each line as a string with <code> and
- * <strong> kept as tags and whitespace collapsed; null when it holds any other element. */
+/** The inline content of a <p> (lines split at <br>) or an <li> (one line), each line as a string with <code>,
+ * <strong> and <a> kept as tags (an <a> with its href) and whitespace collapsed; null when it holds any other element. */
 function inlineLines(element, breaks) {
   const lines = [[]];
   for (const child of element.children) {
@@ -96,6 +104,8 @@ function inlineLines(element, breaks) {
     else if (child.tag === "br" && breaks) lines.push([]);
     else if ((child.tag === "code" || child.tag === "strong") && child.children.every((inner) => inner.type === "text")) {
       lines.at(-1).push(`<${child.tag}>${child.children.map((inner) => inner.text).join("")}</${child.tag}>`);
+    } else if (child.tag === "a" && child.children.every((inner) => inner.type === "text")) {
+      lines.at(-1).push(`<a href="${(child.attrs.href ?? "").trim()}">${child.children.map((inner) => inner.text).join("")}</a>`);
     } else return null;
   }
   return lines.map((parts) => collapse(parts.join("")));
@@ -105,14 +115,14 @@ function inlineLines(element, breaks) {
 function blockOf(element) {
   if (element.tag === "p") {
     const lines = inlineLines(element, true);
-    return lines ? { kind: "p", lines } : { kind: "p holding an element other than <br>, <code> or <strong>" };
+    return lines ? { kind: "p", lines } : { kind: "p holding an element other than <br>, <code>, <strong> or <a>" };
   }
   if (element.tag === "ul") {
     const items = [];
     for (const child of element.children) {
       if (child.type === "text" && child.text.trim() === "") continue;
       const lines = child.tag === "li" ? inlineLines(child, false) : null;
-      if (!lines) return { kind: "ul holding something other than <li>s of text, <code> and <strong>" };
+      if (!lines) return { kind: "ul holding something other than <li>s of text, <code>, <strong> and <a>" };
       items.push(lines[0]);
     }
     return { kind: "ul", lines: items };
@@ -138,33 +148,51 @@ function renderedBlocks(page, range) {
 
 // --- The text as the owner's four rules render it, worked out from the file ---
 
-/** A line's spans as one string: text as it is, code and bold as <code> and <strong> tags, whitespace collapsed. */
-function expectedLine(line) {
+/** A piece of a line, with each cited id an <a> reading `[n]` to its href, the rest as text or inside `tag`. */
+function citedPiece(piece, sources, tag) {
+  return splitCited(piece, sources)
+    .map((part) => {
+      if (part.source) return `<a href="${part.source.href}">[${part.source.n}]</a>`;
+      return tag ? `<${tag}>${part.text}</${tag}>` : part.text;
+    })
+    .join("");
+}
+
+/** A line's spans as one string: text as it is, code and bold as <code> and <strong> tags, each cited id as an <a>
+ * reading `[n]` (AC116), whitespace collapsed. */
+function expectedLine(line, sources) {
   let out = "";
+  let text = "";
   let at = 0;
+  const flush = () => {
+    out += citedPiece(text, sources, null);
+    text = "";
+  };
   while (at < line.length) {
     const marker = line[at] === "`" ? "`" : line.startsWith("**", at) ? "**" : null;
     if (marker) {
       const close = line.indexOf(marker, at + marker.length);
       if (close !== -1) {
-        const tag = marker === "`" ? "code" : "strong";
-        out += `<${tag}>${line.slice(at + marker.length, close)}</${tag}>`;
+        flush();
+        out += citedPiece(line.slice(at + marker.length, close), sources, marker === "`" ? "code" : "strong");
         at = close + marker.length;
       } else {
-        out += marker;
+        text += marker;
         at += marker.length;
       }
       continue;
     }
-    out += line[at];
+    text += line[at];
     at += 1;
   }
+  flush();
   return collapse(out);
 }
 
 /** The blocks a text renders as: blank lines separate blocks; in a block, each run of lines starting `- ` is a list
  * and each run of other lines a paragraph. */
-function expectedBlocks(text) {
+function expectedBlocks(text, cites) {
+  const sources = numbered([text], cites);
   const blocks = [];
   let previousBlank = true;
   for (const line of text.split("\n")) {
@@ -173,7 +201,7 @@ function expectedBlocks(text) {
       continue;
     }
     const kind = line.startsWith("- ") ? "ul" : "p";
-    const content = expectedLine(kind === "ul" ? line.slice(2) : line);
+    const content = expectedLine(kind === "ul" ? line.slice(2) : line, sources);
     const last = blocks.at(-1);
     if (!previousBlank && last && last.kind === kind) last.lines.push(content);
     else blocks.push({ kind, lines: [content] });
@@ -190,7 +218,7 @@ function retroItems(page, heading, items) {
   const starts = [];
   let cursor = section.from - 1;
   items.forEach((item, number) => {
-    const wanted = expectedBlocks(item.text).map((block) => JSON.stringify(block));
+    const wanted = expectedBlocks(item.text, item.cites).map((block) => JSON.stringify(block));
     const matches = (element, block) => element.index > cursor && JSON.stringify(blockOf(element)) === block;
     const first = candidates.find((element) => matches(element, wanted[0]));
     assert.ok(
@@ -256,19 +284,19 @@ test("AC16 /answers/ has an <h2> Answers with one <h3> per answer, in the file's
 });
 
 expected.answers.forEach((answer, i) => {
-  test(`AC16 answer ${i + 1}'s text is rendered between its <h3> and its Cites: paragraph, and nothing else is`, async () => {
+  test(`AC16 answer ${i + 1}'s text is rendered between its <h3> and its Sources paragraph, cited ids as [n] links, and nothing else is`, async () => {
     const { page, headings } = await answerHeadings();
     const heading = headings[i];
-    const cites = elementsIn(page, page.section(heading), "p").find((element) => page.text(element).startsWith("Cites:"));
-    assert.ok(cites, `answer ${i + 1} has no paragraph starting "Cites:" after its <h3>`);
-    const found = renderedBlocks(page, { from: heading.end + 1, to: cites.index - 1 });
-    assert.deepEqual(found, expectedBlocks(answer.text), `answer ${i + 1}'s text, as the page renders it`);
+    const sources = elementsIn(page, page.section(heading), "p").find((element) => page.text(element) === "Sources");
+    assert.ok(sources, `answer ${i + 1} has no paragraph reading "Sources" after its <h3>`);
+    const found = renderedBlocks(page, { from: heading.end + 1, to: sources.index - 1 });
+    assert.deepEqual(found, expectedBlocks(answer.text, answer.cites), `answer ${i + 1}'s text, as the page renders it`);
   });
 
-  test(`AC17 answer ${i + 1}'s links to /timeline/ are exactly its cites, in order, each id linking to its href`, async () => {
+  test(`AC17 answer ${i + 1}'s links to /timeline/ are exactly its [n] links and its Sources links, in order, each to its href`, async () => {
     const { page, headings } = await answerHeadings();
     const found = timelineLinks(page, underHeading(page, headings[i]));
-    assert.deepEqual(found, answer.cites.map(citationLink), `answer ${i + 1}'s links to /timeline/`);
+    assert.deepEqual(found, await citedLinks(answer.text, answer.cites), `answer ${i + 1}'s links to /timeline/`);
   });
 });
 
@@ -283,7 +311,7 @@ test("AC18 What went well under Retro holds each item's text, rendered, each fol
   const { page, range } = await retro();
   const heading = headingNamed(page, "h3", "What went well", range);
   for (const [number, { item, range: itemRange }] of retroItems(page, heading, expected.retro.wentWell).entries()) {
-    assert.deepEqual(timelineLinks(page, itemRange), item.cites.map(citationLink), `went-well item ${number + 1}'s links to /timeline/`);
+    assert.deepEqual(timelineLinks(page, itemRange), await citedLinks(item.text, item.cites), `went-well item ${number + 1}'s links to /timeline/`);
   }
 });
 
@@ -294,7 +322,7 @@ test("AC18 Causes under Retro holds each item's text, rendered, its changes and 
     const text = page.rangeText(itemRange.from, itemRange.to);
     assert.ok(text.includes(`${item.changes} changes`), `cause ${number + 1} does not show "${item.changes} changes"`);
     assert.ok(text.includes(`${item.events} events`), `cause ${number + 1} does not show "${item.events} events"`);
-    assert.deepEqual(timelineLinks(page, itemRange), item.cites.map(citationLink), `cause ${number + 1}'s links to /timeline/`);
+    assert.deepEqual(timelineLinks(page, itemRange), await citedLinks(item.text, item.cites), `cause ${number + 1}'s links to /timeline/`);
   }
 });
 

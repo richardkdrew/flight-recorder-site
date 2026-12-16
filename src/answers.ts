@@ -157,3 +157,124 @@ export function textBlocks(text: string): Block[] {
   }
   return blocks;
 }
+
+/** A citation's place in a line: a small numbered link, `[n]`, to the cited event. */
+export interface CiteSpan {
+  kind: "cite";
+  n: number;
+  href: string;
+}
+
+/** A run of a line's text, or a citation in it. */
+export type CitedSpan = Span | CiteSpan;
+
+/** A block of the model's text whose lines may hold citations. */
+export type CitedBlock = { kind: "paragraph"; lines: CitedSpan[][] } | { kind: "list"; items: CitedSpan[][] };
+
+/** A cited event, by its number: the `[n]` the text shows, the id the model cited and the timeline address. */
+export interface Source {
+  n: number;
+  id: string;
+  href: string;
+}
+
+/** What citedBlocks returns: each text's blocks, and the distinct citations in number order. */
+export interface Cited {
+  blocks: CitedBlock[][];
+  sources: Source[];
+}
+
+/** A character that makes an id next to it part of a longer word: a letter or a digit, in any script. */
+const WORD_CHARACTER = /^[\p{L}\p{N}]$/u;
+
+/** The character (whole code point, so a surrogate pair counts as one) that ends just before index `at`, or "". */
+function characterBefore(text: string, at: number): string {
+  if (at <= 0) return "";
+  const low = text.charCodeAt(at - 1);
+  if (at >= 2 && low >= 0xdc00 && low <= 0xdfff) {
+    const high = text.charCodeAt(at - 2);
+    if (high >= 0xd800 && high <= 0xdbff) return text.slice(at - 2, at);
+  }
+  return text.charAt(at - 1);
+}
+
+/** The character (whole code point, so a surrogate pair counts as one) that starts at index `at`, or "". */
+function characterAt(text: string, at: number): string {
+  const point = text.codePointAt(at);
+  return point === undefined ? "" : String.fromCodePoint(point);
+}
+
+/** The whole-word occurrences of the ids in `text`, in order, each as where it starts and the id found there. */
+function occurrences(text: string, ids: readonly string[]): { at: number; id: string }[] {
+  const found: { at: number; id: string }[] = [];
+  for (const id of ids) {
+    if (id === "") continue;
+    for (let at = text.indexOf(id); at !== -1; at = text.indexOf(id, at + 1)) {
+      const before = characterBefore(text, at);
+      const after = characterAt(text, at + id.length);
+      if (!WORD_CHARACTER.test(before) && !WORD_CHARACTER.test(after)) found.push({ at, id });
+    }
+  }
+  found.sort((a, b) => a.at - b.at || b.id.length - a.id.length);
+  // Where two ids overlap, the earlier (or, at the same place, the longer) wins.
+  const kept: { at: number; id: string }[] = [];
+  let end = 0;
+  for (const hit of found) {
+    if (hit.at < end) continue;
+    kept.push(hit);
+    end = hit.at + hit.id.length;
+  }
+  return kept;
+}
+
+/**
+ * The model's texts as textBlocks reads them, with each whole-word occurrence of a citation's `id` in any span (text,
+ * code or bold), one with no letter or digit straight before or after it, as a `cite` span; the rest of that span keeps
+ * its kind, and a span left empty is dropped. Citations are numbered from 1 by the first occurrence of their `id` across
+ * the texts in order, then those that never occur, in the order given; a repeated `id` keeps its number. `sources` lists
+ * each distinct citation once, in number order. An id that is not a citation stays as text.
+ */
+export function citedBlocks(texts: readonly string[], cites: readonly Citation[]): Cited {
+  const distinct: Citation[] = [];
+  for (const cite of cites) if (!distinct.some((other) => other.id === cite.id)) distinct.push(cite);
+  const ids = distinct.map((cite) => cite.id);
+  const numbers = new Map<string, number>();
+  const numberOf = (id: string): number => {
+    const known = numbers.get(id);
+    if (known !== undefined) return known;
+    const n = numbers.size + 1;
+    numbers.set(id, n);
+    return n;
+  };
+  const hrefOf = new Map(distinct.map((cite) => [cite.id, cite.href]));
+  const citedSpans = (line: readonly Span[]): CitedSpan[] =>
+    line.flatMap((span): CitedSpan[] => {
+      const parts: CitedSpan[] = [];
+      let at = 0;
+      for (const hit of occurrences(span.text, ids)) {
+        if (hit.at > at) parts.push({ kind: span.kind, text: span.text.slice(at, hit.at) });
+        parts.push({ kind: "cite", n: numberOf(hit.id), href: hrefOf.get(hit.id) ?? "" });
+        at = hit.at + hit.id.length;
+      }
+      if (at < span.text.length) parts.push({ kind: span.kind, text: span.text.slice(at) });
+      return parts;
+    });
+  const blocks = texts.map((text) =>
+    textBlocks(text).map(
+      (block): CitedBlock =>
+        block.kind === "list"
+          ? { kind: "list", items: block.items.map(citedSpans) }
+          : { kind: "paragraph", lines: block.lines.map(citedSpans) },
+    ),
+  );
+  for (const id of ids) numberOf(id);
+  const sources = distinct
+    .map((cite) => ({ n: numberOf(cite.id), id: cite.id, href: cite.href }))
+    .sort((a, b) => a.n - b.n);
+  return { blocks, sources };
+}
+
+/** A source's line in a Sources list: its number, its event's kind and its change's title. */
+export function sourceText(n: number, kind: string, title: string): string {
+  return `[${String(n)}] ${kind} · ${title}`;
+}

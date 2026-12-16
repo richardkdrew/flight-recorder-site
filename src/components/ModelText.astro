@@ -1,15 +1,15 @@
 ---
-// A model's text on the answers page, as textBlocks in src/answers.ts reads it: a paragraph as <p> with its lines joined
-// by <br>, a list as <ul>, code as <code> and bold as <strong>. Every string goes through Astro's escaping expressions,
-// never set:html, so any HTML the model wrote shows as text. The spans of a line are written on one line here, so the
-// template adds no space between them.
-import { textBlocks } from "../answers";
+// A model's text on the answers page, as citedBlocks in src/answers.ts reads it: a paragraph as <p> with its lines joined
+// by <br>, a list as <ul>, code as <code>, bold as <strong>, and a citation as a small link reading [n] to its event on
+// the timeline. Every string goes through Astro's escaping expressions, never set:html, so any HTML the model wrote shows
+// as text. The spans of a line are written on one line here, so the template adds no space between them.
+import type { CitedBlock } from "../answers";
 
 interface Props {
-  text: string;
+  blocks: CitedBlock[];
 }
 
-const blocks = textBlocks(Astro.props.text);
+const { blocks } = Astro.props;
 ---
 
 {
@@ -17,11 +17,11 @@ const blocks = textBlocks(Astro.props.text);
     block.kind === "list" ? (
       <ul>
         {block.items.map((item) => (
-          <li>{item.map((span) => (span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</li>
+          <li>{item.map((span) => (span.kind === "cite" ? <a class="fr-cite" href={span.href} aria-label={`Source ${span.n}`}>{`[${span.n}]`}</a> : span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</li>
         ))}
       </ul>
     ) : (
-      <p>{block.lines.map((line, i) => (<>{i > 0 ? <br /> : null}{line.map((span) => (span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</>))}</p>
+      <p>{block.lines.map((line, i) => (<>{i > 0 ? <br /> : null}{line.map((span) => (span.kind === "cite" ? <a class="fr-cite" href={span.href} aria-label={`Source ${span.n}`}>{`[${span.n}]`}</a> : span.kind === "code" ? <code>{span.text}</code> : span.kind === "bold" ? <strong>{span.text}</strong> : span.text))}</>))}</p>
     ),
   )
 }

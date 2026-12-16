@@ -45,7 +45,7 @@ test("a problem response is problem+json with its type, title, status and times,
   const body: unknown = await response.json();
   assert.deepEqual(body, {
     type: "visitor-limit",
-    title: "You have used your 10 live questions for this hour",
+    title: "You have used your 10 questions and retros for this hour",
     status: 429,
     retryAt: "2026-12-14T11:00:00.000Z",
   });

@@ -1,5 +1,6 @@
 // The live page's messages, `liveMessage` from src/live/messages.ts: AC58 of docs/specs/live-questions.md.
 // The expected texts are the Approach's table of messages; each time is written out by hand for its time zone.
+// The four cases of `left` and `visitor_limit` are now AC119's (docs/specs/live-two-pages.md, live-two-pages.test.mjs).
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,23 +20,9 @@ async function loadMessages() {
 const auckland = "Pacific/Auckland";
 const newYork = "America/New_York";
 
-// 20:05 UTC on 14 December is 09:05 the next morning in Auckland (UTC+13) and 15:05 in New York (UTC-5).
-const retryAt = "2026-12-14T20:05:00.000Z";
 const resetsAt = "2026-12-15T00:00:00.000Z";
 
 const cases = [
-  { state: { kind: "left", left: 7 }, timeZone: auckland, text: "You have 7 of your 10 live questions left this hour." },
-  { state: { kind: "left", left: 1 }, timeZone: newYork, text: "You have 1 of your 10 live questions left this hour." },
-  {
-    state: { kind: "visitor_limit", retryAt },
-    timeZone: auckland,
-    text: "You have used your 10 live questions for this hour. You can ask again at 09:05, your time.",
-  },
-  {
-    state: { kind: "visitor_limit", retryAt },
-    timeZone: newYork,
-    text: "You have used your 10 live questions for this hour. You can ask again at 15:05, your time.",
-  },
   {
     state: { kind: "budget_spent", resetsAt },
     timeZone: auckland,

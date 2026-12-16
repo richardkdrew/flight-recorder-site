@@ -1,7 +1,8 @@
 // The Orc Factory first: the front page's text, overview, numbers and cards, the two-group menu and each page's place in
 // it, the Architecture page's text, table and marks, and the guide in AGENTS.md, fetched from the site served locally
 // (and, for AC108's GitHub rule, read from dist/; for AC107, read from AGENTS.md).
-// AC98 to AC109 of docs/specs/orc-factory-first.md.
+// AC98 to AC109 of docs/specs/orc-factory-first.md; AC102 and AC103 are now AC113 and AC114 of docs/specs/live-two-pages.md
+// (live-two-pages.test.mjs), and AC104 reads the menu with /live/retro/ added.
 //
 // Text is read as a visitor sees it: entities decoded and whitespace collapsed. Where a criterion reads text that runs
 // across elements, every element starts and ends a word except an inline one (such as <span>, <strong> or a link in
@@ -88,25 +89,8 @@ const figures = [
   { label: "friction notes", term: "/terms/#friction-note", caption: "problems the owner noted for Flight Recorder to find" },
 ];
 
-/** AC102: the group labels and pages of the sidebar, in order, as one list, nested groups' labels included. */
-const sidebarOrder = menu.flatMap((group) => [
-  group.label,
-  ...group.items.flatMap((item) => (typeof item === "string" ? [item] : [item.label, ...item.pages])),
-]);
-const menuLabels = new Set(sidebarOrder.filter((entry) => !entry.startsWith("/")));
+/** The pages of the menu, in order (AC104 reads their labels from the sidebar). */
 const menuPages = menu.flatMap((group) => group.pages);
-
-/** AC102: the three pages whose sidebar label is not their title. */
-const ownLabels = [
-  { path: "/live/", label: "Ask a question" },
-  { path: "/concepts/frozen-tests/", label: "Tests frozen before the build" },
-  { path: "/live/paid-for/", label: "What live questions cost" },
-];
-
-/** AC103: each of the 18 pages, with its top group's label and its place among the group's pages. */
-const placed = menu.flatMap((group) =>
-  group.pages.map((path, i) => ({ path, group: group.label, place: `${i + 1} of ${group.pages.length}` })),
-);
 
 /** AC105: /architecture/'s description, and its Markdown text before the diagram. */
 const architectureDescription = "The Orc Factory has two kinds of part: programs and agents.";
@@ -473,14 +457,6 @@ function svgArrows(page, svg, arrows) {
   };
 }
 
-/** The text inside <main> before the page's <h1>. */
-function beforeTitle(page) {
-  const main = page.main();
-  const h1 = page.h1();
-  assert.ok(h1 && page.inside(h1, main), `${new URL(page.url).pathname} has no <h1> inside <main>`);
-  return page.rangeText(main.index + 1, h1.index - 1);
-}
-
 /** The words in a text that hold a digit. */
 const digits = (text) => [...text.matchAll(/[^\s]*[0-9][^\s]*/g)].map((match) => match[0]);
 
@@ -533,26 +509,6 @@ function starlightChrome(page, path) {
 function sidebarNavs(page) {
   const main = page.main();
   return page.elements("nav").filter((nav) => !page.inside(nav, main));
-}
-
-/** The group labels and the links to the menu's pages in a <nav>, in document order. */
-function menuOrder(page, nav) {
-  const found = [];
-  for (let i = nav.index; i <= nav.end; i += 1) {
-    const node = page.all[i];
-    if (node.type === "text" && menuLabels.has(collapse(node.text))) found.push(collapse(node.text));
-    if (node.type === "element" && node.tag === "a") {
-      const to = target(page, node);
-      if (to && !to.hash && menuPages.includes(to.path)) found.push(to.path);
-      i = node.end;
-    }
-  }
-  return found;
-}
-
-/** The page's sidebar: the <nav> outside <main> whose group labels and links read AC102's order, or null. */
-function menuSidebar(page) {
-  return sidebarNavs(page).find((nav) => JSON.stringify(menuOrder(page, nav)) === JSON.stringify(sidebarOrder)) ?? null;
 }
 
 // --- AC98: the front page's text ---
@@ -733,58 +689,7 @@ test("AC101 At a glance still holds the trace <figure>: a row per delivery in or
   assert.fail(`no <figure> in At a glance holds what AC101 asks:\n${reasons.join("\n")}`);
 });
 
-// --- AC102: the sidebar ---
-
-for (const path of menuPages) {
-  test(`AC102 ${path} answers 200 and has a sidebar with the two groups, their subgroups and their 18 pages in the menu's order`, async () => {
-    const page = await open(path);
-    const orders = sidebarNavs(page).map((nav) => menuOrder(page, nav));
-    assert.ok(
-      menuSidebar(page),
-      `${path} has no sidebar (a <nav> outside <main>) whose group labels and links read, in order, ${JSON.stringify(sidebarOrder)}; ` +
-        `its <nav>s outside <main> read ${JSON.stringify(orders)}`,
-    );
-  });
-
-  test(`AC102 ${path}'s sidebar reads ${ownLabels.map((own) => own.label).join(", ")} for ${ownLabels.map((own) => own.path).join(", ")}`, async () => {
-    const page = await open(path);
-    const nav = menuSidebar(page);
-    assert.ok(nav, `${path} has no sidebar whose group labels and links read AC102's order`);
-    const got = ownLabels.map((own) => ({
-      path: own.path,
-      labels: page
-        .siteLinks(nav)
-        .filter((link) => link.path === own.path && !link.hash)
-        .map((link) => straight(page.text(link.element))),
-    }));
-    assert.deepEqual(
-      got,
-      ownLabels.map((own) => ({ path: own.path, labels: [own.label] })),
-      `the text of ${path}'s sidebar links to those three pages`,
-    );
-  });
-}
-
-// --- AC103: the place line and the lede ---
-
-for (const { path, group, place } of placed) {
-  test(`AC103 ${path} shows ${group} and ${place} before its <h1>, and its description as the <p> after it`, async () => {
-    const page = await open(path);
-    const shown = beforeTitle(page);
-    assert.ok(holds(shown, group), `${path} does not show ${group} inside <main> before its <h1>; there it reads: ${JSON.stringify(shown)}`);
-    assert.ok(
-      new RegExp(`(^|\\D)${escape(place)}($|\\D)`).test(shown),
-      `${path} does not show ${place} inside <main> before its <h1>; there it reads: ${JSON.stringify(shown)}`,
-    );
-    const meta = page.elements("meta").find((element) => element.attrs.name === "description");
-    assert.ok(meta && meta.attrs.content, `${path} has no <meta name="description"> with a content`);
-    const h1 = page.h1();
-    const next = page.all.slice(h1.end + 1).find((node) => node.type === "element");
-    assert.ok(next, `${path} has no element after its <h1>`);
-    assert.equal(next.tag, "p", `the first element after ${path}'s <h1> is a <${next.tag}>, not a <p>`);
-    assert.equal(page.text(next), collapse(meta.attrs.content), `the text of the <p> after ${path}'s <h1>`);
-  });
-}
+// AC102's and AC103's tests are now AC113's and AC114's (docs/specs/live-two-pages.md, live-two-pages.test.mjs).
 
 // --- AC104: the Explore cards ---
 

@@ -1,5 +1,7 @@
 // The new export and answers file, Flight Recorder v0.8.0's core, the sixteen changes' titles, the retro without its
 // note, and the three concept pages the new data overtakes: AC86 to AC97 of docs/specs/data-and-core-0-8.md.
+// docs/specs/live-two-pages.md (AC116, AC118) changes two of them: AC96's cites are read as `[n]` links and Sources
+// items, and AC97's ask body gains `cached: false`.
 //
 // The two data files and the package files are read from disk; the pages are fetched from the site served by
 // startSite(); the live routes are called on the site started by startLiveSite(), with fakes for Turnstile and AI
@@ -14,6 +16,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, test } from "node:test";
 import { eventBytes, readEvents, root } from "./events.mjs";
+import { citationLinks, numbered, sourceLabels, withNumbers } from "./citations.mjs";
 import { timeline } from "./expected.mjs";
 import { collapse, Page, straight } from "./html.mjs";
 import { ask, described, MODEL, startLiveSite, TOKEN, toolCall, textReply } from "./live.mjs";
@@ -136,8 +139,15 @@ function timelineLinks(page, range) {
     .map((link) => ({ address: `${link.path}${link.hash ? `#${link.hash}` : ""}`, text: plain(page.text(link.element)) }));
 }
 
-/** A citation as its link should read: the citation's href as address, its id as text. */
-const citationLink = (cite) => ({ address: cite.href, text: cite.id });
+/** A text's links to the timeline as they should read (docs/specs/live-two-pages.md, AC116): each cited id in the text
+ * a link reading `[n]` to its href, then each Sources item, `[n] <kind> · <title>`, to its href. */
+async function citedLinks(text, cites) {
+  const label = sourceLabels(await open(timeline), readEvents());
+  return citationLinks(text, cites, label);
+}
+
+/** A text with each cited id read as its number, `[n]`, as AC116 shows it. */
+const numberedText = (text, cites) => withNumbers(text, numbered([text], cites));
 
 /** The body rows of a table: its <tr>s outside <thead> that hold a <td>. */
 function bodyRows(page, table) {
@@ -615,12 +625,16 @@ test("AC96 /answers/ shows the new file's five answers, each under its question,
   const questions = elementsIn(page, section, "h3");
   assert.equal(file.answers.length, 5, "the number of answers in the file");
   assert.equal(questions.length, file.answers.length, "the number of <h3>s under Answers");
+  const wantedLinks = await Promise.all(file.answers.map((answer) => citedLinks(answer.text, answer.cites)));
   file.answers.forEach((answer, i) => {
     assert.ok(plain(page.text(questions[i])).includes(plain(answer.question)), `the <h3> of answer ${i + 1} does not hold its question`);
     const range = underHeading(page, questions[i]);
     const text = plain(page.rangeText(range.from, range.to));
-    assert.ok(text.includes(readerText(answer.text)), `answer ${i + 1}'s text, as the file holds it, is not shown under its question`);
-    assert.deepEqual(timelineLinks(page, range), answer.cites.map(citationLink), `answer ${i + 1}'s links to ${timeline}`);
+    assert.ok(
+      text.includes(readerText(numberedText(answer.text, answer.cites))),
+      `answer ${i + 1}'s text, as the file holds it with each cited id read as [n], is not shown under its question`,
+    );
+    assert.deepEqual(timelineLinks(page, range), wantedLinks[i], `answer ${i + 1}'s links to ${timeline}`);
   });
 });
 
@@ -638,7 +652,7 @@ test("AC96 /answers/ shows the new retro's went-well items and causes as the fil
     const starts = [];
     let at = 0;
     items.forEach((item, i) => {
-      const found = text.indexOf(readerText(item.text), at);
+      const found = text.indexOf(readerText(numberedText(item.text, item.cites)), at);
       assert.ok(found !== -1, `under ${heading}, item ${i + 1}'s text, as the file holds it, is not shown after the item before it`);
       starts.push(found);
       at = found + 1;
@@ -652,7 +666,7 @@ test("AC96 /answers/ shows the new retro's went-well items and causes as the fil
     }
     assert.deepEqual(
       timelineLinks(page, range),
-      items.flatMap((item) => item.cites.map(citationLink)),
+      (await Promise.all(items.map((item) => citedLinks(item.text, item.cites)))).flat(),
       `the links to ${timeline} under ${heading}: each item's cites, in order`,
     );
   }
@@ -793,7 +807,7 @@ test("AC97 with v0.8.0's core, an ask whose recorded answer cites an event a too
     const answer = await ask(site, { question: "What is the first thing the published data records?", token: TOKEN });
     assert.equal(answer.status, 200, `POST /api/live/ask answered ${described(answer)}`);
     assert.equal(answer.type, "application/json", `POST /api/live/ask answered ${described(answer)}`);
-    assert.deepEqual(answer.json, { kind: "answer", text: answerText, cites: [event.id] }, "POST /api/live/ask's body");
+    assert.deepEqual(answer.json, { kind: "answer", text: answerText, cites: [event.id], cached: false }, "POST /api/live/ask's body");
     const requests = site.gateway.requests;
     assert.ok(requests.length > 0, "the fake gateway got no request");
     requests.forEach((request, i) => {

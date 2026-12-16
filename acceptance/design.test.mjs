@@ -6,8 +6,8 @@
 // Starlight 0.43.2 renders its menu button as a <button popovertarget="starlight__sidebar"> with the text Menu, not as a
 // starlight-menu-button element; AC32 checks that button, the same feature (the spec's Assumptions allow for this).
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { readEvents, root } from "./events.mjs";
 import { changeTitle, concepts, deliveries, stories, timeline } from "./expected.mjs";
@@ -311,84 +311,12 @@ for (const story of stories) {
   });
 }
 
-// --- AC60 (which replaces AC30, docs/specs/live-questions.md): nothing from another address but Turnstile's script ---
-
-/** Every CSS file in dist/, as `{ file, css }`. */
-function builtCss() {
-  const dist = join(root, "dist");
-  const files = [];
-  const walk = (folder) => {
-    for (const entry of readdirSync(folder, { withFileTypes: true })) {
-      const path = join(folder, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (entry.name.endsWith(".css")) files.push(path);
-    }
-  };
-  walk(dist);
-  return files.sort().map((file) => ({ file: relative(root, file), css: readFileSync(file, "utf8") }));
-}
+// AC60's two tests (which replaced AC30's) are now AC120's (docs/specs/live-two-pages.md, live-two-pages.test.mjs).
 
 /** The contents of a page's <style> elements. */
 function styleElements(html) {
   return [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
 }
-
-/** Why a piece of CSS loads something from another address, or nothing when it does not. */
-function outsideCss(css) {
-  const found = [];
-  if (/@import/i.test(css)) found.push("@import");
-  for (const match of css.matchAll(/url\(\s*(['"]?)\s*((?:https?:|\/\/)[^'")\s]*)/gi)) found.push(`url(${match[2]})`);
-  return found;
-}
-
-/** Turnstile's script, the one address on another origin that /live/ may load. */
-const turnstile = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-
-/** The addresses on another origin that an element loads: its src, and a <link>'s href. */
-function outsideAddresses(page) {
-  const origin = new URL(page.url).origin;
-  const found = [];
-  for (const element of page.elements()) {
-    const addresses = [];
-    if ("src" in element.attrs) addresses.push(["src", element.attrs.src.trim()]);
-    if (element.tag === "link" && "href" in element.attrs) addresses.push(["<link href>", element.attrs.href.trim()]);
-    for (const [where, address] of addresses) {
-      let url = null;
-      try {
-        url = new URL(address, page.url);
-      } catch {
-        // Not an address at all; reported as one from elsewhere.
-      }
-      if (!url || url.origin !== origin) found.push({ element, where, address });
-    }
-  }
-  return found;
-}
-
-test("AC60 no page in dist/ but live/index.html loads anything from another address, and no CSS in dist/ does", () => {
-  const pages = builtPages();
-  assert.ok(pages.length > 0, "dist/ holds no HTML page");
-  const problems = [];
-  for (const { file, page, html } of pages) {
-    if (file !== join("dist", "live", "index.html")) {
-      for (const { element, where, address } of outsideAddresses(page)) problems.push(`${file}: <${element.tag}> ${where} ${address}`);
-    }
-    for (const css of styleElements(html)) for (const found of outsideCss(css)) problems.push(`${file}: <style> holds ${found}`);
-  }
-  for (const { file, css } of builtCss()) for (const found of outsideCss(css)) problems.push(`${file} holds ${found}`);
-  assert.deepEqual(problems.slice(0, 20), [], `${problems.length} things loaded from another address; the first 20 are listed`);
-});
-
-test("AC60 on live/index.html the one address on another origin is one <script>'s src, Turnstile's script", () => {
-  const live = builtPages().find(({ file }) => file === join("dist", "live", "index.html"));
-  assert.ok(live, "dist/live/index.html does not exist");
-  const found = outsideAddresses(live.page);
-  const shown = found.map(({ element, where, address }) => `<${element.tag}> ${where} ${address}`);
-  assert.equal(found.length, 1, `live/index.html loads ${found.length} addresses from another origin, not 1: ${JSON.stringify(shown)}`);
-  const [{ element, where, address }] = found;
-  assert.ok(element.tag === "script" && where === "src", `live/index.html's one address on another origin is not a <script>'s src: ${shown[0]}`);
-  assert.ok(address.startsWith(turnstile), `live/index.html's one <script> from another origin does not start with ${turnstile}: ${address}`);
-});
 
 // --- AC31: the accent colour and the stylesheet on every page ---
 

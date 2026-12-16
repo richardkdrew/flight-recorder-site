@@ -1,6 +1,8 @@
-// The live pages and the answers page's notice, fetched from the site served locally: AC59 of
+// The paid-for page and the answers page's notice, fetched from the site served locally: AC59 of
 // docs/specs/live-questions.md; the two pages' places are now AC65's (docs/specs/front-door-and-map.md,
-// front-door.test.mjs). Text is compared after decoding HTML entities, collapsing whitespace and turning curly quotes
+// front-door.test.mjs). AC59's /live/ half is now AC110 and AC112 of docs/specs/live-two-pages.md
+// (live-two-pages.test.mjs), so its three /live/ tests are gone.
+// Text is compared after decoding HTML entities, collapsing whitespace and turning curly quotes
 // into straight ones.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -8,15 +10,8 @@ import { collapse, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
 
-const live = "/live/";
 const paidFor = "/live/paid-for/";
 const answers = "/answers/";
-
-const liveSentences = [
-  "A model, claude-haiku-5-5, answers live questions from the published data as you ask them. Its answers may be wrong, so check each one against the events it cites.",
-  "Your question is sent to the model through Cloudflare's AI Gateway, which keeps it in the site's logs, so do not type anything private.",
-  "Live questions need JavaScript. The prepared answers work without it.",
-];
 
 const paidForSentences = [
   "Live questions are answered by claude-haiku-5-5, through Cloudflare's AI Gateway.",
@@ -59,25 +54,6 @@ function assertTitle(page, path, title) {
   const h1 = page.h1();
   assert.equal(h1 ? plain(page.text(h1)) : "(no <h1>)", title, `${path}'s <h1>`);
 }
-
-test("AC59 /live/ answers 200 with the <h1> Live questions and the Approach's three sentences", async () => {
-  const page = await open(live);
-  assertTitle(page, live, "Live questions");
-  assertHolds(page, live, liveSentences);
-});
-
-test("AC59 /live/ has a <textarea> named question with maxlength 500", async () => {
-  const page = await open(live);
-  const areas = page.elements("textarea").filter((element) => element.attrs.name === "question");
-  assert.equal(areas.length, 1, `/live/ has ${areas.length} <textarea name="question">, not 1`);
-  assert.equal(areas[0].attrs.maxlength, "500", "the <textarea>'s maxlength");
-});
-
-test("AC59 /live/ links to /answers/ and /live/paid-for/ in its <main>", async () => {
-  const page = await open(live);
-  const paths = new Set(page.siteLinks(page.main()).map((link) => link.path));
-  for (const path of [answers, paidFor]) assert.ok(paths.has(path), `/live/'s <main> holds no link to ${path}; it links to ${JSON.stringify([...paths])}`);
-});
 
 test("AC59 /live/paid-for/ answers 200 with the <h1> How live questions are paid for and the Approach's seven sentences", async () => {
   const page = await open(paidFor);

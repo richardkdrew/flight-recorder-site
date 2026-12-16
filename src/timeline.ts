@@ -218,3 +218,21 @@ export function groupByDelivery(events: readonly PublishedEvent[]): Section[] {
   }
   return sections;
 }
+
+/** What a citation's Sources item names of the event it links to: its kind's label and its timeline section's title. */
+export interface EventLabel {
+  kind: string;
+  title: string;
+}
+
+/**
+ * Each event's kind label (`kindOf`) and the title of the timeline section that holds it, by event id, from the
+ * sections `groupByDelivery` makes; an event with no delivery has its pull request's section's title, as on the page.
+ */
+export function eventLabels(sections: readonly Section[]): Record<string, EventLabel> {
+  const labels: Record<string, EventLabel> = {};
+  for (const section of sections) {
+    for (const event of section.events) labels[event.id] = { kind: kindOf(event.type).label, title: section.title };
+  }
+  return labels;
+}
