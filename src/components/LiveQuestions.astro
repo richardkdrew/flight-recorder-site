@@ -1,31 +1,43 @@
 ---
-// The live page's form and its script (ADR 0005): one of the two components that hold a <script>. The status line's
-// text is what a visitor without JavaScript reads; the script replaces it, shows the hidden form and the retro's
-// button, renders Turnstile's widget with the site key from GET /api/live/status, and shows every answer through
-// textContent, never as HTML (src/live/page.ts). Turnstile's own script is the one address on another origin any page
-// loads (AC60).
+// The Ask page's form, status line and answer area, and its script (ADR 0008): one of the three components that hold a
+// <script>. The form, with the five examples and the line under them, is hidden until the script shows it, so a visitor
+// without JavaScript reads only the status line, which the script replaces with how many runs are left. The script
+// renders Turnstile's widget with the site key from GET /api/live/status, fills the box from an example without asking,
+// and shows every answer through textContent, never as HTML (src/live/page.ts). Turnstile's own script is the one address
+// on another origin the page loads (AC120).
+const examples = [
+  "Which change took the most build attempts, and why?",
+  "When did the agents have to stop and ask the owner?",
+  "How often did the reviewer send work back?",
+  "What was the longest wait for the owner, and what for?",
+  "Which problem kept coming back?",
+];
 ---
 
-<p id="fr-live-status" class="fr-live-status" aria-live="polite">
-  Live questions need JavaScript. The prepared answers <a href="/answers/">work without it</a>.
-</p>
-
-<h2 id="ask-a-question">Ask a question</h2>
 <form id="fr-live-ask" class="fr-live-form" hidden>
-  <label for="fr-live-question">Your question about the published data, in up to 500 characters</label>
-  <textarea id="fr-live-question" name="question" maxlength="500" rows="4" required></textarea>
+  <label for="fr-live-question">Your question</label>
+  <textarea id="fr-live-question" name="question" maxlength="500" rows="4" required placeholder={examples[0]}></textarea>
   <div id="fr-live-turnstile" class="fr-live-turnstile"></div>
   <button type="submit" class="fr-live-button">Ask</button>
+  <p class="fr-live-examples-title">Try one:</p>
+  <ul class="fr-live-examples">
+    {
+      examples.map((example) => (
+        <li>
+          <button type="button" class="fr-live-example">{example}</button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="fr-live-note">
+    An AI model reads the record and usually answers within a minute, linking each event it used so you can check.
+  </p>
 </form>
-<div id="fr-live-answer" class="fr-live-output" aria-live="polite"></div>
-
-<h2 id="run-a-retro">Run a retro</h2>
-<p>
-  A retro reads the factory's last five accepted changes, says what went well and what kept going wrong, and drafts one
-  proposal for the factory to change. It counts as one of your 10 live questions.
+<p id="fr-live-status" class="fr-live-status" aria-live="polite">
+  Questions and retros need JavaScript. The prepared answers <a href="/answers/">work without it</a>.
 </p>
-<button id="fr-live-retro" type="button" class="fr-live-button" hidden>Run a retro</button>
-<div id="fr-live-retro-output" class="fr-live-output" aria-live="polite"></div>
+<p id="fr-live-progress" class="fr-live-progress"></p>
+<div id="fr-live-answer" class="fr-live-output" aria-live="polite"></div>
 
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" id="fr-turnstile-script" async defer
 ></script>

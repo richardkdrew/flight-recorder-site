@@ -1,0 +1,32 @@
+---
+// The Sources list under a model's text on the answers page: a paragraph reading Sources (not a heading, so the On this
+// page list does not change), then one item per cited event in number order, linking to it on the timeline and reading
+// `[n] <kind> · <title>` (sourceText in src/answers.ts), the kind and title being those of the event its href names.
+import { sourceText, type Source } from "../answers";
+import type { EventLabel } from "../timeline";
+
+interface Props {
+  sources: Source[];
+  labels: Readonly<Record<string, EventLabel>>;
+}
+
+const { sources, labels } = Astro.props;
+const TIMELINE = "/timeline/#";
+
+/** The line for a source: its kind and title, or its id when its href names no event (checkPrepared rules that out). */
+const line = (source: Source): string => {
+  const label = source.href.startsWith(TIMELINE) ? labels[source.href.slice(TIMELINE.length)] : undefined;
+  return label ? sourceText(source.n, label.kind, label.title) : `[${source.n}] ${source.id}`;
+};
+---
+
+<p class="fr-sources-title">Sources</p>
+<ul class="fr-sources">
+  {
+    sources.map((source) => (
+      <li>
+        <a href={source.href}>{line(source)}</a>
+      </li>
+    ))
+  }
+</ul>

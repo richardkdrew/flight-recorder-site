@@ -1,8 +1,9 @@
-"""The site's design rules (ADR 0005, which supersedes ADR 0004 only for scripts), run by make test.
+"""The site's design rules (ADR 0008, which supersedes ADR 0005, which superseded ADR 0004 only for scripts), run by
+make test.
 
 All of the site's CSS is in src/styles/site.css, and its own Astro components hold no style element and no style
-attribute: styling is in the one stylesheet. Only the two live components hold a script element, so the site ships
-JavaScript of its own only on /live/ and /live/paid-for/.
+attribute: styling is in the one stylesheet. Only the three live components hold a script element, so the site ships
+JavaScript of its own only on /live/, /live/retro/ and /live/paid-for/.
 The light theme sets links in the darker accent text colour: Starlight's own light theme sets them in the orange accent,
 which is too light on white to read.
 The look (docs/specs/front-door-and-map.md): outside its :root blocks, the stylesheet sets every font-size from the type
@@ -20,8 +21,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLESHEET = Path("src/styles/site.css")
-# The only .astro files that may hold a <script> (ADR 0005).
-SCRIPTED = {Path("src/components/LiveQuestions.astro"), Path("src/components/LiveSpending.astro")}
+# The only .astro files that may hold a <script> (ADR 0008, which supersedes ADR 0005).
+SCRIPTED = {
+    Path("src/components/LiveQuestions.astro"),
+    Path("src/components/LiveRetro.astro"),
+    Path("src/components/LiveSpending.astro"),
+}
 
 STYLE_ELEMENT = re.compile(r"<style\b", re.IGNORECASE)
 SCRIPT_ELEMENT = re.compile(r"<script\b", re.IGNORECASE)
@@ -156,8 +161,8 @@ def plate_problems(css: str) -> list[str]:
 
 def problems(root: Path) -> list[str]:
     """What breaks the design rules under `root`: each CSS file in src/ other than the stylesheet, each .astro file in
-    src/ that holds a style element or a style attribute, and each .astro file but the two live components that holds a
-    script element."""
+    src/ that holds a style element or a style attribute, and each .astro file but the three live components that holds
+    a script element."""
     src = root / "src"
     found = []
     for path in sorted(src.rglob("*")):
@@ -334,8 +339,9 @@ class TheCheckFindsWhatBreaksThem(unittest.TestCase):
         self.write("src/components/LiveAnswers.astro", "<p>x</p>\n<script>import './x.ts';</script>\n")
         self.assertEqual(problems(self.root), ["src/components/LiveAnswers.astro: holds a <script> element"])
 
-    def test_the_two_live_components_may_hold_a_script_but_no_style(self):
+    def test_the_three_live_components_may_hold_a_script_but_no_style(self):
         self.write("src/components/LiveQuestions.astro", "<p>x</p>\n<script>import '../live/page.ts';</script>\n")
+        self.write("src/components/LiveRetro.astro", "<p>x</p>\n<script>import '../live/retro-page.ts';</script>\n")
         self.write("src/components/LiveSpending.astro", "<p>x</p>\n<script>import '../live/paid-for-page.ts';</script>\n")
         self.assertEqual(problems(self.root), [])
         self.write("src/components/LiveSpending.astro", "<p style=\"color: red\">x</p>\n<script>import './x.ts';</script>\n")

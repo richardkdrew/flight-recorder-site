@@ -1,6 +1,7 @@
 ---
 // The prepared answers: the five answers and the retro of data/prepared-answers.json, which a model wrote from
-// data/events.jsonl with Flight Recorder's `flight prepare`; each citation links to its event on the timeline.
+// data/events.jsonl with Flight Recorder's `flight prepare`; each cited id in the text is a numbered link, [n], to its
+// event on the timeline, and a Sources list under each item names each cited event's kind and change title.
 // The build fails unless the file fits format 1 and was written from the events the site shows (ADR 0003).
 // Every value goes through Astro's escaping expressions, never set:html: the model's text and the notes are untrusted.
 // Its <h2>s and <h3>s are passed to StarlightPage as headings, so Starlight's own On this page list links to each.
@@ -10,10 +11,11 @@ import { getCollection } from "astro:content";
 import { createHash } from "node:crypto";
 import exported from "../../data/events.jsonl?raw";
 import preparedText from "../../data/prepared-answers.json?raw";
-import { checkPrepared } from "../answers";
+import { checkPrepared, citedBlocks, type Citation } from "../answers";
 import { parsePrepared } from "../answers.schema";
 import ModelText from "../components/ModelText.astro";
-import { changeTitle, inFileOrder, parseLines } from "../timeline";
+import Sources from "../components/Sources.astro";
+import { changeTitle, eventLabels, groupByDelivery, inFileOrder, parseLines } from "../timeline";
 
 const events = inFileOrder((await getCollection("events")).map((entry) => entry.data), parseLines(exported));
 const prepared = checkPrepared(parsePrepared(preparedText), {
@@ -22,6 +24,12 @@ const prepared = checkPrepared(parsePrepared(preparedText), {
 });
 const { answers, retro } = prepared;
 const event = (id: string) => `/timeline/#${id}`;
+// Each item's text with its cited ids as numbered links, and its Sources, each naming its event's kind and section title.
+const labels = eventLabels(groupByDelivery(events));
+const cited = (item: { text: string; cites: readonly Citation[] }) => {
+  const { blocks, sources } = citedBlocks([item.text], item.cites);
+  return { blocks: blocks[0] ?? [], sources };
+};
 const counts = [
   ["Build attempts", "buildAttempts"],
   ["Code reviews", "codeReviews"],
@@ -60,21 +68,16 @@ const headings = [
 
   <h2 id="answers">Answers</h2>
   {
-    answers.map((answer, n) => (
-      <div class="fr-card">
-        <h3 id={`answer-${n + 1}`}>{answer.question}</h3>
-        <ModelText text={answer.text} />
-        <p class="fr-cites">
-          Cites:{" "}
-          {answer.cites.map((cite, i) => (
-            <>
-              {i > 0 ? ", " : null}
-              <a href={cite.href}>{cite.id}</a>
-            </>
-          ))}
-        </p>
-      </div>
-    ))
+    answers.map((answer, n) => {
+      const { blocks, sources } = cited(answer);
+      return (
+        <div class="fr-card">
+          <h3 id={`answer-${n + 1}`}>{answer.question}</h3>
+          <ModelText blocks={blocks} />
+          <Sources sources={sources} labels={labels} />
+        </div>
+      );
+    })
   }
 
   <h2 id="retro">Retro</h2>
@@ -82,43 +85,33 @@ const headings = [
       data/prepared-answers.json adds a caution Aside here only when its retro, checked against the log, does. */}
   <h3 id="what-went-well">What went well</h3>
   {
-    retro.wentWell.map((item) => (
-      <div class="fr-card">
-        <ModelText text={item.text} />
-        <p class="fr-cites">
-          Cites:{" "}
-          {item.cites.map((cite, i) => (
-            <>
-              {i > 0 ? ", " : null}
-              <a href={cite.href}>{cite.id}</a>
-            </>
-          ))}
-        </p>
-      </div>
-    ))
+    retro.wentWell.map((item) => {
+      const { blocks, sources } = cited(item);
+      return (
+        <div class="fr-card">
+          <ModelText blocks={blocks} />
+          <Sources sources={sources} labels={labels} />
+        </div>
+      );
+    })
   }
 
   <h3 id="causes">Causes</h3>
   {
-    retro.causes.map((item) => (
-      <div class="fr-card">
-        <ModelText text={item.text} />
-        <p class="fr-badges">
-          <span class="fr-badge">{item.changes} changes</span><span class="sr-only">, </span><span class="fr-badge"
-            >{item.events} events</span
-          >
-        </p>
-        <p class="fr-cites">
-          Cites:{" "}
-          {item.cites.map((cite, i) => (
-            <>
-              {i > 0 ? ", " : null}
-              <a href={cite.href}>{cite.id}</a>
-            </>
-          ))}
-        </p>
-      </div>
-    ))
+    retro.causes.map((item) => {
+      const { blocks, sources } = cited(item);
+      return (
+        <div class="fr-card">
+          <ModelText blocks={blocks} />
+          <p class="fr-badges">
+            <span class="fr-badge">{item.changes} changes</span><span class="sr-only">, </span><span class="fr-badge"
+              >{item.events} events</span
+            >
+          </p>
+          <Sources sources={sources} labels={labels} />
+        </div>
+      );
+    })
   }
 
   <h3 id="each-change">Each change</h3>

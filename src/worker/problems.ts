@@ -15,7 +15,7 @@ const PROBLEMS: Readonly<Record<ProblemType, { readonly status: number; readonly
   "bad-request": { status: 400, title: "The request is not one this route takes" },
   "turnstile-failed": { status: 403, title: "The check that you are a person did not pass" },
   "not-configured": { status: 503, title: "Live questions are off" },
-  "visitor-limit": { status: 429, title: "You have used your 10 live questions for this hour" },
+  "visitor-limit": { status: 429, title: "You have used your 10 questions and retros for this hour" },
   "budget-spent": { status: 503, title: "Live questions are off for today: the day's 0.50 US dollars are spent" },
   "budget-stopped": { status: 503, title: "The answer stopped because the day's 0.50 US dollars ran out" },
   "answer-failed": { status: 502, title: "The answer could not be finished" },

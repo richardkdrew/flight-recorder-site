@@ -1,0 +1,22 @@
+---
+// The Retro page (docs/specs/live-two-pages.md, AC111 and AC112): a visitor runs a retro of the last five accepted
+// changes and reads each part as the model writes it. Its title and lede come from the frontmatter (the lede is the
+// description, which PageTitle.astro shows after the <h1>); the button, the status line and the script are in
+// src/components/LiveRetro.astro, one of the three components allowed a script (ADR 0008). Without JavaScript the page
+// says so and points to the prepared answers. It has no sections, so no On this page list.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import LiveAbout from "../../components/LiveAbout.astro";
+import LiveRetro from "../../components/LiveRetro.astro";
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Run a retro",
+    description:
+      "A retro is a quick review of the last five changes the owner accepted: what went well, what kept going wrong, and one proposal to improve the factory.",
+    tableOfContents: false,
+  }}
+>
+  <LiveRetro />
+  <LiveAbout />
+</StarlightPage>
