@@ -109,6 +109,8 @@ async function runRetro(output: HTMLElement, step: HTMLElement, response: Respon
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
+  // The retro is shown once: from its own `retro` line when one came, else from the `done` line's `retro`.
+  let retroShown = false;
   const handle = async (line: Json): Promise<void> => {
     switch (line["kind"]) {
       case "facts":
@@ -119,13 +121,18 @@ async function runRetro(output: HTMLElement, step: HTMLElement, response: Respon
         return;
       case "retro": {
         const result = objectOf(line["result"]);
+        if (retroShown) return;
+        retroShown = true;
         output.append(...retroNodes(objectOf(result?.["value"]), await labels()));
         return;
       }
       case "done": {
         const lookup = await labels();
         const retro = objectOf(line["retro"]);
-        if (retro !== null) output.append(...retroNodes(retro, lookup));
+        if (retro !== null && !retroShown) {
+          retroShown = true;
+          output.append(...retroNodes(retro, lookup));
+        }
         const proposal = objectOf(line["proposal"]);
         if (proposal !== null) output.append(...proposalNodes(proposal, lookup));
         step.textContent = "";
