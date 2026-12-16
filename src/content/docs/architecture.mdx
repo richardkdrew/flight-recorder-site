@@ -1,9 +1,69 @@
 ---
 title: Architecture
-description: Every part of the factory and of this site, and how a change moves between them.
-tableOfContents: false
+description: "The Orc Factory has two kinds of part: programs and agents."
 ---
 
 import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
 
+{/* The owner's text, word for word (AC105 and AC106 of docs/specs/orc-factory-first.md): the description is the
+    intro's first sentence, shown as the page's lede; its other two follow, then the diagram, then the five sections.
+    The numbers stay in its sentences and table as the owner wrote them, a departure from "The look" for this page. */}
+
+Programs do the same thing every time and decide what happens next.
+Agents reason, and each works on one step only.
+
 <ArchitectureDiagram />
+
+## How a change moves
+
+| Step | Done by | Kind | Runs on |
+|---|---|---|---|
+| Request | The concierge, helping the owner | Agent | Claude Code, Claude Opus |
+| Spec | Design agent | Agent | Claude Code, Claude Opus |
+| Spec review | Spec review agent | Agent | Codex, GPT-6 Luna |
+| Approve | The owner | Gate | |
+| Tests | Test agent, then orc freezes them | Agent, then program | Claude Code, Claude Opus |
+| Build | Engineering agent, up to 3 attempts, then the owner decides | Agent | Claude Code, Claude Opus |
+| Checks | CI | Program | GitHub Actions |
+| Code review | Code review agent, up to 3 rounds, or 2 for a small change, then the owner decides | Agent | Codex, GPT-6 Luna |
+| Preview | orc | Program | The owner's Mac, or Cloudflare |
+| Accept | The owner; orc merges | Gate | GitHub |
+| Release | The owner; orc tags it, CI deploys | Gate | GitHub |
+
+orc is a Python program that runs on the owner's Mac.
+It gives each agent only the access its step needs, and records every step in one event log, a SQLite database.
+The concierge helps the owner decide but cannot start other agents.
+Today it recommends and the owner decides.
+In the next phase it makes many of those decisions itself, and each one is recorded and measured.
+
+## Decisions behind it
+
+- **Tests come first, and are frozen.** The build is judged against tests it cannot edit. The cost: a wrong test stops the build until the owner fixes it.
+- **A reviewer from another vendor.** A model rarely catches its own vendor's blind spots. The cost: two vendors' usage limits; when the reviewers' vendor runs out, the review falls back to the builders' vendor.
+- **Reviews that break the code on purpose.** The reviewer plants faults and the tests must catch them, so weak tests show up before the merge.
+- **The pull request is the record.** The spec, tests, reviews and the owner's decisions all live on one pull request.
+- **One event log for every run.** Every step of every change is an event, and this log is what Flight Recorder reads.
+- **Evals choose each step's harness and model.** A step changes model only when an eval shows the new one does better.
+
+## Flight Recorder and this site
+
+Flight Recorder is TypeScript: a core that runs anywhere, shared by a command line tool and this site's Worker.
+The command line tool reads the event log without changing it.
+Its answers, including the prepared answers on this site, come from Claude Sonnet 5.5 through the Anthropic API.
+Code counts the facts; the model only explains what they mean.
+
+The site is Astro Starlight, served by a Cloudflare Worker.
+Live questions run in the Worker on Claude Haiku 5.5, a smaller model, through Cloudflare AI Gateway, which caches repeated questions.
+Events live in a Durable Object's SQLite database; spending is tracked in D1.
+
+## Controls
+
+- **Cost:** live questions are capped at $0.50 a day, the site's Anthropic workspace at $16 a month, and each visitor at 10 questions or retros an hour.
+- **Abuse:** Cloudflare Turnstile checks that each question comes from a person.
+- **Secrets:** the site's API key lives only in Cloudflare's secret store, never in a repository.
+- **Private data:** the published record holds only Flight Recorder's own events, with paths and personal details filtered out of the notes, and the owner approves it before it goes out.
+
+## Where the code is
+
+Flight Recorder and this site are public on GitHub.
+The Orc Factory is a personal setup for now, in a private repository.

@@ -77,11 +77,13 @@
   --fr-trace-height: 1rem;
   /* The trace's column of change titles: wide enough for most on one line, the longest on two. */
   --fr-trace-name: 15rem;
-  /* The front page's figures: each at least this wide, so its longest label fits on one line, and a phone fits two to a
-     row; and where the rule dividing two side by side sits: half their gap (--fr-space-xl) before the figure. */
+  /* The front page's figures: each at least this wide, so its longest label fits on one line, its caption wraps in a
+     few lines, and a phone fits two to a row; and where the rule dividing two side by side sits: half their gap
+     (--fr-space-xl) before the figure. */
   --fr-figure-min: 9.5rem;
   --fr-figure-rule-at: calc(var(--fr-space-xl) / -2);
-  /* The front page's group cards: each column at least this wide, so a wide screen fits two columns and a phone one. */
+  /* The front page's group cards: each at least this wide (or the whole column, if that is narrower), so a wide screen
+     fits the two side by side and a phone one above the other. */
   --fr-menu-card-min: 24rem;
   /* How far a group card's link's underline sits below its text. */
   --fr-underline-offset: 0.2em;
@@ -348,6 +350,14 @@ h1#_top,
   text-decoration-color: var(--sl-color-white);
 }
 
+/* What the number counts, the owner's words, on its own line under the label: muted, in normal case, not a link. */
+.sl-markdown-content .fr-tiles .fr-tile-caption {
+  font-size: var(--fr-text-sm);
+  line-height: var(--sl-line-height);
+  color: var(--sl-color-gray-2);
+  overflow-wrap: normal;
+}
+
 .sl-markdown-content .fr-trace {
   margin: var(--fr-space-xl) 0 0;
 }
@@ -518,6 +528,16 @@ h1#_top,
   fill: var(--sl-color-white);
 }
 
+/* A part's mark (Program, Agent, Gate or Data) in small capitals, muted like the frames' labels and never coloured,
+   since the bar carries the kind's colour; what it runs on is a muted line under it. */
+.fr-arch-mark {
+  font-size: var(--fr-text-xs);
+  font-weight: var(--fr-strong-weight);
+  letter-spacing: var(--fr-label-tracking);
+  text-transform: uppercase;
+  fill: var(--sl-color-gray-2);
+}
+
 .fr-arch-note {
   font-size: var(--fr-text-xs);
   fill: var(--sl-color-gray-3);
@@ -550,18 +570,18 @@ a.fr-arch-part:focus-visible .fr-arch-card {
   font-weight: var(--fr-strong-weight);
 }
 
-/* --- Front page: Explore, one card per group of the menu, each as tall as its content --- */
-/* CSS columns, not a grid, so each card sits directly under the one above it and no short card leaves a tall empty space
-   beside it; one column on a phone. The cards keep the menu's order in the source, which a screen reader and the
-   keyboard follow; on a wide screen the eye reads down the first column, then the second. */
+/* --- Front page: Explore, one card per group of the menu, lined up --- */
+/* A grid of two columns: the two cards side by side on a wide screen, their tops level, and one above the other on a
+   phone. The cards keep the menu's order in the source, which a screen reader and the keyboard follow. */
 .sl-markdown-content .fr-menu-cards {
-  column-width: var(--fr-menu-card-min);
-  column-gap: var(--fr-space-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--fr-menu-card-min), 100%), 1fr));
+  align-items: start;
+  gap: var(--fr-space-md);
 }
 
 .sl-markdown-content .fr-menu-card {
-  break-inside: avoid;
-  margin: 0 0 var(--fr-space-md);
+  margin: 0;
 }
 
 .sl-markdown-content .fr-menu-card > * {
@@ -588,6 +608,21 @@ a.fr-arch-part:focus-visible .fr-arch-card {
 
 .sl-markdown-content .fr-menu-card-pages li {
   margin: 0;
+}
+
+/* A subgroup (How it works, What it found): its label in the place line's style, not a link, above its pages, which
+   are set in a little. */
+.sl-markdown-content .fr-menu-card-group-label {
+  font-size: var(--fr-text-xs);
+  font-weight: var(--fr-strong-weight);
+  letter-spacing: var(--fr-label-tracking);
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content .fr-menu-card-pages .fr-menu-card-pages {
+  margin-top: var(--fr-space-xs);
+  padding-inline-start: var(--fr-space-md);
 }
 
 /* The pages are underlined, so they read as links; orange is for actions only, so they stay the text colour. */

@@ -1,25 +1,49 @@
 ---
-// The front page's Explore section (AC83 of docs/specs/start-here.md): one card per group of the menu in src/menu.mjs,
-// with the group's label as its <h3>, its line, and its pages as links in the menu's order, each reading the page's
-// label in the sidebar (a docs page's title, or the label the menu gives it). A story's link is a StoryLink, holding its
-// status badge from its frontmatter (AC28, AC44). Fails the build for a page the menu names that does not exist, or a
-// story with no status (StoryLink.astro).
+// The front page's Explore section (AC104 of docs/specs/orc-factory-first.md): one card per group of the menu in
+// src/menu.mjs, with the group's label as its <h3>, its line, then its items in the menu's order: a page as a link
+// reading its label in the sidebar (the label the menu gives it, or else a docs page's title), and a subgroup as an item
+// holding its label, in the place line's style, above a nested list of its pages. A story's link is a StoryLink, holding
+// its status badge from its frontmatter (AC28, AC44). Fails the build for a page the menu names that does not exist, or
+// a story with no status (StoryLink.astro).
 import { getEntry } from "astro:content";
 import { menu } from "../menu.mjs";
 import StoryLink from "./StoryLink.astro";
+
+interface Page {
+  kind: "page";
+  /** A story's docs id, shown as its StoryLink; undefined for any other page. */
+  story?: string;
+  label: string;
+  href: string;
+}
+
+interface Subgroup {
+  kind: "subgroup";
+  label: string;
+  pages: Page[];
+}
+
+/** A menu item that is a page, with its sidebar label and address. */
+async function pageOf(item: string | { slug: string; label: string } | { label: string; link: string }): Promise<Page> {
+  if (typeof item !== "string" && "link" in item) return { kind: "page", label: item.label, href: item.link };
+  const slug = typeof item === "string" ? item : item.slug;
+  const page = await getEntry("docs", slug);
+  if (!page) throw new Error(`src/menu.mjs names ${slug}, which is not a page in src/content/docs/`);
+  const label = typeof item === "string" ? page.data.title : item.label;
+  // A story is a page under stories/, whatever its group is called.
+  return { kind: "page", story: slug.startsWith("stories/") ? slug : undefined, label, href: `/${slug}/` };
+}
 
 const cards = await Promise.all(
   menu.map(async (group) => ({
     label: group.label,
     line: group.line,
-    pages: await Promise.all(
-      group.items.map(async (item) => {
-        if (typeof item !== "string") return { id: undefined, label: item.label, href: item.link };
-        const page = await getEntry("docs", item);
-        if (!page) throw new Error(`src/menu.mjs names ${item}, which is not a page in src/content/docs/`);
-        // A story is a page under stories/, whatever its group is called.
-        return { id: item.startsWith("stories/") ? item : undefined, label: page.data.title, href: `/${item}/` };
-      }),
+    items: await Promise.all(
+      group.items.map(async (item): Promise<Page | Subgroup> =>
+        typeof item !== "string" && "items" in item
+          ? { kind: "subgroup", label: item.label, pages: await Promise.all(item.items.map(pageOf)) }
+          : pageOf(item),
+      ),
     ),
   })),
 );
@@ -32,17 +56,36 @@ const cards = await Promise.all(
         <h3>{card.label}</h3>
         <p class="fr-menu-card-line">{card.line}</p>
         <ul class="fr-menu-card-pages">
-          {card.pages.map((page) => (
-            <li>
-              {page.id ? (
-                <StoryLink id={page.id} />
-              ) : (
-                <a href={page.href}>
-                  <span>{page.label}</span>
-                </a>
-              )}
-            </li>
-          ))}
+          {card.items.map((item) =>
+            item.kind === "subgroup" ? (
+              <li class="fr-menu-card-group">
+                <span class="fr-menu-card-group-label">{item.label}</span>
+                <ul class="fr-menu-card-pages">
+                  {item.pages.map((page) => (
+                    <li>
+                      {page.story ? (
+                        <StoryLink id={page.story} />
+                      ) : (
+                        <a href={page.href}>
+                          <span>{page.label}</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                {item.story ? (
+                  <StoryLink id={item.story} />
+                ) : (
+                  <a href={item.href}>
+                    <span>{item.label}</span>
+                  </a>
+                )}
+              </li>
+            ),
+          )}
         </ul>
       </section>
     ))

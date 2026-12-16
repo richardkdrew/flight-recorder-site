@@ -7,8 +7,8 @@ The light theme sets links in the darker accent text colour: Starlight's own lig
 which is too light on white to read.
 The look (docs/specs/front-door-and-map.md): outside its :root blocks, the stylesheet sets every font-size from the type
 scale (--fr-text-…) and every margin, padding and gap from the spacing scale (--fr-space-…), 0 or auto; and the
-rules of the diagrams, the front page's group cards, the place line, the terms and the menu's current page use no
-orange, since on the site orange is for actions.
+rules of the diagrams, the front page's group cards, the place line, the terms, the figures' captions and the menu's
+current page use no orange, since on the site orange is for actions.
 The diagrams' small labels sit on plates drawn behind them (docs/specs/start-here.md), filled with the page's colour so
 they break the lines under a label without showing as a box.
 """
@@ -53,8 +53,9 @@ SPACE_TOKEN = re.compile(r"var\(--fr-space-[a-z0-9-]+\)")
 # margin, padding and gap, and their -block, -inline and side forms, and row-gap and column-gap.
 SPACING = re.compile(r"(margin|padding)(-(block|inline)(-(start|end))?|-(top|right|bottom|left))?|(row-|column-)?gap")
 # Classes of the diagrams (the full one and the front page's overview), of the front page's group cards, of the place
-# line above each title and of the terms, and the menu's current page (Starlight marks it with aria-current).
-NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-overview|fr-menu-card|fr-place|fr-terms)[\w-]*|\[aria-current")
+# line above each title, of the terms and of the figures' captions, and the menu's current page (Starlight marks it with
+# aria-current).
+NO_ORANGE_CLASS = re.compile(r"\.(fr-arch|fr-overview|fr-menu-card|fr-place|fr-terms|fr-tile-caption)[\w-]*|\[aria-current")
 # The diagrams' label plates, and the page's colour they are filled with.
 PLATE_CLASS = re.compile(r"\.fr-arch-plate(?![\w-])")
 PAGE_COLOUR = "var(--sl-color-bg)"
@@ -248,6 +249,8 @@ class TheLookIsChecked(unittest.TestCase):
             ".sl-markdown-content .fr-overview figcaption a:hover { color: var(--sl-color-text-accent); }\n"
             ".sl-markdown-content .fr-terms dt { color: var(--fr-accent); }\n"
             ".fr-tile-label { color: var(--sl-color-accent-high); }\n"
+            ".fr-tiles .fr-tile-caption { color: var(--sl-color-text-accent); }\n"
+            ".fr-arch-mark { fill: var(--fr-kind-friction); }\n"
         )
         self.assertEqual(
             orange_problems(css),
@@ -260,6 +263,8 @@ class TheLookIsChecked(unittest.TestCase):
                 ".sidebar-content a[aria-current='page']: background-color: var(--sl-color-text-accent) uses orange, which is for actions only",
                 ".sl-markdown-content .fr-overview figcaption a:hover: color: var(--sl-color-text-accent) uses orange, which is for actions only",
                 ".sl-markdown-content .fr-terms dt: color: var(--fr-accent) uses orange, which is for actions only",
+                ".fr-tiles .fr-tile-caption: color: var(--sl-color-text-accent) uses orange, which is for actions only",
+                ".fr-arch-mark: fill: var(--fr-kind-friction) uses orange, which is for actions only",
             ],
         )
 

@@ -3,6 +3,8 @@
 // every part of the factory and of this site in one inline <svg>, then its text version, "The diagram in words". Used
 // by /architecture/ only; the front page shows the six-part overview instead (OverviewDiagram.astro).
 //
+// Each part's card holds its name, its mark (what it is: a program, an agent, a gate or data) in small capitals, and
+// what it runs on, a line under it (AC105 of docs/specs/orc-factory-first.md), and is as tall as those lines.
 // The parts' and arrows' positions are constants here, written as SVG attributes, in a viewBox the content column's
 // width, which the diagram fills. No colour is an attribute: every fill and stroke comes from src/styles/site.css
 // through the fr-arch classes and data-kind (a part's colour bar is its kind's colour, as in the trace and the legend;
@@ -15,46 +17,54 @@ import { arrowPaths, FRAME_LABEL_EM, partLines, plate, type Anchor, type Point }
 
 type Kind = "owner" | "command" | "agent" | "review" | "checks" | "other";
 
+/** What a part is (AC105 of docs/specs/orc-factory-first.md): a program, an agent, a gate (the owner) or data. */
+type Mark = "Program" | "Agent" | "Gate" | "Data";
+
 interface Part {
   /** The part's name, one entry per line; joined with spaces, it is the name the arrows' data-from and data-to use. */
   name: string[];
-  /** Muted lines beneath the name. */
-  note?: string[];
+  /** What it is, in small capitals under its name. */
+  mark: Mark;
+  /** What it runs on, one entry per line under its mark; none for the owner. */
+  runsOn?: string[];
   /** The kind whose colour its bar takes; none for the text colour. */
   kind?: Kind;
   link?: string;
   x: number;
   y: number;
   w: number;
-  h: number;
 }
 
+const CLAUDE = ["Claude Code,", "Claude Opus"];
+const CODEX = ["Codex,", "GPT-6 Luna"];
+
+// Each card is as tall as its lines (partLines in src/diagram.ts): its name, its mark, then what it runs on.
 const parts: Part[] = [
-  { name: ["The owner"], kind: "owner", link: "/concepts/stages-and-gates/", x: 14, y: 31, w: 98, h: 36 },
-  { name: ["The concierge"], note: ["runs orc"], kind: "command", x: 180, y: 24, w: 124, h: 50 },
-  { name: ["orc"], note: ["runs the stages"], link: "/concepts/escalations/", x: 190, y: 156, w: 120, h: 50 },
-  { name: ["Design", "agent"], kind: "agent", link: "/concepts/different-vendors/", x: 360, y: 156, w: 72, h: 50 },
-  { name: ["Test", "agent"], kind: "agent", link: "/concepts/frozen-tests/", x: 480, y: 156, w: 64, h: 50 },
-  { name: ["Engineering", "agent"], kind: "agent", link: "/concepts/different-vendors/", x: 592, y: 156, w: 104, h: 50 },
-  { name: ["Spec review", "agent"], kind: "review", link: "/concepts/different-vendors/", x: 344, y: 276, w: 104, h: 50 },
-  { name: ["Code review", "agent"], kind: "review", link: "/concepts/breaking-reviews/", x: 592, y: 276, w: 104, h: 50 },
-  { name: ["GitHub pull", "request and CI"], kind: "checks", link: "/concepts/pull-request-record/", x: 574, y: 24, w: 132, h: 50 },
-  { name: ["Event log"], link: "/concepts/event-log/", x: 14, y: 163, w: 86, h: 36 },
-  { name: ["Flight Recorder", "export"], link: "/concepts/event-log/", x: 14, y: 395, w: 132, h: 50 },
-  { name: ["This site"], note: ["timeline · stories", "answers · live questions"], x: 232, y: 388, w: 180, h: 65 },
-  { name: ["AI Gateway"], kind: "other", x: 524, y: 402, w: 100, h: 36 },
+  { name: ["The owner"], mark: "Gate", kind: "owner", link: "/concepts/stages-and-gates/", x: 14, y: 24, w: 104 },
+  { name: ["The concierge"], mark: "Agent", runsOn: CLAUDE, kind: "command", x: 180, y: 24, w: 140 },
+  { name: ["orc"], mark: "Program", runsOn: ["The owner's Mac"], link: "/concepts/escalations/", x: 200, y: 160, w: 140 },
+  { name: ["Design", "agent"], mark: "Agent", runsOn: CLAUDE, kind: "agent", link: "/concepts/different-vendors/", x: 200, y: 268, w: 120 },
+  { name: ["Test", "agent"], mark: "Agent", runsOn: CLAUDE, kind: "agent", link: "/concepts/frozen-tests/", x: 388, y: 268, w: 120 },
+  { name: ["Engineering", "agent"], mark: "Agent", runsOn: CLAUDE, kind: "agent", link: "/concepts/different-vendors/", x: 576, y: 268, w: 120 },
+  { name: ["Spec review", "agent"], mark: "Agent", runsOn: CODEX, kind: "review", link: "/concepts/different-vendors/", x: 200, y: 428, w: 120 },
+  { name: ["Code review", "agent"], mark: "Agent", runsOn: CODEX, kind: "review", link: "/concepts/breaking-reviews/", x: 576, y: 428, w: 120 },
+  { name: ["GitHub pull", "request and CI"], mark: "Program", runsOn: ["GitHub Actions"], kind: "checks", link: "/concepts/pull-request-record/", x: 558, y: 24, w: 150 },
+  { name: ["Event log"], mark: "Data", runsOn: ["SQLite"], link: "/concepts/event-log/", x: 14, y: 160, w: 100 },
+  { name: ["Flight Recorder", "export"], mark: "Program", runsOn: ["TypeScript"], link: "/concepts/event-log/", x: 10, y: 581, w: 150 },
+  { name: ["This site"], mark: "Program", runsOn: ["Cloudflare Worker"], x: 260, y: 589, w: 160 },
+  { name: ["AI Gateway"], mark: "Program", runsOn: ["Cloudflare"], kind: "other", x: 556, y: 589, w: 120 },
 ];
 
 /** The frames around the parts, each labelled on its top edge, 12 units in unless a line crosses the edge there. */
 const frames: { label: string; x: number; y: number; w: number; h: number; labelAt?: number }[] = [
-  { label: "You", x: 0, y: 8, w: 316, h: 74 },
-  { label: "GitHub", x: 558, y: 8, w: 162, h: 74 },
-  { label: "The factory", x: 176, y: 118, w: 544, h: 238, labelAt: 176 },
-  { label: "Builders", x: 330, y: 136, w: 378, h: 88 },
-  { label: "Reviewers · a different vendor", x: 330, y: 256, w: 378, h: 86 },
-  { label: "The record", x: 0, y: 118, w: 160, h: 344 },
-  { label: "This site", x: 208, y: 374, w: 216, h: 88 },
-  { label: "Cloudflare", x: 500, y: 374, w: 132, h: 88 },
+  { label: "You", x: 0, y: 8, w: 334, h: 108 },
+  { label: "GitHub", x: 546, y: 8, w: 174, h: 108 },
+  { label: "The factory", x: 176, y: 140, w: 544, h: 409, labelAt: 124 },
+  { label: "Builders", x: 188, y: 250, w: 520, h: 127, labelAt: 140 },
+  { label: "Reviewers · a different vendor", x: 188, y: 410, w: 520, h: 127, labelAt: 92 },
+  { label: "The record", x: 0, y: 140, w: 168, h: 535 },
+  { label: "This site", x: 236, y: 569, w: 208, h: 100 },
+  { label: "Cloudflare", x: 532, y: 569, w: 168, h: 100 },
 ];
 
 interface Arrow {
@@ -71,20 +81,20 @@ interface Arrow {
 }
 
 const arrows: Arrow[] = [
-  { from: "The owner", to: "The concierge", label: "asks", heavy: true, points: [[112, 49], [180, 49]], at: [146, 43], anchor: "middle" },
-  { from: "The concierge", to: "orc", label: "runs", heavy: true, points: [[242, 74], [242, 156]], at: [248, 100], anchor: "start" },
-  { from: "orc", to: "Design agent", label: "starts", heavy: true, points: [[310, 181], [360, 181]], at: [335, 175], anchor: "middle" },
-  { from: "Design agent", to: "Test agent", label: "spec", heavy: true, points: [[432, 181], [480, 181]], at: [456, 175], anchor: "middle" },
-  { from: "Test agent", to: "Engineering agent", label: "tests", heavy: true, points: [[544, 181], [592, 181]], at: [568, 175], anchor: "middle" },
-  { from: "Engineering agent", to: "GitHub pull request and CI", label: "code", heavy: true, points: [[644, 156], [644, 74]], at: [650, 104], anchor: "start" },
-  { from: "Spec review agent", to: "Design agent", label: "reviews", heavy: false, points: [[396, 276], [396, 206]], at: [402, 240], anchor: "start" },
-  { from: "Code review agent", to: "Engineering agent", label: "reviews", heavy: false, points: [[644, 276], [644, 206]], at: [650, 240], anchor: "start" },
-  { from: "GitHub pull request and CI", to: "orc", label: "checks", heavy: false, points: [[574, 49], [340, 49], [340, 104], [290, 104], [290, 156]], at: [457, 43], anchor: "middle" },
-  { from: "orc", to: "Event log", label: "every step", heavy: true, points: [[190, 181], [100, 181]], at: [145, 175], anchor: "middle" },
-  { from: "Event log", to: "Flight Recorder export", label: "exports", heavy: true, points: [[57, 199], [57, 395]], at: [63, 300], anchor: "start" },
-  { from: "Flight Recorder export", to: "This site", label: "built from", heavy: true, points: [[146, 420], [232, 420]], at: [189, 414], anchor: "middle" },
-  { from: "This site", to: "AI Gateway", label: "live questions", heavy: false, points: [[412, 420], [524, 420]], at: [468, 414], anchor: "middle" },
-  { from: "orc", to: "The owner", label: "approve · judge · release", heavy: false, points: [[210, 156], [210, 104], [30, 104], [30, 67]], at: [136, 98], anchor: "middle" },
+  { from: "The owner", to: "The concierge", label: "asks", heavy: true, points: [[118, 49], [180, 49]], at: [149, 43], anchor: "middle" },
+  { from: "The concierge", to: "orc", label: "runs", heavy: true, points: [[290, 104], [290, 160]], at: [296, 124], anchor: "start" },
+  { from: "orc", to: "Design agent", label: "starts", heavy: true, points: [[260, 225], [260, 268]], at: [266, 244], anchor: "start" },
+  { from: "Design agent", to: "Test agent", label: "spec", heavy: true, points: [[320, 316], [388, 316]], at: [354, 310], anchor: "middle" },
+  { from: "Test agent", to: "Engineering agent", label: "tests", heavy: true, points: [[508, 316], [576, 316]], at: [542, 310], anchor: "middle" },
+  { from: "Engineering agent", to: "GitHub pull request and CI", label: "code", heavy: true, points: [[636, 268], [636, 106]], at: [642, 190], anchor: "start" },
+  { from: "Spec review agent", to: "Design agent", label: "reviews", heavy: false, points: [[260, 428], [260, 365]], at: [204, 396], anchor: "start" },
+  { from: "Code review agent", to: "Engineering agent", label: "reviews", heavy: false, points: [[636, 428], [636, 365]], at: [642, 396], anchor: "start" },
+  { from: "GitHub pull request and CI", to: "orc", label: "checks", heavy: false, points: [[558, 49], [440, 49], [440, 192], [340, 192]], at: [499, 43], anchor: "middle" },
+  { from: "orc", to: "Event log", label: "every step", heavy: true, points: [[200, 192], [114, 192]], at: [157, 186], anchor: "middle" },
+  { from: "Event log", to: "Flight Recorder export", label: "exports", heavy: true, points: [[57, 225], [57, 581]], at: [63, 400], anchor: "start" },
+  { from: "Flight Recorder export", to: "This site", label: "built from", heavy: true, points: [[160, 621], [260, 621]], at: [210, 615], anchor: "middle" },
+  { from: "This site", to: "AI Gateway", label: "live questions", heavy: false, points: [[420, 621], [556, 621]], at: [488, 615], anchor: "middle" },
+  { from: "orc", to: "The owner", label: "approve · judge · release", heavy: false, points: [[214, 160], [214, 128], [40, 128], [40, 74]], at: [150, 122], anchor: "middle" },
 ];
 
 const fullName = (part: Part) => part.name.join(" ");
@@ -106,7 +116,7 @@ const frameLabels = frames.map((frame) => {
 
 <figure class="fr-arch">
   <div class="fr-arch-scroll">
-    <svg class="fr-arch-svg" viewBox="0 0 720 470" aria-labelledby="fr-arch-title">
+    <svg class="fr-arch-svg" viewBox="0 0 720 684" aria-labelledby="fr-arch-title">
       <title id="fr-arch-title">
         The factory and this site: the owner, the concierge, orc, the builders and reviewers, GitHub, the record, this
         site and Cloudflare's AI Gateway
@@ -149,11 +159,12 @@ const frameLabels = frames.map((frame) => {
       </g>
       {
         parts.map((part) => {
-          const { names, notes } = partLines(part);
+          const { names, notes, height } = partLines({ name: part.name, note: [part.mark, ...(part.runsOn ?? [])], y: part.y });
+          const [mark, ...runsOn] = notes;
           const body = (
             <>
-              <rect class="fr-arch-card" x={part.x} y={part.y} width={part.w} height={part.h} rx="6" />
-              <rect class="fr-arch-bar" x={part.x + 5} y={part.y + 6} width="3" height={part.h - 12} rx="1.5" />
+              <rect class="fr-arch-card" x={part.x} y={part.y} width={part.w} height={height} rx="6" />
+              <rect class="fr-arch-bar" x={part.x + 5} y={part.y + 6} width="3" height={height - 12} rx="1.5" />
               <text class="fr-arch-name">
                 {names.map((line) => (
                   <tspan x={part.x + 16} y={line.y}>
@@ -161,9 +172,12 @@ const frameLabels = frames.map((frame) => {
                   </tspan>
                 ))}
               </text>
-              {notes.length ? (
+              <text class="fr-arch-mark" x={part.x + 16} y={mark?.y}>
+                {mark?.text}
+              </text>
+              {runsOn.length ? (
                 <text class="fr-arch-note">
-                  {notes.map((line) => (
+                  {runsOn.map((line) => (
                     <tspan x={part.x + 16} y={line.y}>
                       {line.text}
                     </tspan>

@@ -1,6 +1,6 @@
 ---
 title: Flight Recorder
-description: richardkdrew's software factory of AI agents, shown through the record of building Flight Recorder.
+description: "The Orc Factory is an agent orchestration factory: it builds software with AI agents."
 template: splash
 hero:
   title: Flight Recorder
@@ -10,25 +10,36 @@ import { LinkButton } from "@astrojs/starlight/components";
 import AtAGlance from "../../components/AtAGlance.astro";
 import MenuCards from "../../components/MenuCards.astro";
 import OverviewDiagram from "../../components/OverviewDiagram.astro";
-import StoryLink from "../../components/StoryLink.astro";
 
-{/* What this is, who made it and why it matters, before anything else (AC77 of docs/specs/start-here.md); each word a
-    newcomer needs links to its definition on /terms/. The buttons follow the text, so a visitor reads what the site is
-    before being asked to act. No number appears outside At a glance (AC71). */}
+{/* The owner's text, word for word (AC98 of docs/specs/orc-factory-first.md): what the Orc Factory is, why it is built
+    as it is, and how Flight Recorder improves it. Each word with a term on /terms/ links to it at its first use. The
+    buttons follow the text, so a visitor reads what the site is before being asked to act. No number appears outside
+    At a glance (AC108). */}
 
-[richardkdrew](https://github.com/richardkdrew) runs a [software factory](/terms/#factory): [AI agents](/terms/#agent) that build software one [change](/terms/#change) at a time, with richardkdrew as the [owner](/terms/#owner) who approves each one.
-The factory records every step in its [event log](/terms/#event-log).
+[The Orc Factory](/terms/#factory) is an agent orchestration factory: it builds software with [AI agents](/terms/#agent).
+Agents are fast, but they can get things wrong, or build something nobody needed.
+So the factory is designed around two questions: is this the right thing to build, and is it built right?
 
-[Flight Recorder](/terms/#flight-recorder) is a tool the factory built to read that record.
-This site shows the factory through the record of building Flight Recorder, so you can see how it works from what it did.
+A program called [orc](/terms/#orc) takes each [change](/terms/#change) through the same steps in order: [spec](/terms/#spec), tests, build, review, preview and release.
+An AI agent does the thinking at each step, and its work is checked before the next step starts.
 
-Here you can look up [the terms](/terms/), see how the factory works, read stories of problems it found in itself, browse every event, and ask the record a question.
+To build the right thing, each change starts from a written spec that the [owner](/terms/#owner) approves.
+It ends with the owner trying the result and deciding when it ships.
+To build it right, the tests are written before the code, and the build cannot change them.
+A model from a different vendor then reviews the work by trying to break it.
 
-**Why it matters:** Flight Recorder found a problem in the factory, and the factory fixed it. Read the story: <StoryLink id="stories/the-proposal-that-was-built" />.
+Between those [gates](/terms/#gate) the factory runs on its own.
+Today, the owner holds the gates and answers every question the factory stops to ask.
+A small change already needs only the owner's acceptance.
+Next, the [concierge](/terms/#concierge), an agent that works for the owner, will make many of those decisions itself, with each one recorded and measured.
+
+[Flight Recorder](/terms/#flight-recorder) is how the factory improves.
+It reads the [record](/terms/#event-log) of every run, finds where the factory struggled, and proposes fixes that go back through the factory.
+The Orc Factory built Flight Recorder, and this site is the record of that work: ask it about a real build.
 
 <div class="fr-actions">
-  <LinkButton href="/live/" icon="right-arrow">Ask a live question</LinkButton>
-  <LinkButton href="/architecture/" variant="secondary">See how it works</LinkButton>
+  <LinkButton href="/live/" icon="right-arrow">Ask about a real build</LinkButton>
+  <LinkButton href="/architecture/" variant="secondary">How the factory works</LinkButton>
 </div>
 
 ## How it fits together
