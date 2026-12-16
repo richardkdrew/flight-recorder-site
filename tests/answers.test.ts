@@ -122,6 +122,19 @@ test("citedBlocks leaves an id joined to a letter or digit, or not cited, as tex
   assert.deepEqual(listed.blocks, [[{ kind: "list", items: [[text("("), citeSpan(1, A), text(")")]] }]]);
 });
 
+test("citedBlocks reads a letter or digit outside the Basic Multilingual Plane as one character", () => {
+  // U+10400 DESERET CAPITAL LETTER LONG I and U+1D7D7 MATHEMATICAL BOLD DIGIT NINE: each a surrogate pair.
+  const letter = "\u{10400}";
+  const digit = "\u{1D7D7}";
+  for (const joined of [`${letter}${A}`, `${A}${letter}`, `${digit}${A}`, `${A}${digit}`]) {
+    const { blocks } = citedBlocks([joined], [cite(A)]);
+    assert.deepEqual(blocks, [[{ kind: "paragraph", lines: [[text(joined)]] }]], joined);
+  }
+  // U+1F600 GRINNING FACE is a surrogate pair too, but not a letter or digit, so the id beside it is cited.
+  const { blocks } = citedBlocks([`\u{1F600}${A}\u{1F600}`], [cite(A)]);
+  assert.deepEqual(blocks, [[{ kind: "paragraph", lines: [[text("\u{1F600}"), citeSpan(1, A), text("\u{1F600}")]] }]]);
+});
+
 test("citedBlocks with no citations is textBlocks", () => {
   const source = "One **two**\n- `three`";
   assert.deepEqual(citedBlocks([source], []), { blocks: [textBlocks(source)], sources: [] });

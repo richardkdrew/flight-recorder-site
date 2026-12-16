@@ -185,7 +185,24 @@ export interface Cited {
 }
 
 /** A character that makes an id next to it part of a longer word: a letter or a digit, in any script. */
-const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+const WORD_CHARACTER = /^[\p{L}\p{N}]$/u;
+
+/** The character (whole code point, so a surrogate pair counts as one) that ends just before index `at`, or "". */
+function characterBefore(text: string, at: number): string {
+  if (at <= 0) return "";
+  const low = text.charCodeAt(at - 1);
+  if (at >= 2 && low >= 0xdc00 && low <= 0xdfff) {
+    const high = text.charCodeAt(at - 2);
+    if (high >= 0xd800 && high <= 0xdbff) return text.slice(at - 2, at);
+  }
+  return text.charAt(at - 1);
+}
+
+/** The character (whole code point, so a surrogate pair counts as one) that starts at index `at`, or "". */
+function characterAt(text: string, at: number): string {
+  const point = text.codePointAt(at);
+  return point === undefined ? "" : String.fromCodePoint(point);
+}
 
 /** The whole-word occurrences of the ids in `text`, in order, each as where it starts and the id found there. */
 function occurrences(text: string, ids: readonly string[]): { at: number; id: string }[] {
@@ -193,8 +210,8 @@ function occurrences(text: string, ids: readonly string[]): { at: number; id: st
   for (const id of ids) {
     if (id === "") continue;
     for (let at = text.indexOf(id); at !== -1; at = text.indexOf(id, at + 1)) {
-      const before = at > 0 ? text.charAt(at - 1) : "";
-      const after = text.charAt(at + id.length);
+      const before = characterBefore(text, at);
+      const after = characterAt(text, at + id.length);
       if (!WORD_CHARACTER.test(before) && !WORD_CHARACTER.test(after)) found.push({ at, id });
     }
   }
