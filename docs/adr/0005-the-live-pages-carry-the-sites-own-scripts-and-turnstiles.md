@@ -1,6 +1,6 @@
 # 0005: The live pages carry the site's own scripts and Turnstile's; every other page stays as ADR 0004 has it
 
-Status: proposed
+Status: superseded by 0008
 Date: 2026-12-14
 Supersedes: 0004
 
