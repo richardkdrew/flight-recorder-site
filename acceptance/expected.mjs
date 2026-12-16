@@ -62,7 +62,7 @@ export const pages = ["/", ...sidebar];
 
 /** The menu of docs/specs/orc-factory-first.md (AC102, which replaces AC74's five groups): its two groups, in order,
  * each with its card's line (AC104), its subgroup's label, its items (a page, or the subgroup and its pages) and all its
- * pages in order. */
+ * pages in order. docs/specs/live-two-pages.md (AC113) adds /live/retro/ straight after /live/. */
 const group = (label, line, items) => ({
   label,
   line,
@@ -79,6 +79,7 @@ export const menu = [
   ]),
   group("Flight Recorder", "Ask the record a question, read what it found, or browse every event.", [
     "/live/",
+    "/live/retro/",
     "/answers/",
     timeline,
     { label: "What it found", pages: stories.map((page) => page.path) },

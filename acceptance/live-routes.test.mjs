@@ -1,6 +1,7 @@
 // The live routes, on the site started by startLiveSite() with fakes for Turnstile and AI Gateway:
 // AC52 (refusals), AC53 (an answer, a stopped answer and the call cap), AC56 (cached replies cost nothing) and
 // AC57 (the retro's stream) of docs/specs/live-questions.md. No test reaches the model or spends money.
+// AC53's ask body gains `cached: false` (AC118 of docs/specs/live-two-pages.md).
 //
 // Each test starts its own copy of the site, with its own storage, so one test's spending or hourly count cannot
 // reach another's. The recorded replies are written by hand in the form `@flight/core` v0.8.0 reads: a question's
@@ -193,7 +194,7 @@ test("AC53 an ask whose recorded replies call a tool and then answer answers 200
     const answer = await ask(site, { question: "What is the first thing the published data records?", token: TOKEN });
     assert.equal(answer.status, 200, `POST /api/live/ask answered ${described(answer)}`);
     assert.equal(answer.type, "application/json", `POST /api/live/ask answered ${described(answer)}`);
-    assert.deepEqual(answer.json, { kind: "answer", text: answerText, cites: [event.id] }, "POST /api/live/ask's body");
+    assert.deepEqual(answer.json, { kind: "answer", text: answerText, cites: [event.id], cached: false }, "POST /api/live/ask's body");
 
     const requests = site.gateway.requests;
     assert.ok(requests.length > 0, "the fake gateway got no request");

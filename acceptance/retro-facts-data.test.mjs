@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
-import { root } from "./events.mjs";
+import { readEvents, root } from "./events.mjs";
+import { citationLinks, numbered, sourceLabels, withNumbers } from "./citations.mjs";
 import { timeline } from "./expected.mjs";
 import { collapse, Page, straight } from "./html.mjs";
 import { startSite } from "./site.mjs";
@@ -84,8 +85,15 @@ function timelineLinks(page, range) {
     .map((link) => ({ address: `${link.path}${link.hash ? `#${link.hash}` : ""}`, text: plain(page.text(link.element)) }));
 }
 
-/** A citation as its link should read: the citation's href as address, its id as text. */
-const citationLink = (cite) => ({ address: cite.href, text: cite.id });
+/** A text's links to the timeline as they should read (docs/specs/live-two-pages.md, AC116): each cited id in the text
+ * a link reading `[n]` to its href, then each Sources item, `[n] <kind> · <title>`, to its href. */
+async function citedLinks(text, cites) {
+  const label = sourceLabels(await open(timeline), readEvents());
+  return citationLinks(text, cites, label);
+}
+
+/** A text with each cited id read as its number, `[n]`, as AC116 shows it. */
+const numberedText = (text, cites) => withNumbers(text, numbered([text], cites));
 
 /** The <nav>s outside <main> that hold the text On this page, each with its links as `{ href, text }`. */
 function onThisPage(page) {
@@ -152,12 +160,16 @@ test("AC51 /answers/ shows the file's five answers, each under its question, wit
   const questions = elementsIn(page, section, "h3");
   assert.equal(approved.answers.length, 5, "the number of answers in the file");
   assert.equal(questions.length, approved.answers.length, "the number of <h3>s under Answers");
+  const wantedLinks = await Promise.all(approved.answers.map((answer) => citedLinks(answer.text, answer.cites)));
   approved.answers.forEach((answer, i) => {
     assert.ok(plain(page.text(questions[i])).includes(plain(answer.question)), `the <h3> of answer ${i + 1} does not hold its question`);
     const range = underHeading(page, questions[i]);
     const text = plain(page.rangeText(range.from, range.to));
-    assert.ok(text.includes(readerText(answer.text)), `answer ${i + 1}'s text, as the file holds it, is not shown under its question`);
-    assert.deepEqual(timelineLinks(page, range), answer.cites.map(citationLink), `answer ${i + 1}'s links to ${timeline}`);
+    assert.ok(
+      text.includes(readerText(numberedText(answer.text, answer.cites))),
+      `answer ${i + 1}'s text, as the file holds it with each cited id read as [n], is not shown under its question`,
+    );
+    assert.deepEqual(timelineLinks(page, range), wantedLinks[i], `answer ${i + 1}'s links to ${timeline}`);
   });
 });
 
@@ -173,7 +185,7 @@ test("AC51 /answers/ shows the retro's went-well items and causes as the file ho
     const starts = [];
     let at = 0;
     items.forEach((item, i) => {
-      const found = text.indexOf(readerText(item.text), at);
+      const found = text.indexOf(readerText(numberedText(item.text, item.cites)), at);
       assert.ok(found !== -1, `under ${heading}, item ${i + 1}'s text, as the file holds it, is not shown after the item before it`);
       starts.push(found);
       at = found + 1;
@@ -187,7 +199,7 @@ test("AC51 /answers/ shows the retro's went-well items and causes as the file ho
     }
     assert.deepEqual(
       timelineLinks(page, range),
-      items.flatMap((item) => item.cites.map(citationLink)),
+      (await Promise.all(items.map((item) => citedLinks(item.text, item.cites)))).flat(),
       `the links to ${timeline} under ${heading}: each item's cites, in order`,
     );
   }
