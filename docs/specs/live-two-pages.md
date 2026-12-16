@@ -1,6 +1,6 @@
 ---
 title: Live questions on two pages
-status: draft
+status: approved
 size: full
 criteria:
   - id: AC110
