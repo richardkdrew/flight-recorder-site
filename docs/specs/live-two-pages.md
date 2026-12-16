@@ -32,7 +32,7 @@ criteria:
     text: "On the site started by `startLiveSite()`, with the fake `siteverify` accepting: two `POST /api/live/ask` with the same question, whose two recorded replies (a tool call, then the answer citing an event the tool returned) the fake gateway sends first both with `cf-aig-cache-status: MISS` and then both with `HIT`, answer 200 `{kind: \"answer\", text, cites, cached: false}` and then the same with `cached: true`, `text` and `cites` being the recorded answer's; an ask whose first reply is `HIT` and second `MISS` answers `cached: false`; and an ask whose recorded answer is `not_enough_data`, sent with `MISS`, answers 200 `{kind: \"not_enough_data\", needs, cached: false}`."
   - id: AC119
     kind: new
-    text: "From `src/live/messages.ts`: `readingText(0)` and `readingText(42)` return exactly `Reading the record… 0 s` and `Reading the record… 42 s`; `retroStepText(\"reading\")`, `retroStepText(\"retro\")` and `retroStepText(\"proposal\")` return exactly `Reading the record…`, `Writing the retro…` and `Drafting a proposal…`; `CACHED_TEXT` is exactly `Asked before, so answered from the cache for free`; and `CANNOT_ANSWER_TEXT` is exactly `The record can't answer that. To answer it, it would need:` (each `…` being U+2026)."
+    text: "From `src/live/messages.ts`: `readingText(0)` and `readingText(42)` return exactly `Reading the record… 0 s` and `Reading the record… 42 s`; `retroStepText(\"reading\")`, `retroStepText(\"retro\")` and `retroStepText(\"proposal\")` return exactly `Reading the record…`, `Writing the retro…` and `Drafting a proposal…`; `CACHED_TEXT` is exactly `Asked before, so answered from the cache for free`; and `CANNOT_ANSWER_TEXT` is exactly `The record can't answer that. To answer it, it would need:` (each `…` being U+2026); and, with `{locale: \"en-GB\"}` and the time zone given, `liveMessage({kind: \"left\", left: 7}, ...)` in `Pacific/Auckland` and `liveMessage({kind: \"left\", left: 1}, ...)` in `America/New_York` return exactly `You have 7 of your 10 questions and retros left this hour.` and `You have 1 of your 10 questions and retros left this hour.`, and `liveMessage({kind: \"visitor_limit\", retryAt: \"2026-12-14T20:05:00.000Z\"}, ...)` returns exactly `You have used your 10 questions and retros for this hour. You can ask again at 09:05, your time.` in `Pacific/Auckland` and the same with `15:05` in `America/New_York`."
   - id: AC120
     kind: new
     text: "Every HTML page in `dist/` except `live/index.html` and `live/retro/index.html` loads nothing from another address, and no CSS in `dist/` loads anything from another address (AC60); and on each of those two pages the one address on another origin is the `src` of one `<script>`, which starts with `https://challenges.cloudflare.com/turnstile/v0/api.js`."
@@ -43,7 +43,7 @@ questions:
   - id: Q1
     question: "Today the live page shows a line the script fills in: how many live questions you have left this hour (`You have 7 of your 10 live questions left this hour.`), or why you can't ask (the hourly limit, the day's budget, Live questions are off). Your text doesn't mention this line. Should both pages keep it, under the box or button, in the place where the no-JavaScript line sits?"
     recommendation: "Keep it, worded as now: it is where a refusal is explained, the hourly limit or the spent budget with the time it comes back, and without it a visitor finds out only after pressing Ask."
-    answer: null
+    answer: "As recommended, with the line reworded to match the closed section: \"You have N of your 10 questions and retros left this hour.\", and when none are left, \"You have used your 10 questions and retros for this hour.\" followed by the rest of the line as now."
 ---
 
 # Live questions on two pages
@@ -151,7 +151,7 @@ The text in square brackets and the one parenthesis, `(link to /live/paid-for/)`
 Only placement is added: elements, the link on `See what live questions have cost so far`, and the existing link on `work without it` to `/answers/`.
 
 **What stays.**
-Starlight, the one stylesheet, the tokens, orange for actions only, the Worker's routes and checks, the ledger, Turnstile, the messages of AC58, the paid-for page, and the retro's content and its Approve and Reject buttons.
+Starlight, the one stylesheet, the tokens, orange for actions only, the Worker's routes and checks, the ledger, Turnstile, the messages of AC58 other than the two the status line rewords (below), the paid-for page, and the retro's content and its Approve and Reject buttons.
 No package, font or outside address is added, and `package.json`, `package-lock.json`, `wrangler.json`, `Makefile`, `tsconfig.json` and `.github/` do not change.
 This is the lightest way to meet the request: one new page and one new component for the retro, small changes to the ask page and its script, one pure renderer shared by the build and the browser, one static JSON file, and one boolean from the Worker.
 
@@ -162,7 +162,7 @@ In order, after the lede:
 
 1. The `<form>`, `hidden` until the script shows it, as now: the `<label>` `Your question` for the `<textarea name="question" maxlength="500" required>` with the placeholder, Turnstile's container, the `Ask` button; then `<p>` `Try one:` and a `<ul>` of the five examples, each a `<button type="button">` that puts its text in the box and moves focus there, without asking; then the `<p>` with the one line.
    The examples and the line are inside the form, so a visitor without JavaScript sees none of the box's parts.
-2. The status line, as now: `<p id="fr-live-status" aria-live="polite">` holding Part D's line, which the script replaces (Q1).
+2. The status line, as now: `<p id="fr-live-status" aria-live="polite">` holding Part D's line, which the script replaces with `liveMessage`'s line, such as `You have 9 of your 10 questions and retros left this hour.` (Q1).
 3. The answer area, empty in the HTML.
 4. `<LiveAbout />`, the closed section.
 
@@ -210,8 +210,17 @@ A word-for-word repeat within a day gets every reply from AI Gateway's cache, si
 The retro's stream does not change: your text gives the label to the Ask page only.
 
 **The page's words** (`src/live/messages.ts`, pure and importing nothing; AC119).
-It gains `readingText(seconds)`, `retroStepText(step)`, `CACHED_TEXT` and `CANNOT_ANSWER_TEXT`, so the words the scripts show are tested without a browser; `liveMessage` and its table (AC58) do not change.
-They replace the scripts' `Asking the model…`, `Starting the retro…`, `Asking the model for the retro…` and `The published data cannot answer this question. What it would need:`.
+It gains `readingText(seconds)`, `retroStepText(step)`, `CACHED_TEXT` and `CANNOT_ANSWER_TEXT`, so the words the scripts show are tested without a browser.
+`liveMessage` rewords two lines of its table (AC58), as the owner answered Q1, so the count matches the closed section's "10 live runs an hour, questions and retros together":
+
+| State | Now |
+|---|---|
+| `{kind: "left", left}` | `You have <n> of your 10 questions and retros left this hour.` |
+| `{kind: "visitor_limit", retryAt}` | `You have used your 10 questions and retros for this hour. You can ask again at <time>, your time.` |
+
+Its other lines do not change.
+The Worker's `visitor-limit` problem title in `src/worker/problems.ts` becomes `You have used your 10 questions and retros for this hour` to match, with its unit test in `tests/worker.test.ts`; no acceptance test reads it.
+The new words replace the scripts' `Asking the model…`, `Starting the retro…`, `Asking the model for the retro…` and `The published data cannot answer this question. What it would need:`.
 
 **The scripts** (ADR 0008, which supersedes ADR 0005).
 `src/live/page.ts` stays the Ask page's script; a new `src/live/retro-page.ts` is the Retro page's; what both need (Turnstile, the status line, `textContent` rendering, citations and Sources, the events lookup) moves to a new `src/live/page-parts.ts`.
@@ -246,6 +255,7 @@ It follows `AGENT-APPS.md` sections 1 and 8 (each answer shows its citations bes
 | AC16, AC17, AC18 | on `/answers/`, a cited id in the model's text is now an `<a>` reading `[n]`, the `Cites:` paragraphs go, and each item's links to `/timeline/` are its `[n]` links and its Sources links | AC116 |
 | AC40, AC51, AC96 | their checks that the answers' and the retro items' text is shown as the file holds it, and that each cite is a link reading its id: a cited id now reads `[n]`, and the cites are AC116's links; the rest of each holds | AC116 |
 | AC53, AC97 | the ask's 200 body gains `cached` | AC118 |
+| AC58 | the texts for `left` and `visitor_limit`: `live questions` becomes `questions and retros`; its other states hold | AC119 |
 
 The earlier acceptance files this changes:
 
@@ -258,11 +268,12 @@ The earlier acceptance files this changes:
 - `acceptance/retro-facts-data.test.mjs`: AC51's tests of the answers' and the retro items' cites, as for AC17.
 - `acceptance/data-and-core.test.mjs`: AC96's tests of the answers' and the retro items' cites, as for AC17; AC97's ask body gains `cached: false`.
 - `acceptance/live-routes.test.mjs`: AC53's ask body gains `cached: false`.
+- `acceptance/messages.test.mjs`: AC58's four cases for `left` and `visitor_limit` removed (now AC119); its other six cases stay.
 
 The new tests go in a new `acceptance/live-two-pages.test.mjs`.
 
 **Files this change touches beyond the tests.**
-`src/pages/live.astro`, `src/pages/live/retro.astro` (new), `src/pages/live/events.json.ts` (new), `src/pages/answers.astro`, `src/components/LiveQuestions.astro`, `src/components/LiveRetro.astro` (new), `src/components/LiveAbout.astro` (new), `src/components/Sources.astro` (new), `src/components/ModelText.astro`, `src/live/page.ts`, `src/live/retro-page.ts` (new), `src/live/page-parts.ts` (new), `src/live/messages.ts`, `src/answers.ts`, `src/menu.mjs`, `src/worker/index.ts`, `src/styles/site.css`, `tests/answers.test.ts` and `tests/live-messages.test.ts` (unit tests of the new functions), `tests/design_rules_test.py` (`SCRIPTED`), and `AGENTS.md`.
+`src/pages/live.astro`, `src/pages/live/retro.astro` (new), `src/pages/live/events.json.ts` (new), `src/pages/answers.astro`, `src/components/LiveQuestions.astro`, `src/components/LiveRetro.astro` (new), `src/components/LiveAbout.astro` (new), `src/components/Sources.astro` (new), `src/components/ModelText.astro`, `src/live/page.ts`, `src/live/retro-page.ts` (new), `src/live/page-parts.ts` (new), `src/live/messages.ts`, `src/answers.ts`, `src/menu.mjs`, `src/worker/index.ts`, `src/worker/problems.ts`, `src/styles/site.css`, `tests/answers.test.ts` and `tests/live-messages.test.ts` (unit tests of the new functions and the reworded lines), `tests/worker.test.ts` (the problem title), `tests/design_rules_test.py` (`SCRIPTED`), and `AGENTS.md`.
 The build brings `AGENTS.md` up to date: the live pages and their files in "Where things are", the three scripted components and the Turnstile rule (ADR 0008), the scripts reading `/live/events.json`, the menu's Flight Recorder group, the renderer's cite span (the rule that AC16 checks the exact elements), and the rule on cited ids, since the CSS that shortened them goes.
 This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTURE.md`.
 
@@ -282,7 +293,7 @@ This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTU
  ( Which change took the most build attempts, and why? ) ( When did the agents … )
  ( How often did the reviewer send work back? ) ( What was the longest wait … ) ( … )
  An AI model reads the record and usually answers within a minute, linking each event it used so you can check.
- You have 9 of your 10 live questions left this hour.
+ You have 9 of your 10 questions and retros left this hour.
 
  The change with the most build attempts was Acceptance tests run all at once,
  which used all three [1] before the owner corrected the tests [2].
@@ -301,7 +312,7 @@ This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTU
 
  [ Run a retro ]
  It takes a minute or two, and you can read each part as it's written.
- You have 9 of your 10 live questions left this hour.
+ You have 9 of your 10 questions and retros left this hour.
 
  Writing the retro…
  The changes it covers …
@@ -313,14 +324,14 @@ This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTU
 
 - The site served by `startSite()` from `acceptance/site.mjs`, fetched with `visitor()`: `/live/`, `/live/retro/`, `/answers/`, `/live/paid-for/`, `/timeline/`, `/live/events.json` and AC113's pages (AC110 to AC114, AC116, AC117, AC121).
 - `citedBlocks` and `sourceText` from `src/answers.ts`, imported directly (AC115, AC116's expected numbering).
-- `readingText`, `retroStepText`, `CACHED_TEXT` and `CANNOT_ANSWER_TEXT` from `src/live/messages.ts`, imported directly (AC119).
+- `readingText`, `retroStepText`, `CACHED_TEXT`, `CANNOT_ANSWER_TEXT` and `liveMessage` from `src/live/messages.ts`, imported directly (AC119).
 - `startLiveSite()` from `acceptance/live.mjs`, `site.gateway.queue(...)` with recorded replies and their `cf-aig-cache-status`, `ask(site, ...)` and `retro(site, ...)` (AC118, AC121).
 - Every HTML and CSS file in `dist/` after `make build`, through `builtPages()` and `builtCss()` (AC120).
 - `readEvents()` from `acceptance/events.mjs` and `acceptance/prepared-answers.json` for the expected ids, kinds and titles (AC116, AC117).
 
 ## Out of scope
 
-- The paid-for page, the `/answers/` notice, the `Each change` section, and the messages of AC58 (including their words `live questions`).
+- The paid-for page, the `/answers/` notice, the `Each change` section, and the messages of AC58 other than `left` and `visitor_limit` (the others keep their words `Live questions` and `live answers`).
 - A cache label, or any other new text, for the retro.
 - Showing the retro's covered changes by title rather than name; it shows them as now.
 - Any change to the routes' checks, the ledger, the limits, the core, the data, the prepared answers file, `wrangler.json` or `.github/`.
@@ -338,6 +349,8 @@ This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTU
 - `cached` is true only when every reply of the run came from the cache: a partly cached run cost something, so the label "for free" would be wrong.
 - `/live/events.json` holds every event's kind and title, about 40 kB, read once per page visit; a smaller file per answer would need a Worker change.
 - The status line (Q1) stays where the no-JavaScript line is, after the box or button and before the answer, so nothing stands between the lede and the box.
+- "The rest of the line as now" is `You can ask again at <time>, your time.`, kept word for word on the Retro page too.
+- The Worker's `visitor-limit` problem title is reworded to match the line; only API clients see it, and no criterion checks it.
 - `/live/` stays `src/pages/live.astro`, and the new page is `src/pages/live/retro.astro`; Astro builds both, beside `/live/paid-for/` from the docs collection.
 - This change reads no event type or value beyond `kindOf`'s existing table in `src/timeline.ts`, so it takes nothing new from orc's event log.
 - `StarlightPage` wraps a page's own content in `.sl-markdown-content`, as Starlight's Markdown pages are, while the lede sits above it in the title's header; AC110 to AC112 read the content there. Not checked against the pinned Starlight; if it differs, the tests read the same elements inside `<main>` after the lede, before Starlight's footer.
@@ -347,6 +360,6 @@ This spec adds ADR 0008, marks ADR 0005 superseded, and updates `docs/ARCHITECTU
 ## Later
 
 - The retro's covered changes shown by title, with their names only on the timeline, as the guide asks.
-- The messages of AC58 reworded for questions and retros together (`You have 9 of your 10 live runs left this hour.`).
+- The rest of AC58's messages (the day's budget, `Live questions are off`) reworded for questions and retros together.
 - A cache label for a repeated retro, if retros turn out to be repeated often.
 - Prepared answers for the five examples, linked beside them, so the first ask of each example each day costs nothing.
