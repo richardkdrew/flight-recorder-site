@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { eventBytes, readEvents, root } from "./events.mjs";
-import { changeTitle, sidebar, timeline } from "./expected.mjs";
+import { changeTitle, timeline } from "./expected.mjs";
 import { collapse, Page } from "./html.mjs";
 import { startSite } from "./site.mjs";
 import { visitor } from "./visitor.mjs";
@@ -424,23 +424,7 @@ expected.retro.changes.forEach((change, i) => {
   });
 });
 
-test("AC21 every page of AC2's sidebar, and /answers/, has a sidebar listing Prepared answers after the timeline", async () => {
-  for (const path of [...sidebar, answers]) {
-    const page = await open(path);
-    const main = page.main();
-    const navs = page.elements("nav").filter((nav) => !page.inside(nav, main));
-    const lists = navs.map((nav) => page.siteLinks(nav).map((link) => ({ path: link.path, text: page.text(link.element) })));
-    const found = lists.some((links) => {
-      const first = links.findIndex((link) => link.path === timeline);
-      return first !== -1 && links.slice(first + 1).some((link) => link.path === answers && link.text === "Prepared answers");
-    });
-    assert.ok(
-      found,
-      `${path} has no sidebar (a <nav> outside <main>) with a link "Prepared answers" to ${answers} after its link to ${timeline}`,
-    );
-  }
-});
-
+// AC21's sidebar test is gone: Prepared answers now comes before the timeline (AC102 of docs/specs/orc-factory-first.md).
 test("AC21 the front page links to /answers/", async () => {
   const page = await open("/");
   assert.ok(

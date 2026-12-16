@@ -197,12 +197,13 @@ async function atAGlance() {
 test("AC26 the front page's At a glance section lists the record's five numbers, each linking to /timeline/", async () => {
   const events = readEvents();
   const count = (type) => events.filter((event) => event.type === type).length;
+  // Each item reads its number, its label and its caption (AC100 of docs/specs/orc-factory-first.md).
   const wanted = [
-    `${new Set(events.map((event) => event.delivery).filter((delivery) => delivery !== null)).size} deliveries`,
-    `${events.length} events`,
-    `${count("orc.review.recorded.v1")} review rounds`,
-    `${count("orc.run.escalated.v1")} escalations`,
-    `${count("orc.friction.noted.v1")} friction notes`,
+    `${new Set(events.map((event) => event.delivery).filter((delivery) => delivery !== null)).size} deliveries changes taken from request to release`,
+    `${events.length} events steps recorded in the event log`,
+    `${count("orc.review.recorded.v1")} review rounds reviews of a spec or of code by a model from another vendor`,
+    `${count("orc.run.escalated.v1")} escalations times the factory stopped to ask the owner`,
+    `${count("orc.friction.noted.v1")} friction notes problems the owner noted for Flight Recorder to find`,
   ];
   const { page, within } = await atAGlance();
   const lists = page.all

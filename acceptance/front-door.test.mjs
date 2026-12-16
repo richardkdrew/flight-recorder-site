@@ -37,17 +37,14 @@ function frontSection(page, title) {
 
 // --- AC71: no digits outside the figures ---
 
-test("AC71 the front page's <main> holds no digit outside At a glance, and /architecture/'s <main> none after its <h1>", async () => {
+// Its /architecture/ half is gone: that page now shows the owner's text with its numbers (docs/specs/orc-factory-first.md).
+test("AC71 the front page's <main> holds no digit outside At a glance", async () => {
   const front = await open("/");
   const main = front.main();
   const glance = frontSection(front, "At a glance");
   const outside = `${front.rangeText(main.index, glance.from - 1)} ${front.rangeText(glance.to + 1, main.end)}`;
   const digits = (text) => [...text.matchAll(/[^\s]*[0-9][^\s]*/g)].map((match) => match[0]);
   assert.deepEqual(digits(outside), [], "words with a digit in the front page's <main> outside At a glance");
-  const page = await open(architecture);
-  const h1 = page.h1();
-  assert.ok(h1 && page.inside(h1, page.main()), "/architecture/ has no <h1> inside <main>");
-  assert.deepEqual(digits(page.rangeText(h1.end + 1, page.main().end)), [], "words with a digit in /architecture/'s <main> after its <h1>");
 });
 
 // --- AC72: what stays ---
